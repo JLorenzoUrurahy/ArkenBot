@@ -127,7 +127,7 @@ step "install: the server is healthy behind Caddy, on a pinned release, with its
 install_until_https "$OUT/install.txt"
 image=$(sudo sed -n 's/^OMB_IMAGE=//p' "$DIR/.env")
 case "$image" in
-  ghcr.io/jlorenzoururahy/arkenbot:stable | ghcr.io/jlorenzoururahy/arkenbot:v[0-9]*) ;;
+  ghcr.io/jlorenzoururahy/openarkenbot:stable | ghcr.io/jlorenzoururahy/openarkenbot:v[0-9]*) ;;
   *) [ "$image" = "${OMB_INSTALL_IMAGE:-}" ] || fail "the install pinned $image" ;;
 esac
 [ "$(sudo stat -c %a "$DIR/.env")" = 600 ] || fail ".env is readable by others"

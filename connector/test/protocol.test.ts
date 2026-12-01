@@ -38,7 +38,7 @@ describe("the connector protocol", () => {
       "ghcr.io/jlorenzoururahy/openarkenbot-cloud-home:latest", "ghcr.io/jlorenzoururahy/openarkenbot-cloud-home:v0.1.130",
       `ghcr.io/someone-else/openarkenbot-cloud-home@sha256:${"a".repeat(64)}`, `docker.io/library/ubuntu@sha256:${"a".repeat(64)}`,
       `ghcr.io/jlorenzoururahy/openarkenbot-cloud-home@sha256:${"A".repeat(64)}`, `ghcr.io/jlorenzoururahy/openarkenbot-cloud-home@sha256:${"a".repeat(63)}`,
-      `ghcr.io/jlorenzoururahy/openarkenbot-cloud-home@sha256:${"a".repeat(64)} --privileged`, `ghcr.io/jlorenzoururahy/arkenbot@sha256:${"a".repeat(64)}`,
+      `ghcr.io/jlorenzoururahy/openarkenbot-cloud-home@sha256:${"a".repeat(64)} --privileged`, `ghcr.io/jlorenzoururahy/openarkenbot@sha256:${"a".repeat(64)}`,
     ]) {
       expect(image("start", value), value).toBe(false);
       expect(image("update", value), value).toBe(false);

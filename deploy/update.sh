@@ -37,8 +37,8 @@ umask 022
 # update half-way. Output to a terminal that has gone is lost; .update/update.log keeps it.
 trap '' HUP PIPE
 
-REPO="ghcr.io/jlorenzoururahy/arkenbot"
-PINNED="^ghcr\.io/jlorenzoururahy/arkenbot@sha256:[0-9a-f]{64}$"
+REPO="ghcr.io/jlorenzoururahy/openarkenbot"
+PINNED="^ghcr\.io/jlorenzoururahy/openarkenbot@sha256:[0-9a-f]{64}$"
 STABLE_URL=${OMB_STABLE_URL:-https://raw.githubusercontent.com/jlorenzoururahy/ArkenBot/channels/stable.json}
 NEWEST_URL=${OMB_NEWEST_URL:-https://api.github.com/repos/jlorenzoururahy/ArkenBot/releases/latest}
 SERVICE=${OMB_UPDATE_SERVICE:-omb}

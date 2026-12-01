@@ -20,7 +20,7 @@ set -eu
 settings() {
   SYSROOT="${OMB_INSTALL_SYSROOT:-}"
   INSTALL_DIR="${OMB_INSTALL_DIR:-/opt/openarkenbot}"
-  IMAGE_REPO=jlorenzoururahy/arkenbot
+  IMAGE_REPO=jlorenzoururahy/openarkenbot
   RELEASES_URL=https://api.github.com/repos/jlorenzoururahy/ArkenBot/releases/latest
   ADMIN_URL="${ARKENBOT_ADMIN_URL:-https://cloud.openarkenbot.com}"
   SCRIPT_URL=https://raw.githubusercontent.com/jlorenzoururahy/ArkenBot/main/deploy/install.sh

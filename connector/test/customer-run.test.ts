@@ -20,10 +20,10 @@ import { StateStore, type AgentRecord, type ConfigRecord } from "../src/state.ts
 import { FakeAdmin } from "./fake-admin.ts";
 import { FakeDocker } from "./fake-docker.ts";
 
-const digest = (letter: string) => `ghcr.io/jlorenzoururahy/arkenbot@sha256:${letter.repeat(64)}`;
+const digest = (letter: string) => `ghcr.io/jlorenzoururahy/openarkenbot@sha256:${letter.repeat(64)}`;
 const CLOUD_HOME = `ghcr.io/jlorenzoururahy/openarkenbot-cloud-home@sha256:${"c".repeat(64)}`;
 const CONNECTOR = `ghcr.io/jlorenzoururahy/arkenbot-connector@sha256:${"1".repeat(64)}`;
-const RUNNING = "ghcr.io/jlorenzoururahy/arkenbot:v0.1.151";
+const RUNNING = "ghcr.io/jlorenzoururahy/openarkenbot:v0.1.151";
 const NEXT = digest("b");
 const OLDER = digest("a");
 const UNNAMED = digest("d");

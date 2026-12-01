@@ -1,5 +1,5 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -111,7 +111,11 @@ async function expectCatalog(grants: Grants) {
   expect(JSON.stringify(response.body)).not.toContain(TOKEN);
 }
 
+// The hosted sign-in adapter is the optional enterprise layer; a tree without it has nothing here to run.
+const HOSTED_ADAPTER = existsSync(join(ROOT, "enterprise/server/workspace-access.ts"));
+
 beforeAll(async () => {
+  if (!HOSTED_ADAPTER) return;
   layer = mkdtempSync(join(tmpdir(), "omb-hosted-model-layer-"));
   mkdirSync(join(layer, "server"));
   writeFileSync(join(layer, "server/index.ts"), `
@@ -177,6 +181,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
+  if (!HOSTED_ADAPTER) return;
   await waitForExit(child, { signal: "SIGTERM" });
   if (fixture) {
     const evidencePath = `${fixture.info.logPath}.hosted-models.json`;
@@ -187,7 +192,7 @@ afterAll(async () => {
   if (layer) await removeTempDir(layer);
 });
 
-describe("hosted model policy in the full runtime", () => {
+describe.skipIf(!HOSTED_ADAPTER)("hosted model policy in the full runtime", () => {
   it("advertises only assignments and reconciles saved choices without changing conversation history", async () => {
     await expectCatalog(INITIAL);
     const health = await api("GET", "/api/health/hosted");
