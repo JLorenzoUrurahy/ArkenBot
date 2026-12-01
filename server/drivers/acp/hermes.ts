@@ -16,8 +16,9 @@ import { selectAdvertisedMode } from "./session-modes.ts";
 
 const EMPTY: ModelCatalog = { default: "", options: [] };
 
-export const HERMES_OPENARKEN_SCREENSHOT_COMPAT = "HERMES_OPENARKEN_SCREENSHOT_COMPAT";
-export const HERMES_OPENARKEN_SCREENSHOT_COMPAT_MODEL = "HERMES_OPENARKEN_SCREENSHOT_COMPAT_MODEL";
+// Hermes reads these under the upstream OpenMaus name.
+export const HERMES_OPENARKEN_SCREENSHOT_COMPAT = "HERMES_OPENMAUS_SCREENSHOT_COMPAT";
+export const HERMES_OPENARKEN_SCREENSHOT_COMPAT_MODEL = "HERMES_OPENMAUS_SCREENSHOT_COMPAT_MODEL";
 
 export function bindHermesScreenshotCompat(
   env: Record<string, string | undefined>,
