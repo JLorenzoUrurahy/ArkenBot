@@ -5,12 +5,7 @@ name: Podman service
 # the LAN switch, an update and a rolled-back one through deploy/update.sh, and an uninstall (deploy/e2e/podman.sh).
 # It talks to no production service and needs no secret.
 on:
-  pull_request:
-    paths:
-      - deploy/podman/install.sh
-      - deploy/update.sh
-      - deploy/e2e/podman.sh
-      - .github/workflows/podman-service.yml
+  # Manual only in this fork: the job installs from published release images, and the fork has published none.
   workflow_dispatch:
 
 permissions:

@@ -5,13 +5,7 @@ name: Server update e2e
 # file as it was), and an update killed half-way (deploy/e2e/update.sh), on both install layouts. It talks to no
 # production service and publishes nothing.
 on:
-  pull_request:
-    paths:
-      - deploy/update.sh
-      - deploy/update-runner.sh
-      - deploy/e2e/update.sh
-      - deploy/docker-compose.yml
-      - .github/workflows/server-update-e2e.yml
+  # Manual only in this fork: the job installs from published release images, and the fork has published none.
   workflow_dispatch:
 
 permissions:

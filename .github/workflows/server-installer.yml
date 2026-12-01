@@ -5,18 +5,7 @@ name: Server installer
 # (deploy/e2e/run.sh). It talks to no production service and needs no secret of its own: only the workflow's own
 # GITHUB_TOKEN, read-only, for the installer's lookup of the newest release (OMB_INSTALL_GITHUB_TOKEN).
 on:
-  pull_request:
-    paths:
-      - deploy/install.sh
-      - deploy/e2e/**
-      - deploy/box/**
-      - deploy/update.sh
-      - deploy/update-runner.sh
-      - connector/profiles/**
-      - deploy/Caddyfile
-      - deploy/docker-compose.yml
-      - scripts/server-installer.test.ts
-      - .github/workflows/server-installer.yml
+  # Manual only in this fork: the job installs from published release images, and the fork has published none.
   workflow_dispatch:
 
 permissions:
