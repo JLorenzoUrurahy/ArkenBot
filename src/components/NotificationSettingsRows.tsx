@@ -11,12 +11,14 @@ import {
   useReportNotifications,
 } from "@/lib/notification-preferences";
 import { requestNotificationPermission } from "@/lib/notify";
+import { disableWebPush, enableWebPush, webPushOn, webPushSupport } from "@/lib/web-push";
 import { SettingRow, Switch } from "./SettingsPrimitives";
 
 export function NotificationRows({ simple = false }: { simple?: boolean }) {
   return (
     <>
       <DeviceNotificationsRow simple={simple} />
+      <ClosedAppAlertsRow />
       <ReportNotificationsRow simple={simple} />
       <NotificationSoundsRow simple={simple} />
       <NotificationFeedRow simple={simple} />
@@ -75,6 +77,55 @@ export function DeviceNotificationsRow({ simple = false }: { simple?: boolean })
         checked={permission === "granted" && enabled}
         disabled={blocked}
         aria-label={t("settings.deviceNotifications.show")}
+        onClick={() => void toggle()}
+      />
+    </SettingRow>
+  );
+}
+
+/** Push through the browser's own service, for a browser or an installed web app with no page open. */
+export function ClosedAppAlertsRow() {
+  const [support] = useState(webPushSupport);
+  const [permission, setPermission] = useNotificationPermission();
+  const [on, setOn] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let current = true;
+    if (support === "ready") void webPushOn().then((value) => { if (current) setOn(value); });
+    return () => { current = false; };
+  }, [support, permission]);
+  if (support === "unsupported") return null;
+
+  const blocked = support === "ready" && permission === "denied";
+  const toggle = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (on) {
+        await disableWebPush();
+        setOn(false);
+      } else {
+        setOn(await enableWebPush());
+        setPermission(currentPermission());
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const subtitle = support === "needs-install" ? "settings.closedAppAlerts.needsInstall"
+    : blocked ? "settings.deviceNotifications.blocked"
+    : failed ? "settings.closedAppAlerts.failed"
+    : "settings.closedAppAlerts.subtitle";
+
+  return (
+    <SettingRow title={t("settings.closedAppAlerts.title")} subtitle={t(subtitle)}>
+      <Switch
+        checked={on}
+        disabled={support !== "ready" || blocked || busy}
+        aria-label={t("settings.closedAppAlerts.show")}
         onClick={() => void toggle()}
       />
     </SettingRow>
