@@ -21,7 +21,7 @@ export interface InboundDeps {
   lines: { noBot(): string; failed(): string; wrote(name: string, channel: string): string };
 }
 
-const CHANNEL_NAMES: Record<InboundMessage["channel"], string> = { telegram: "Telegram" };
+const CHANNEL_NAMES: Record<InboundMessage["channel"], string> = { telegram: "Telegram", whatsapp: "WhatsApp" };
 
 export function createInbound(deps: InboundDeps) {
   function threadFor(message: InboundMessage, bot: { id: string; name: string }): string | null {

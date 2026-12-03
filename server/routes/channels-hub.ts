@@ -3,7 +3,8 @@ import type { ServerResponse } from "node:http";
 
 import {
   CHANNEL_IDS, CHANNELS_CONTACTS_ROUTE, CHANNELS_LINK_ROUTE, CHANNELS_LOG_ROUTE, CHANNELS_NOTIFY_INTERNAL, CHANNELS_PENDING_ROUTE, CHANNELS_ROUTE,
-  CHANNELS_SEND_INTERNAL, CHANNELS_SETTINGS_ROUTE, CHANNELS_TEST_ROUTE, type ChannelSettingsPatch,
+  CHANNELS_SEND_INTERNAL, CHANNELS_SETTINGS_ROUTE, CHANNELS_TEST_ROUTE, CHANNELS_WHATSAPP_CHECK_ROUTE, type ChannelSettingsPatch,
+  WHATSAPP_HOOK_PREFIX,
 } from "../../shared/channels.ts";
 import { ChannelsError, type ChannelsHub } from "../channels/hub.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
@@ -56,6 +57,13 @@ export function createChannelsRoutes(deps: { hub: ChannelsHub }): RouteHandler {
         }
         if (typeof input.botsChoose === "boolean") patch.botsChoose = input.botsChoose;
         if (input.telegramToken === null || (typeof input.telegramToken === "string" && input.telegramToken.trim())) await hub.setTelegramToken(input.telegramToken as string | null);
+        if (input.whatsapp === null) await hub.setWhatsApp(null);
+        else if (input.whatsapp && typeof input.whatsapp === "object") {
+          const whatsapp = input.whatsapp as Record<string, unknown>;
+          const text = (key: string) => (typeof whatsapp[key] === "string" ? { [key]: whatsapp[key] as string } : {});
+          const nullable = (key: string) => (whatsapp[key] === null || typeof whatsapp[key] === "string" ? { [key]: whatsapp[key] as string | null } : {});
+          await hub.setWhatsApp({ ...text("serverUrl"), ...text("apiKey"), ...text("instance"), ...nullable("managerUrl"), ...nullable("ownerNumber") });
+        }
         return hub.update(patch);
       });
     }
@@ -74,9 +82,31 @@ export function createChannelsRoutes(deps: { hub: ChannelsHub }): RouteHandler {
         return method === "POST" ? hub.link(contactId) : hub.unlink(contactId);
       });
     }
+    if (path === CHANNELS_WHATSAPP_CHECK_ROUTE && method === "POST") return answer(res, json, () => hub.checkWhatsApp());
     if (path === CHANNELS_PENDING_ROUTE && method === "GET") return json(res, 200, { pending: hub.state().pending });
     return json(res, 405, { error: "Method not allowed" });
   };
+}
+
+const HOOK = new RegExp(`^${WHATSAPP_HOOK_PREFIX.replace(/\//g, "\\/")}([A-Za-z0-9_-]{16,64})$`);
+
+/** Evolution's webhook: public, so the secret in the path is its only credential, and the answer never says why. */
+export async function whatsAppWebhook(hub: ChannelsHub, ctx: { req: RouteContext["req"]; res: ServerResponse; path: string; method: string; readBody: RouteContext["readBody"] }): Promise<boolean> {
+  const secret = HOOK.exec(ctx.path)?.[1];
+  if (!secret) return false;
+  const reply = (status: number) => {
+    ctx.res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" });
+    ctx.res.end(status === 200 ? '{"ok":true}' : '{"error":"Not found"}');
+  };
+  if (ctx.method !== "POST") return (reply(404), true);
+  let body: unknown;
+  try {
+    body = await ctx.readBody(ctx.req, 262_144);
+  } catch {
+    return (reply(400), true);
+  }
+  reply((await hub.receiveWhatsApp(secret, body)) ? 200 : 404);
+  return true;
 }
 
 export interface ChannelsInternalContext {

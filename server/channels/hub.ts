@@ -1,6 +1,6 @@
 // Security: channels.json and channels.db are readable by the server's user only, and a saved credential is sealed and
 // never leaves the server again, not to the settings page and not to a bot.
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
@@ -8,13 +8,14 @@ import { z } from "zod";
 
 import {
   CHANNEL_IDS, type ChannelContact, type ChannelId, type ChannelLink, type ChannelLogEntry, type ChannelSettingsPatch,
-  type ChannelsState, type ChatChannel, type EmailProvider, type PendingSend,
+  type ChannelsState, type ChatChannel, type EmailProvider, type PendingSend, WHATSAPP_HOOK_PREFIX,
 } from "../../shared/channels.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import { resendTransport, smtpOptions, type MailMessage, type MailTransport } from "../sign-in-mail.ts";
 import { sealedSchema, SecretBox } from "./secret-box.ts";
 import { serverLine } from "../server-lines.ts";
 import { TelegramApi, type TelegramText } from "./telegram.ts";
+import { cleanNumber, cleanServerUrl, DEFAULT_MANAGER_URL, EvolutionApi, EvolutionError, readWebhook, sameNumber } from "./whatsapp.ts";
 
 export const CHANNELS_FILE = "channels.json";
 export const CHANNELS_KEY_FILE = "channels.key";
@@ -31,8 +32,11 @@ const STRANGER_QUIET_MS = 60 * 60_000;
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 const contactSchema = z.object({
-  id: z.string(), name: z.string(), email: z.string().nullable(), telegram: z.string().nullable().default(null),
+  id: z.string(), name: z.string(), email: z.string().nullable(), telegram: z.string().nullable().default(null), whatsapp: z.string().nullable().default(null),
   canCommand: z.boolean(), sendFreely: z.boolean(),
+});
+const emptyWhatsApp = () => ({
+  serverUrl: null, apiKey: null, instance: null, managerUrl: null, ownerNumber: null, hookSecret: randomBytes(24).toString("base64url"), webhook: false,
 });
 const linkSchema = z.object({ code: z.string(), channel: z.enum(["telegram"]), contactId: z.string().nullable(), expiresAt: z.number() });
 const pendingSchema = z.object({
@@ -55,6 +59,10 @@ const fileSchema = z.object({
   telegram: z.object({
     token: sealedSchema.nullable(), botUsername: z.string().nullable(), ownerChat: z.string().nullable(), offset: z.number(),
   }).default({ token: null, botUsername: null, ownerChat: null, offset: 0 }),
+  whatsapp: z.object({
+    serverUrl: z.string().nullable(), apiKey: sealedSchema.nullable(), instance: z.string().nullable(), managerUrl: z.string().nullable(),
+    ownerNumber: z.string().nullable(), hookSecret: z.string(), webhook: z.boolean(),
+  }).default(() => emptyWhatsApp()),
   links: z.array(linkSchema).max(MAX_LINKS).default([]),
   /** "telegram:<chat id>" → the main bot's thread for that chat. */
   threads: z.record(z.string(), z.string()).default({}),
@@ -70,6 +78,7 @@ const EMPTY: ChannelsFile = {
   contacts: [],
   pending: [],
   telegram: { token: null, botUsername: null, ownerChat: null, offset: 0 },
+  whatsapp: emptyWhatsApp(),
   links: [],
   threads: {},
 };
@@ -114,6 +123,8 @@ export interface HubDeps {
   log?: (line: string) => void;
   /** Hands a message that came in to the main bot. */
   inbound?: (message: InboundMessage) => Promise<void>;
+  /** This server's address on the internet, where Evolution can post incoming WhatsApp messages. */
+  publicUrl?: () => string | null;
   /** Milliseconds between polls after Telegram failed; tests make it short. */
   retryMs?: number;
 }
@@ -136,10 +147,12 @@ export class ChannelsHub {
   private readonly env: NodeJS.ProcessEnv;
   private readonly now: () => number;
   private readonly log: (line: string) => void;
-  private data: ChannelsFile = structuredClone(EMPTY);
+  private data: ChannelsFile = { ...structuredClone(EMPTY), whatsapp: emptyWhatsApp() };
   private readonly deps: HubDeps;
   private polling: AbortController | null = null;
   private telegramProblem: string | null = null;
+  private whatsappProblem: string | null = null;
+  private whatsappConnection: string | null = null;
   private readonly strangers = new Map<string, number>();
 
   constructor(deps: HubDeps) {
@@ -230,9 +243,16 @@ export class ChannelsHub {
     return token ? new TelegramApi(token, this.deps.fetchImpl) : null;
   }
 
+  private evolution(): EvolutionApi | null {
+    const { serverUrl, apiKey, instance } = this.data.whatsapp;
+    const key = apiKey ? this.box.open(apiKey) : null;
+    return serverUrl && key && instance ? new EvolutionApi(serverUrl, key, instance, this.deps.fetchImpl) : null;
+  }
+
   private ready(channel: ChannelId): boolean {
     if (channel === "push") return true;
     if (channel === "telegram") return this.telegram() !== null;
+    if (channel === "whatsapp") return this.evolution() !== null;
     return this.mailer() !== null;
   }
 
@@ -246,6 +266,11 @@ export class ChannelsHub {
       telegram: {
         hasToken: this.data.telegram.token !== null, botUsername: this.data.telegram.botUsername,
         ownerLinked: this.data.telegram.ownerChat !== null, problem: this.data.telegram.token ? this.telegramProblem : null,
+      },
+      whatsapp: {
+        serverUrl: this.data.whatsapp.serverUrl, instance: this.data.whatsapp.instance, hasApiKey: this.data.whatsapp.apiKey !== null,
+        managerUrl: this.data.whatsapp.managerUrl ?? DEFAULT_MANAGER_URL, ownerNumber: this.data.whatsapp.ownerNumber,
+        connection: this.whatsappConnection, webhook: this.data.whatsapp.webhook, problem: this.whatsappProblem,
       },
       ownerEmail: this.data.ownerEmail,
       defaults: [...this.data.defaults],
@@ -283,18 +308,21 @@ export class ChannelsHub {
     return this.state();
   }
 
-  saveContact(input: { id?: string; name: unknown; email?: unknown; canCommand?: unknown; sendFreely?: unknown }): ChannelContact {
+  saveContact(input: { id?: string; name: unknown; email?: unknown; whatsapp?: unknown; canCommand?: unknown; sendFreely?: unknown }): ChannelContact {
     const name = typeof input.name === "string" ? input.name.trim() : "";
     if (!name || name.length > 80) throw new ChannelsError("A contact needs a name of up to 80 characters.", 400);
     const email = cleanEmail(input.email);
     const others = this.data.contacts.filter((contact) => contact.id !== input.id);
     if (others.some((contact) => contact.name.toLowerCase() === name.toLowerCase())) throw new ChannelsError("Another contact has that name.", 409);
     if (email && others.some((contact) => contact.email === email)) throw new ChannelsError("Another contact has that email.", 409);
+    const whatsapp = cleanNumber(input.whatsapp);
+    if (typeof input.whatsapp === "string" && input.whatsapp.trim() && !whatsapp) throw new ChannelsError("A WhatsApp number has 8 to 15 digits, with the country code.", 400);
+    if (whatsapp && others.some((contact) => contact.whatsapp && sameNumber(contact.whatsapp, whatsapp))) throw new ChannelsError("Another contact has that WhatsApp number.", 409);
     const existing = input.id ? this.data.contacts.find((contact) => contact.id === input.id) : undefined;
     if (input.id && !existing) throw new ChannelsError("No such contact.", 404);
     if (!existing && this.data.contacts.length >= MAX_CONTACTS) throw new ChannelsError(`There are already ${MAX_CONTACTS} contacts.`, 409);
     const contact: ChannelContact = {
-      id: existing?.id ?? randomUUID(), name, email, telegram: existing?.telegram ?? null,
+      id: existing?.id ?? randomUUID(), name, email, telegram: existing?.telegram ?? null, whatsapp,
       canCommand: input.canCommand === true, sendFreely: input.sendFreely === true,
     };
     this.data.contacts = existing ? this.data.contacts.map((one) => (one.id === contact.id ? contact : one)) : [...this.data.contacts, contact];
@@ -359,6 +387,10 @@ export class ChannelsHub {
         results.push(await this.notifyTelegram(sender, title, message));
         continue;
       }
+      if (channel === "whatsapp") {
+        results.push(await this.notifyWhatsApp(sender, title, message));
+        continue;
+      }
       const to = this.data.ownerEmail;
       if (!to) {
         results.push("not by email: the person has no email for notices in Settings → Channels");
@@ -393,6 +425,22 @@ export class ChannelsHub {
     }
   }
 
+  private async notifyWhatsApp(sender: Sender, title: string, message: string): Promise<string> {
+    const api = this.evolution();
+    const number = this.data.whatsapp.ownerNumber;
+    if (!api || !number) return "not on WhatsApp: the person has not set up WhatsApp with their number in Settings → Channels";
+    const text = title === sender.botName ? `*${title}*: ${message}` : `*${title}*\n\n${message}`;
+    try {
+      await api.send(number, text);
+      this.record({ direction: "out", channel: "whatsapp", recipient: "you", botName: sender.botName, subject: title, preview: oneLine(message, PREVIEW), status: "sent", detail: null });
+      return "on WhatsApp";
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.record({ direction: "out", channel: "whatsapp", recipient: "you", botName: sender.botName, subject: title, preview: oneLine(message, PREVIEW), status: "failed", detail });
+      return `not on WhatsApp (${detail})`;
+    }
+  }
+
   private contactFor(to: unknown): ChannelContact {
     const wanted = typeof to === "string" ? to.trim().toLowerCase() : "";
     if (!wanted) throw new ChannelsError("send needs to: a contact's name or email from Settings → Channels.", 400);
@@ -405,7 +453,9 @@ export class ChannelsHub {
   }
 
   private channelForContact(contact: ChannelContact, asked: unknown): ChannelId {
-    const reachable: ChannelId[] = [...(contact.email ? ["email" as const] : []), ...(contact.telegram ? ["telegram" as const] : [])];
+    const reachable: ChannelId[] = [
+      ...(contact.email ? ["email" as const] : []), ...(contact.whatsapp ? ["whatsapp" as const] : []), ...(contact.telegram ? ["telegram" as const] : []),
+    ];
     const wanted = this.data.botsChoose && typeof asked === "string" ? asked : null;
     const channel = wanted && (reachable as string[]).includes(wanted) ? (wanted as ChannelId) : reachable[0];
     if (!channel) throw new ChannelsError(`${contact.name} has no address on a channel that can carry messages yet.`, 409);
@@ -416,6 +466,7 @@ export class ChannelsHub {
   private async deliver(pending: Omit<PendingSend, "id" | "at">): Promise<void> {
     const contact = this.data.contacts.find((one) => one.id === pending.contactId);
     if (pending.channel === "telegram") return this.deliverTelegram(pending, contact);
+    if (pending.channel === "whatsapp") return this.deliverWhatsApp(pending, contact);
     if (!contact?.email) throw new ChannelsError("That contact has no email any more.", 409);
     const subject = pending.subject ?? `A message from ${pending.botName}`;
     try {
@@ -441,6 +492,21 @@ export class ChannelsHub {
       throw new ChannelsError(`It could not be sent: ${detail}`, 502);
     }
     this.record({ direction: "out", channel: "telegram", recipient: contact.name, botName: pending.botName, subject: pending.subject, preview: oneLine(pending.message, PREVIEW), status: "sent", detail: null });
+  }
+
+  private async deliverWhatsApp(pending: Omit<PendingSend, "id" | "at">, contact: ChannelContact | undefined): Promise<void> {
+    const api = this.evolution();
+    if (!contact?.whatsapp) throw new ChannelsError("That contact has no WhatsApp number any more.", 409);
+    if (!api) throw new ChannelsError("WhatsApp is not set up: the person adds the Evolution server in Settings → Channels.", 409);
+    const text = pending.subject ? `*${pending.subject}*\n\n${pending.message}` : pending.message;
+    try {
+      await api.send(contact.whatsapp, text);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.record({ direction: "out", channel: "whatsapp", recipient: contact.name, botName: pending.botName, subject: pending.subject, preview: oneLine(pending.message, PREVIEW), status: "failed", detail });
+      throw new ChannelsError(`It could not be sent: ${detail}`, 502);
+    }
+    this.record({ direction: "out", channel: "whatsapp", recipient: contact.name, botName: pending.botName, subject: pending.subject, preview: oneLine(pending.message, PREVIEW), status: "sent", detail: null });
   }
 
   /** A message for one of the person's contacts. It goes at once to a contact the person lets bots send to freely;
@@ -573,16 +639,27 @@ export class ChannelsHub {
 
   /** Writes to a chat a message came in on: the main bot's answer, or the server's own line. */
   async reply(key: string, text: string, botName: string | null = null): Promise<void> {
-    const chat = key.startsWith("telegram:") ? key.slice("telegram:".length) : null;
-    const api = this.telegram();
-    if (!chat || !api || !text.trim()) return;
-    const who = chat === this.data.telegram.ownerChat ? "you" : this.data.contacts.find((one) => one.telegram === chat)?.name ?? chat;
+    const [channel, address] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
+    if (!address || !text.trim()) return;
+    let send: ((text: string) => Promise<void>) | null = null;
+    let who = address;
+    if (channel === "telegram") {
+      const api = this.telegram();
+      send = api && ((value) => api.send(address, value));
+      who = address === this.data.telegram.ownerChat ? "you" : this.data.contacts.find((one) => one.telegram === address)?.name ?? address;
+    } else if (channel === "whatsapp") {
+      const api = this.evolution();
+      send = api && ((value) => api.send(address, value));
+      const owner = this.data.whatsapp.ownerNumber;
+      who = owner && sameNumber(owner, address) ? "you" : this.data.contacts.find((one) => one.whatsapp && sameNumber(one.whatsapp, address))?.name ?? address;
+    }
+    if (!send) return;
+    const logged = { direction: "out" as const, channel: channel as ChatChannel, recipient: who, botName, subject: null, preview: oneLine(text, PREVIEW) };
     try {
-      await api.send(chat, text);
-      this.record({ direction: "out", channel: "telegram", recipient: who, botName, subject: null, preview: oneLine(text, PREVIEW), status: "sent", detail: null });
+      await send(text);
+      this.record({ ...logged, status: "sent", detail: null });
     } catch (error) {
-      const detail = error instanceof Error ? error.message : String(error);
-      this.record({ direction: "out", channel: "telegram", recipient: who, botName, subject: null, preview: oneLine(text, PREVIEW), status: "failed", detail });
+      this.record({ ...logged, status: "failed", detail: error instanceof Error ? error.message : String(error) });
     }
   }
 
@@ -627,27 +704,111 @@ export class ChannelsHub {
       await api.send(message.chatId, this.claimLink(message.chatId, started[1]) ?? serverLine(language, "server.channels.telegram.unknown"));
       return;
     }
-    const key = `telegram:${message.chatId}`;
     const owner = message.chatId === this.data.telegram.ownerChat;
     const contact = owner ? null : this.data.contacts.find((one) => one.telegram === message.chatId) ?? null;
-    const from = owner ? "you" : contact?.name ?? `${message.name} (${message.chatId})`;
-    this.record({ direction: "in", channel: "telegram", recipient: from, botName: null, subject: null, preview: oneLine(message.text, PREVIEW), status: "sent", detail: null });
+    void api.typing(message.chatId);
+    await this.receiveChat("telegram", message.chatId, message.name, message.text, owner, contact, (text) => api.send(message.chatId, text));
+  }
+
+  /** A message on a chat channel: the person's or a contact's goes on to the main bot; a stranger gets one line an hour. */
+  private async receiveChat(channel: ChatChannel, address: string, name: string, text: string, owner: boolean, contact: ChannelContact | null,
+    answer: (text: string) => Promise<void>): Promise<void> {
+    const language = this.deps.language?.();
+    const from = owner ? "you" : contact?.name ?? `${name} (${address})`;
+    this.record({ direction: "in", channel, recipient: from, botName: null, subject: null, preview: oneLine(text, PREVIEW), status: "sent", detail: null });
     if (!owner && !contact) {
-      const quietUntil = this.strangers.get(message.chatId) ?? 0;
+      const quietUntil = this.strangers.get(`${channel}:${address}`) ?? 0;
       if (quietUntil <= this.now()) {
-        this.strangers.set(message.chatId, this.now() + STRANGER_QUIET_MS);
-        await api.send(message.chatId, serverLine(language, "server.channels.telegram.unknown"));
+        this.strangers.set(`${channel}:${address}`, this.now() + STRANGER_QUIET_MS);
+        await answer(serverLine(language, "server.channels.telegram.unknown")).catch(() => undefined);
       }
       return;
     }
     if (!this.deps.inbound) return;
-    void api.typing(message.chatId);
     try {
-      await this.deps.inbound({ key, channel: "telegram", name: owner ? message.name : contact!.name, contact, text: message.text.slice(0, MESSAGE_MAX) });
+      await this.deps.inbound({ key: `${channel}:${address}`, channel, name: owner ? name : contact!.name, contact, text: text.slice(0, MESSAGE_MAX) });
     } catch (error) {
-      this.log(`[channels] a Telegram message could not reach the main bot: ${error instanceof Error ? error.message : String(error)}`);
-      await api.send(message.chatId, serverLine(language, "server.channels.telegram.notDelivered"));
+      this.log(`[channels] a ${channel} message could not reach the main bot: ${error instanceof Error ? error.message : String(error)}`);
+      await answer(serverLine(language, "server.channels.telegram.notDelivered")).catch(() => undefined);
     }
+  }
+
+  /** Saves the Evolution API settings, checks them, and tells Evolution where to post incoming messages. With null,
+   * forgets them. */
+  async setWhatsApp(patch: NonNullable<ChannelSettingsPatch["whatsapp"]> | null): Promise<ChannelsState> {
+    if (patch === null) {
+      this.data.whatsapp = emptyWhatsApp();
+      this.data.threads = Object.fromEntries(Object.entries(this.data.threads).filter(([key]) => !key.startsWith("whatsapp:")));
+      this.whatsappConnection = null;
+      this.whatsappProblem = null;
+      this.persist();
+      return this.state();
+    }
+    const next = { ...this.data.whatsapp };
+    try {
+      if (typeof patch.serverUrl === "string" && patch.serverUrl.trim()) next.serverUrl = cleanServerUrl(patch.serverUrl);
+    } catch (error) {
+      throw new ChannelsError(error instanceof Error ? error.message : String(error), 400);
+    }
+    if (typeof patch.apiKey === "string" && patch.apiKey.trim()) next.apiKey = this.box.seal(patch.apiKey.trim());
+    if (typeof patch.instance === "string" && patch.instance.trim()) next.instance = patch.instance.trim().slice(0, 100);
+    if (patch.managerUrl !== undefined) {
+      const url = patch.managerUrl?.trim() || null;
+      if (url && !/^https:\/\/\S+$/.test(url)) throw new ChannelsError("The manager link must start with https://.", 400);
+      next.managerUrl = url;
+    }
+    if (patch.ownerNumber !== undefined) {
+      const number = cleanNumber(patch.ownerNumber);
+      if (patch.ownerNumber && !number) throw new ChannelsError("A WhatsApp number has 8 to 15 digits, with the country code.", 400);
+      next.ownerNumber = number;
+    }
+    const changedServer = next.serverUrl !== this.data.whatsapp.serverUrl || next.apiKey !== this.data.whatsapp.apiKey || next.instance !== this.data.whatsapp.instance;
+    if (changedServer) next.webhook = false;
+    this.data.whatsapp = next;
+    this.persist();
+    if (changedServer || !next.webhook) await this.checkWhatsApp();
+    return this.state();
+  }
+
+  /** Asks Evolution whether a phone is connected, and points its webhook here when that is not done yet. */
+  async checkWhatsApp(): Promise<ChannelsState> {
+    const api = this.evolution();
+    if (!api) return this.state();
+    try {
+      this.whatsappConnection = await api.state();
+      this.whatsappProblem = null;
+      if (!this.data.whatsapp.webhook) {
+        const origin = this.deps.publicUrl?.()?.replace(/\/+$/, "");
+        if (!origin?.startsWith("https://")) {
+          this.whatsappProblem = "This server has no public https address, so WhatsApp messages cannot come in yet.";
+        } else {
+          await api.watch(`${origin}${WHATSAPP_HOOK_PREFIX}${this.data.whatsapp.hookSecret}`);
+          this.data.whatsapp = { ...this.data.whatsapp, webhook: true };
+          this.persist();
+        }
+      }
+    } catch (error) {
+      this.whatsappConnection = null;
+      this.whatsappProblem = error instanceof EvolutionError || error instanceof Error ? error.message : String(error);
+    }
+    return this.state();
+  }
+
+  /** One delivery from Evolution's webhook. False when the secret is wrong, so the caller answers 404. */
+  async receiveWhatsApp(secret: string, body: unknown): Promise<boolean> {
+    const expected = Buffer.from(this.data.whatsapp.hookSecret);
+    const given = Buffer.from(secret);
+    if (!this.data.whatsapp.instance || expected.length !== given.length || !timingSafeEqual(expected, given)) return false;
+    const api = this.evolution();
+    if (!api) return true;
+    for (const message of readWebhook(body, this.data.whatsapp.instance)) {
+      const ownerNumber = this.data.whatsapp.ownerNumber;
+      const owner = Boolean(ownerNumber && sameNumber(ownerNumber, message.number));
+      const contact = owner ? null : this.data.contacts.find((one) => one.whatsapp && sameNumber(one.whatsapp, message.number)) ?? null;
+      const address = owner ? ownerNumber! : contact?.whatsapp ?? message.number;
+      await this.receiveChat("whatsapp", address, message.name, message.text, owner, contact, (text) => api.send(address, text));
+    }
+    return true;
   }
 
   /** The line to answer a /start with, or null when its code is unknown or expired. */

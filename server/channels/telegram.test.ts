@@ -149,7 +149,7 @@ describe("the main bot's inbox for chat channels", () => {
     });
     return { inbox, turns, replies, notices, lines, threads };
   }
-  const ana = { id: "c1", name: "Ana", email: null, telegram: "55", canCommand: false, sendFreely: false };
+  const ana = { id: "c1", name: "Ana", email: null, telegram: "55", whatsapp: null, canCommand: false, sendFreely: false };
 
   it("gives each chat one thread with the main bot and sends the turn's answer back", async () => {
     const f = inboxFixture();

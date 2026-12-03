@@ -1547,7 +1547,7 @@
     },
     {
       "name": "notify",
-      "description": "Tell the person something they should not miss, outside this chat: in the app and on the channels they chose (email, Telegram). Use it when they asked to be told, or for news that cannot wait for them to open this chat.",
+      "description": "Tell the person something they should not miss, outside this chat: in the app and on the channels they chose (email, Telegram, WhatsApp). Use it when they asked to be told, or for news that cannot wait for them to open this chat.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1567,7 +1567,8 @@
               "enum": [
                 "push",
                 "email",
-                "telegram"
+                "telegram",
+                "whatsapp"
               ]
             },
             "description": "Optional: used only if the person lets bots choose channels; else their default channels are used."
@@ -1580,7 +1581,7 @@
     },
     {
       "name": "write_to_contact",
-      "description": "Write to one of the person's contacts (Settings → Channels) by email or Telegram, never to a bot. It goes at once only to contacts the person lets bots write to freely; otherwise it waits for the person's approval. Never send the person's secrets.",
+      "description": "Write to one of the person's contacts (Settings → Channels) by email, WhatsApp or Telegram, never to a bot. It goes at once only to contacts the person lets bots write to freely; otherwise it waits for the person's approval. Never send the person's secrets.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1601,7 +1602,8 @@
             "type": "string",
             "enum": [
               "email",
-              "telegram"
+              "telegram",
+              "whatsapp"
             ],
             "description": "Optional: used only if the person lets bots choose channels."
           }

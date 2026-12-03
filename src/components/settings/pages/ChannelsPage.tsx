@@ -4,7 +4,7 @@ import type { LocaleKey } from "@/locales";
 import { api } from "@/state/api";
 import {
   CHANNELS_CONTACTS_ROUTE, CHANNELS_LINK_ROUTE, CHANNELS_LOG_ROUTE, CHANNELS_PENDING_ROUTE, CHANNELS_ROUTE, CHANNELS_SETTINGS_ROUTE,
-  CHANNELS_TEST_ROUTE, type ChannelContact, type ChannelId, type ChannelLink, type ChannelLogEntry, type ChannelsState, type EmailProvider,
+  CHANNELS_TEST_ROUTE, CHANNELS_WHATSAPP_CHECK_ROUTE, type ChannelContact, type ChannelId, type ChannelLink, type ChannelLogEntry, type ChannelsState, type EmailProvider,
 } from "../../../../shared/channels";
 import { Select } from "../../Select";
 import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsPrimitives";
@@ -12,6 +12,7 @@ import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsP
 const field = "w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none disabled:opacity-50";
 const CHANNEL_LABEL: Record<ChannelId, LocaleKey> = {
   push: "settings.channels.channel.push", email: "settings.channels.channel.email", telegram: "settings.channels.channel.telegram",
+  whatsapp: "settings.channels.channel.whatsapp",
 };
 const STATUS_LABEL: Record<ChannelLogEntry["status"], LocaleKey> = {
   sent: "settings.channels.log.sent", failed: "settings.channels.log.failed", pending: "settings.channels.log.pending", rejected: "settings.channels.log.rejected",
@@ -59,6 +60,7 @@ export function ChannelsPage() {
   return <>
     {(error || notice) && <p role="status" className={`px-1 text-[13px] ${error ? "text-danger" : "text-ink-secondary"}`}>{error ?? notice}</p>}
     <EmailGroup state={state} busy={busy} save={save} test={() => run(() => api(CHANNELS_TEST_ROUTE, { method: "POST", body: "{}" }), t("settings.channels.email.testSent"))} />
+    <WhatsAppGroup state={state} busy={busy} save={save} run={run} />
     <TelegramGroup state={state} busy={busy} save={save} run={run} />
     <NoticesGroup state={state} busy={busy} save={save} />
     <ContactsGroup contacts={state.contacts} telegram={state.telegram.hasToken} busy={busy} run={run} />
@@ -158,7 +160,7 @@ function NoticesGroup({ state, busy, save }: { state: ChannelsState; busy: boole
             <button type="button" className="ui-button" disabled={busy} onClick={() => void save({ ownerEmail: ownerEmail.trim() || null }, t("settings.channels.saved"))}>{t("settings.channels.save")}</button>
           </div>
         </div>
-        {(["push", "email", "telegram"] as const).map((channel) => (
+        {(["push", "email", "whatsapp", "telegram"] as const).map((channel) => (
           <SettingRow key={channel} title={t(CHANNEL_LABEL[channel])}>
             <Switch checked={state.defaults.includes(channel)} disabled={busy} aria-label={t(CHANNEL_LABEL[channel])} onClick={() => toggle(channel)} />
           </SettingRow>
@@ -181,6 +183,50 @@ function LinkShown({ link, line }: { link: ChannelLink; line: string }) {
 }
 
 type Run = (work: () => Promise<unknown>, done?: string) => Promise<void>;
+
+function WhatsAppGroup({ state, busy, save, run }: { state: ChannelsState; busy: boolean; save: (patch: Record<string, unknown>, done?: string) => Promise<void>; run: Run }) {
+  const whatsapp = state.whatsapp;
+  const [serverUrl, setServerUrl] = useState(whatsapp.serverUrl ?? "");
+  const [apiKey, setApiKey] = useState("");
+  const [instance, setInstance] = useState(whatsapp.instance ?? "");
+  const [ownerNumber, setOwnerNumber] = useState(whatsapp.ownerNumber ?? "");
+  const [managerUrl, setManagerUrl] = useState(whatsapp.managerUrl);
+  const configured = Boolean(whatsapp.serverUrl && whatsapp.instance && whatsapp.hasApiKey);
+  const status = whatsapp.problem ?? (!configured ? t("settings.channels.whatsapp.notSet")
+    : whatsapp.connection === "open" ? t("settings.channels.whatsapp.connected")
+      : t("settings.channels.whatsapp.notConnected", { state: whatsapp.connection ?? "?" }));
+  const input = (id: string, label: LocaleKey, value: string, set: (value: string) => void, extra: Record<string, string> = {}) => (
+    <div className="flex flex-col gap-2 px-4 py-3">
+      <label className="text-[12px] font-medium text-ink-secondary" htmlFor={id}>{t(label)}</label>
+      <input id={id} className={field} value={value} disabled={busy} onChange={(e) => set(e.target.value)} {...extra} />
+    </div>
+  );
+  const submit = () => save({
+    whatsapp: { serverUrl, instance, ownerNumber: ownerNumber.trim() || null, managerUrl: managerUrl.trim() || null, ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) },
+  }, t("settings.channels.saved")).then(() => setApiKey(""));
+  return (
+    <SettingsGroup label={t("settings.channels.whatsapp.title")} block="channels-whatsapp" description={t("settings.channels.whatsapp.line")}>
+      <SettingsRows>
+        <SettingRow title={t("settings.channels.whatsapp.title")}
+          subtitle={configured && !whatsapp.webhook && !whatsapp.problem ? `${status} ${t("settings.channels.whatsapp.webhookOff")}` : status}>
+          <div className="flex flex-wrap gap-2">
+            <a className="ui-button ui-button-primary" href={whatsapp.managerUrl} target="_blank" rel="noreferrer">{t("settings.channels.whatsapp.setupNumber")}</a>
+            {configured && <button type="button" className="ui-button" disabled={busy} onClick={() => void run(() => api(CHANNELS_WHATSAPP_CHECK_ROUTE, { method: "POST", body: "{}" }))}>{t("settings.channels.whatsapp.check")}</button>}
+          </div>
+        </SettingRow>
+        {input("channels-wa-server", "settings.channels.whatsapp.serverUrl", serverUrl, setServerUrl, { placeholder: "https://evo.hatidefense.com", inputMode: "url" })}
+        {input("channels-wa-key", "settings.channels.whatsapp.apiKey", apiKey, setApiKey, { type: "password", autoComplete: "off", placeholder: whatsapp.hasApiKey ? t("settings.channels.email.keySaved") : "" })}
+        {input("channels-wa-instance", "settings.channels.whatsapp.instance", instance, setInstance)}
+        {input("channels-wa-owner", "settings.channels.whatsapp.ownerNumber", ownerNumber, setOwnerNumber, { inputMode: "tel", placeholder: "5511999999999" })}
+        {input("channels-wa-manager", "settings.channels.whatsapp.managerUrl", managerUrl, setManagerUrl, { inputMode: "url" })}
+        <div className="flex gap-2 px-4 py-3">
+          <button type="button" className="ui-button ui-button-primary" disabled={busy || !serverUrl.trim() || !instance.trim() || (!apiKey.trim() && !whatsapp.hasApiKey)} onClick={() => void submit()}>{t("settings.channels.save")}</button>
+          {(configured || whatsapp.serverUrl) && <button type="button" className="ui-button" disabled={busy} onClick={() => void save({ whatsapp: null })}>{t("settings.channels.whatsapp.forget")}</button>}
+        </div>
+      </SettingsRows>
+    </SettingsGroup>
+  );
+}
 
 function TelegramGroup({ state, busy, save, run }: { state: ChannelsState; busy: boolean; save: (patch: Record<string, unknown>, done?: string) => Promise<void>; run: Run }) {
   const [token, setToken] = useState("");
@@ -223,17 +269,19 @@ function ContactsGroup({ contacts, telegram, busy, run }: { contacts: ChannelCon
   const [link, setLink] = useState<{ contact: ChannelContact; link: ChannelLink } | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [canCommand, setCanCommand] = useState(false);
   const [sendFreely, setSendFreely] = useState(false);
   const open = (contact: ChannelContact | "new") => {
     setEditing(contact);
     setName(contact === "new" ? "" : contact.name);
     setEmail(contact === "new" ? "" : contact.email ?? "");
+    setWhatsapp(contact === "new" ? "" : contact.whatsapp ?? "");
     setCanCommand(contact === "new" ? false : contact.canCommand);
     setSendFreely(contact === "new" ? false : contact.sendFreely);
   };
   const submit = () => run(async () => {
-    const body = JSON.stringify({ name, email: email.trim() || null, canCommand, sendFreely });
+    const body = JSON.stringify({ name, email: email.trim() || null, whatsapp: whatsapp.trim() || null, canCommand, sendFreely });
     if (editing === "new") await api(CHANNELS_CONTACTS_ROUTE, { method: "POST", body });
     else if (editing) await api(`${CHANNELS_CONTACTS_ROUTE}/${editing.id}`, { method: "PUT", body });
     setEditing(null);
@@ -243,7 +291,7 @@ function ContactsGroup({ contacts, telegram, busy, run }: { contacts: ChannelCon
       <SettingsRows>
         {contacts.map((contact) => (
           <SettingRow key={contact.id} title={contact.name}
-            subtitle={[contact.email, contact.telegram ? t("settings.channels.contacts.telegramLinked") : null, contact.canCommand ? t("settings.channels.contacts.canCommand") : null, contact.sendFreely ? t("settings.channels.contacts.sendFreely") : null].filter(Boolean).join(" · ")}>
+            subtitle={[contact.email, contact.whatsapp ? `WhatsApp +${contact.whatsapp}` : null, contact.telegram ? t("settings.channels.contacts.telegramLinked") : null, contact.canCommand ? t("settings.channels.contacts.canCommand") : null, contact.sendFreely ? t("settings.channels.contacts.sendFreely") : null].filter(Boolean).join(" · ")}>
             <div className="flex flex-wrap gap-2">
               {telegram && (contact.telegram
                 ? <button type="button" className="ui-button" disabled={busy} onClick={() => void run(() => api(CHANNELS_LINK_ROUTE, { method: "DELETE", body: JSON.stringify({ contactId: contact.id }) }))}>{t("settings.channels.telegram.unlink")}</button>
@@ -260,6 +308,8 @@ function ContactsGroup({ contacts, telegram, busy, run }: { contacts: ChannelCon
             <input id="contact-name" className={field} value={name} maxLength={80} disabled={busy} onChange={(e) => setName(e.target.value)} />
             <label className="text-[12px] font-medium text-ink-secondary" htmlFor="contact-email">{t("settings.channels.contacts.email")}</label>
             <input id="contact-email" type="email" className={field} value={email} disabled={busy} onChange={(e) => setEmail(e.target.value)} />
+            <label className="text-[12px] font-medium text-ink-secondary" htmlFor="contact-whatsapp">{t("settings.channels.contacts.whatsapp")}</label>
+            <input id="contact-whatsapp" inputMode="tel" className={field} value={whatsapp} disabled={busy} placeholder="5511999999999" onChange={(e) => setWhatsapp(e.target.value)} />
             <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={canCommand} onChange={(e) => setCanCommand(e.target.checked)} />{t("settings.channels.contacts.canCommand")}</label>
             <label className="flex items-center gap-2 text-[13px]"><input type="checkbox" checked={sendFreely} onChange={(e) => setSendFreely(e.target.checked)} />{t("settings.channels.contacts.sendFreely")}</label>
             <div className="flex gap-2">

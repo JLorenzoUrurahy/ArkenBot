@@ -1395,6 +1395,24 @@ orders reaches the main bot too; anyone else's messages show up as a notice for
 you. Strangers get one line saying the assistant only answers linked people.
 **Remove Telegram** forgets the token and every linked chat.
 
+### WhatsApp (Evolution API)
+
+WhatsApp goes through an Evolution API v2 server you already run elsewhere.
+
+1. **Set up your assistant's number** opens the Evolution manager (the link is
+   editable). Create an instance there and connect the assistant's phone.
+2. Fill in the server address, the API token and the instance name, plus your own
+   WhatsApp number with the country code, and save. The server checks the instance
+   and tells Evolution to post incoming messages to
+   `OMB_PUBLIC_URL/api/channels/whatsapp/hook/<secret>`, so `OMB_PUBLIC_URL` must be
+   this server's https address (the Docker setup sets it from `DOMAIN`).
+3. **Check connection** shows whether the phone is online.
+
+Messages from your number, and from contacts allowed to give orders (give a
+contact their WhatsApp number on their row), go to the main bot and the answer
+goes back on WhatsApp. Brazilian mobiles match with or without the ninth digit.
+**Remove WhatsApp** forgets the server, the token and the webhook secret.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub
