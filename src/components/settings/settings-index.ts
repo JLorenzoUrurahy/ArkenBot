@@ -1,6 +1,6 @@
 import { isSettingsPage } from "./settings-pages";
 import {
-  Archive, ArrowLeftRight, Bot, Coins, CreditCard, HardDrive, LockKeyhole, Monitor, Network, Palette, Server, SlidersHorizontal, Sparkles, ToggleRight, Users,
+  Archive, ArrowLeftRight, Bot, Coins, CreditCard, HardDrive, LockKeyhole, Monitor, Network, Palette, Send, Server, SlidersHorizontal, Sparkles, ToggleRight, Users,
   type LucideIcon,
 } from "lucide-react";
 import type { LocaleKey } from "@/locales";
@@ -55,7 +55,7 @@ const browserAdmin = (ctx: SettingsContext) => !ctx.desktop && ctx.admin;
 const adminPage = (ctx: SettingsContext) => !ctx.client && !(ctx.team && !ctx.admin);
 /** A page Simple mode leaves out: its everyday rows show elsewhere in Simple (Overview, This app, Plan & billing). */
 const advancedOnly = (when: (ctx: SettingsContext) => boolean) => (ctx: SettingsContext) => ctx.advanced && when(ctx);
-/** Simple mode's eleven entries: the place (Overview, Devices, AI, Vault, Spending, Import & export, Storage on a Cloud,
+/** Simple mode's twelve entries: the place (Overview, Devices, AI, Vault, Spending, Import & export, Channels, Storage on a Cloud,
  * and Features), Your account (Plan & billing) and This app (Appearance). Advanced adds You and your bots, Desktops & browser,
  * Data and General. */
 export const ADVANCED_PAGES: readonly SettingsPageId[] = ["bots", "desktops", "data", "general"];
@@ -85,6 +85,8 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
   { id: "people", owner: "place", labelKey: "settings.section.people", icon: Users,
     when: (ctx) => !ctx.client && ctx.admin && (ctx.team || (!ctx.desktop && !ctx.cloud)),
     synonyms: ["people", "members", "invite", "roles", "bot access", "sharing", "team"] },
+  { id: "channels", owner: "place", labelKey: "settings.page.channels", icon: Send, when: adminPage,
+    synonyms: ["channels", "notify", "notifications", "email", "resend", "smtp", "contacts", "send", "whatsapp", "telegram", "approve"] },
   { id: "installations", owner: "place", labelKey: "settings.section.workspaces", icon: Server, when: (ctx) => !ctx.client && ctx.installations,
     synonyms: ["installations", "fleet", "clients", "tenants"] },
   { id: "features", owner: "place", labelKey: "settings.page.features", icon: ToggleRight, when: adminPage,

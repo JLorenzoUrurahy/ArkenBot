@@ -2,6 +2,7 @@ import type { SettingsPageId } from "../settings-index";
 import { AccountPage, PlanPage } from "./AccountPages";
 import { AppPage, AppearancePage, GeneralPage } from "./AppPages";
 import { DataPage, ImportExportPage, InstallationsPage, PeoplePage, SpendingPage, VaultPage } from "./DataPages";
+import { ChannelsPage } from "./ChannelsPage";
 import { DevicesPage } from "./DevicesPage";
 import { FeaturesPage } from "./FeaturesPage";
 import { AiPage, BotsPage, DesktopsPage, OverviewPage } from "./PlacePages";
@@ -19,6 +20,7 @@ const PAGES: Record<SettingsPageId, () => React.ReactNode> = {
   storage: StoragePage,
   data: DataPage,
   people: PeoplePage,
+  channels: ChannelsPage,
   installations: InstallationsPage,
   account: AccountPage,
   plan: PlanPage,

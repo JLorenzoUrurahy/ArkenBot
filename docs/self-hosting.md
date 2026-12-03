@@ -1361,6 +1361,25 @@ On the Workspaces screen, creating a client workspace shows the same kind of
 link for that workspace's admin, so a client gets one address, one workspace
 and one link.
 
+## Channels: notices and messages from the bots
+
+**Settings → Channels** is where an admin decides how bots reach people
+outside the chat.
+
+- **Email:** send through the same sender as the sign-in codes (the
+  `OMB_SIGNIN_*` variables above), or a Resend API key or SMTP address typed
+  here. Keys are stored encrypted in the data folder (`channels.json`, sealed
+  with `channels.key`) and never shown again. **Send a test** mails your
+  notice address.
+- **Notices for you:** a bot's `notify` tool shows a notice in the app (and as
+  a closed-app alert where one is on) and, with email ticked, mails your notice
+  address. Bots pick the channel only when **Bots may choose the channel** is on.
+- **Contacts:** the only people a bot's `write_to_contact` tool can reach. A
+  message to a contact goes at once only when **Bots may message without
+  asking** is ticked for them; otherwise it waits under **Waiting for your
+  approval** and you get a notice. Anyone else is refused.
+- **Log:** the last sends, with their status, kept in `channels.db`.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub

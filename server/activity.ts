@@ -117,6 +117,8 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   memory_log: "activity.tool.team.memoryLog",
   memory_update: "activity.tool.team.memoryUpdate",
   message_person: "activity.tool.team.messagePerson",
+  notify: "activity.tool.team.notify",
+  write_to_contact: "activity.tool.team.writeToContact",
   post_to_room: "activity.tool.team.postToRoom",
   post_to_thread: "activity.tool.team.postToThread",
   propose_bot_deletion: "activity.tool.team.proposeBotDeletion",

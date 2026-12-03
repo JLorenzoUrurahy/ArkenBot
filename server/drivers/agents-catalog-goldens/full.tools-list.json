@@ -1546,6 +1546,71 @@
       }
     },
     {
+      "name": "notify",
+      "description": "Tell the person something they should not miss, outside this chat: in the app and on the channels they chose (email). Use it when they asked to be told, or for news that cannot wait for them to open this chat.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Complete on its own."
+          },
+          "title": {
+            "type": "string",
+            "description": "Optional: a short title, also the email's subject."
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "push",
+                "email"
+              ]
+            },
+            "description": "Optional: used only if the person lets bots choose channels; else their default channels are used."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "write_to_contact",
+      "description": "Write to one of the person's contacts (Settings → Channels) by email, never to a bot. It goes at once only to contacts the person lets bots write to freely; otherwise it waits for the person's approval. Never send the person's secrets.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "The contact's name or email."
+          },
+          "message": {
+            "type": "string",
+            "description": "Complete on its own, written as the person would want it."
+          },
+          "subject": {
+            "type": "string",
+            "description": "Optional: the email's subject."
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email"
+            ],
+            "description": "Optional: used only if the person lets bots choose channels."
+          }
+        },
+        "required": [
+          "to",
+          "message"
+        ]
+      }
+    },
+    {
       "name": "report_bug",
       "description": "Send the person's bug report to the ArkenBot team (OpenArkenBot's developers) with the app's diagnostics. Only for a message that tags @devs, once. No passwords, keys, tokens or file contents.",
       "inputSchema": {
