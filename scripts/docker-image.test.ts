@@ -383,8 +383,24 @@ describe("container images", () => {
       const { OMB_TUNNEL_SOCKET: api, OMB_WEBHOOK_SOCKET: hooks } = services.omb.environment;
       expect([api, hooks], file).toEqual(["/run/openarkenbot/http.sock", "/run/openarkenbot/hooks.sock"]);
       // The local Caddyfile proxies the API twice: once for the trusted TLS terminator, once for everyone else.
-      const proxied = [...new Set([...readFileSync(new URL(caddyfile, import.meta.url), "utf8").matchAll(/reverse_proxy (\S+)/g)].map((m) => m[1]))];
-      expect(proxied, caddyfile).toEqual([`unix/${hooks}`, `unix/${api}`]);
+      const text = readFileSync(new URL(caddyfile, import.meta.url), "utf8");
+      const proxied = [...new Set([...text.matchAll(/reverse_proxy (\S+)/g)].map((m) => m[1]))];
+      // The server's Caddyfile also fronts the WhatsApp console (profile "whatsapp"), which no request reaches before
+      // the server's admin gate answers.
+      const whatsapp = file === "../deploy/docker-compose.yml";
+      expect(proxied, caddyfile).toEqual([`unix/${hooks}`, `unix/${api}`, ...(whatsapp ? ["evolution:8080"] : [])]);
+      if (whatsapp) expect(text).toContain(`forward_auth unix/${api} {\n\t\turi /api/evolution/gate\n`);
     }
+  });
+
+  it("keeps the WhatsApp console off unless its profile is asked for, and refuses it a short API key", () => {
+    const { services } = parse(readFileSync(new URL("../deploy/docker-compose.yml", import.meta.url), "utf8"));
+    expect(services.evolution.profiles).toEqual(["whatsapp"]);
+    expect(services["evolution-db"].profiles).toEqual(["whatsapp"]);
+    expect(services.evolution.ports).toBeUndefined();
+    expect(services.evolution.environment.TELEMETRY_ENABLED).toBe("false");
+    expect(services.evolution.entrypoint.join(" ")).toContain('if [ "$${#AUTHENTICATION_API_KEY}" -lt 32 ]; then');
+    expect(services.caddy.ports).toContain("8443:8443");
+    expect(Object.keys(services.omb.environment)).toContain("OMB_EVOLUTION_URL");
   });
 });

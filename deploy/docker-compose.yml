@@ -57,6 +57,8 @@ services:
       # The licence, when .env sets it. A license.key in the data folder (/data/.openarkenbot)
       # is read first, and both are read again while the server runs.
       OMB_LICENSE_KEY:
+      # The WhatsApp console's address, for its button in Settings (profile "whatsapp" below).
+      OMB_EVOLUTION_URL:
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q openarkenbot"]
       interval: 30s
@@ -69,6 +71,8 @@ services:
     ports:
       - "80:80"
       - "443:443"
+      # The WhatsApp console (profile "whatsapp"), behind ArkenBot's sign-in. Nothing answers here without it.
+      - "8443:8443"
     # Started with the server, not after it is healthy: Caddy reaches it over the socket
     # whenever it answers, so `up` never waits on the server's health, and HTTPS is back
     # as soon as a restarted server is.
@@ -83,6 +87,57 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
+  # WhatsApp through Evolution API (docs/whatsapp.md): off unless started with `--profile whatsapp`. Its console is
+  # served by Caddy on port 8443 to signed-in ArkenBot admins only; the API itself is reachable from this network alone.
+  evolution:
+    profiles: [whatsapp]
+    image: ${EVOLUTION_IMAGE:-evoapicloud/evolution-api:v2.3.8}
+    restart: unless-stopped
+    depends_on:
+      evolution-db:
+        condition: service_healthy
+    # The image's own start, after refusing to run with no API key or a short one: the key is the console's password.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - >-
+        if [ "$${#AUTHENTICATION_API_KEY}" -lt 32 ]; then
+        echo "Set EVOLUTION_API_KEY in .env to 32 or more characters (openssl rand -hex 32)." >&2; exit 1; fi;
+        . ./Docker/scripts/deploy_database.sh && npm run start:prod
+    environment:
+      SERVER_TYPE: http
+      SERVER_PORT: "8080"
+      SERVER_URL: https://${DOMAIN}:8443
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-}
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_DB_PASSWORD:-evolution}@evolution-db:5432/evolution?schema=evolution_api
+      DATABASE_CONNECTION_CLIENT_NAME: arkenbot
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      DEL_INSTANCE: "false"
+      TELEMETRY_ENABLED: "false"
+      # The name WhatsApp shows under Linked devices.
+      CONFIG_SESSION_PHONE_CLIENT: ArkenBot
+      LOG_LEVEL: ERROR,WARN,INFO
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  evolution-db:
+    profiles: [whatsapp]
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: evolution
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVOLUTION_DB_PASSWORD:-evolution}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - evolution_db:/var/lib/postgresql/data
+
 volumes:
   data:
   # The two sockets: in memory, made afresh by the server at each start. Not
@@ -94,3 +149,5 @@ volumes:
       o: mode=1777,size=1m
   caddy_data:
   caddy_config:
+  evolution_instances:
+  evolution_db:

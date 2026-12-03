@@ -4639,7 +4639,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "es": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -11461,7 +11464,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "fr": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -15695,7 +15701,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "hi": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -19781,7 +19790,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "ja": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -28133,7 +28145,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "pt-br": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -40679,7 +40694,10 @@
       "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
       "model.section.newThreads": "0b11d23f98cb622c8704ae5253d27a87f941aff85e322c5cb2903c3be8ac918e",
       "pair.noCode.app": "c973d0d9eda08da3f7a84de1c49c1b0627ed7ad17bd94482cf1c6ad211dd8bec",
-      "pair.noCode.reopen": "74d9970855122fbe9fc32603e6ea9c9a7afc3d15d1670c6aaac67e7270f45aeb"
+      "pair.noCode.reopen": "74d9970855122fbe9fc32603e6ea9c9a7afc3d15d1670c6aaac67e7270f45aeb",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "zh": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -52997,7 +53015,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "zh-tw": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -65429,7 +65450,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "uk": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -69931,7 +69955,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "vi": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -76429,7 +76456,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "tr": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -82746,7 +82776,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "pl": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -90259,7 +90292,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "ru": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -97826,7 +97862,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "it": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -110229,7 +110268,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "ko": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -118273,7 +118315,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     },
     "th": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -130652,7 +130697,10 @@
       "settings.closedAppAlerts.subtitle": "b20cb2bf649ac16a276429cc704f2c6ab40342acf2a56177426096aaaf972669",
       "settings.closedAppAlerts.needsInstall": "c9337a9c60ac1a3827bfd5ae148eff6ebcb3d25460428a6f770aea015a5d02bb",
       "settings.closedAppAlerts.failed": "a006024c41aadd3e881cae848a622ec6b0f9a1ca2d01ec99aeffaa8feac85a27",
-      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52"
+      "settings.closedAppAlerts.show": "885fe678850917fa246fcad8b54ad7061ec9adbc864fa96630de4b766c85cb52",
+      "settings.whatsapp.title": "6a40edf1fc87a29f243a7eefdbed57d19bfe16ab2e039d7ae1a44c097297e2f3",
+      "settings.whatsapp.console": "de41e3de45f01b43a3b5c3615125422961e54927ff5064ee803dc21233b56bf3",
+      "settings.whatsapp.credit": "7a2e5a685fb56c8e8ee40a89215f951b5060d34b613dcf9e94dc44e6a3c6e98f"
     }
   }
 }
