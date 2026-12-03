@@ -4612,5 +4612,6 @@
   "botIdentity.ai.keyNeeded": "Для зображень потрібен API-ключ для зображень. Підписки на ШІ, як-от Antigravity чи Gemini, тут їх не створюють.",
   "botIdentity.ai.getGeminiKey": "Отримати API-ключ Gemini",
   "publishedApps.access.owner": "Лише ви",
-  "sidebar.nav.cofres": "Cofres"
+  "sidebar.nav.cofres": "Cofres",
+  "sidebar.nav.painel": "Painel"
 }

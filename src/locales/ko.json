@@ -8154,5 +8154,6 @@
   "botIdentity.ai.keyNeeded": "그림을 만들려면 이미지 API 키가 필요합니다. Antigravity나 Gemini 같은 AI 구독으로는 여기서 그림을 만들 수 없습니다.",
   "botIdentity.ai.getGeminiKey": "Gemini API 키 받기",
   "publishedApps.access.owner": "나만",
-  "sidebar.nav.cofres": "Cofres"
+  "sidebar.nav.cofres": "Cofres",
+  "sidebar.nav.painel": "Painel"
 }

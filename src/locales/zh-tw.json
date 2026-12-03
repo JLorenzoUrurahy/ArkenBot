@@ -12542,5 +12542,6 @@
   "keys.vps.field.sshSettingsName": "SSH 設定中的名稱",
   "keys.vps.field.inherited": "{value}（預設）",
   "publishedApps.access.owner": "僅限你自己",
-  "sidebar.nav.cofres": "Cofres"
+  "sidebar.nav.cofres": "Cofres",
+  "sidebar.nav.painel": "Painel"
 }

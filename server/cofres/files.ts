@@ -112,6 +112,26 @@ export class CofresFiles {
     return entries.sort((a, b) => (a.kind === b.kind ? a.name.localeCompare(b.name) : a.kind === "folder" ? -1 : 1));
   }
 
+  /** The files changed most recently, newest first. */
+  async recent(limit = 12): Promise<CofreEntry[]> {
+    const found: CofreEntry[] = [];
+    const queue = [this.root];
+    let scanned = 0;
+    while (queue.length && scanned < SEARCH_SCAN) {
+      const folder = queue.shift()!;
+      for (const entry of await readdir(folder, { withFileTypes: true })) {
+        if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
+        scanned++;
+        const absolute = join(folder, entry.name);
+        if (entry.isDirectory()) { queue.push(absolute); continue; }
+        if (!entry.isFile()) continue;
+        const info = await stat(absolute);
+        found.push({ name: entry.name, path: relative(this.root, absolute).split(sep).join("/"), kind: "file", size: info.size, modified: info.mtimeMs });
+      }
+    }
+    return found.sort((a, b) => b.modified - a.modified).slice(0, Math.max(1, Math.min(limit, 50)));
+  }
+
   /** The file's absolute path for streaming, once it is known to be a file inside the Cofres. */
   async fileFor(path: string): Promise<{ absolute: string; size: number }> {
     const absolute = await this.needs(cleanPath(path), "file");

@@ -10,7 +10,8 @@ import { t } from "@/lib/i18n";
 import { relativeTime } from "@/lib/memory";
 import { serverFetch } from "@/lib/relay-server";
 import { api, ApiError } from "@/state/api";
-import { useStore } from "@/state/store";
+import type { CofresTab } from "@/state/store";
+import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { formatSize, previewKind } from "../team-files/TeamFilesPage";
 import { TOOL_PAGE_TITLE, ToolPage, ToolPageActions, ToolPageHeader } from "../ToolPageShell";
 import { CofreSecretsPanel } from "./CofreSecretsPanel";
@@ -35,14 +36,16 @@ async function uploadTo(folder: string, file: File): Promise<void> {
   if (!res.ok) throw new ApiError(`${res.status}`, res.status, await res.json().catch(() => ({})));
 }
 
-type Tab = "files" | "organizer" | "secrets" | "trash";
+type Tab = CofresTab;
 const TAB_KEY = { files: "cofres.tab.files", organizer: "cofres.tab.organizer", secrets: "cofreSecrets.title", trash: "cofres.tab.trash" } as const;
 type Editing = { kind: "folder" } | { kind: "note" } | { kind: "rename"; entry: CofreEntry } | { kind: "copy"; entry: CofreEntry } | null;
 type Preview = { entry: Pick<CofreEntry, "path" | "name" | "size">; text?: string; draft?: string; tooLarge?: boolean } | null;
 
 export function CofresPage() {
-  const { dispatch } = useStore();
-  const [tab, setTab] = useState<Tab>("files");
+  const dispatch = useStoreDispatch();
+  const wantedTab = useStoreSelector((state) => state.cofresTab);
+  const [tab, setTab] = useState<Tab>(wantedTab ?? "files");
+  useEffect(() => { if (wantedTab) setTab(wantedTab); }, [wantedTab]);
   const [folder, setFolder] = useState("");
   const [entries, setEntries] = useState<CofreEntry[] | null>(null);
   const [failed, setFailed] = useState(false);

@@ -1,4 +1,4 @@
-import { mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -14,6 +14,15 @@ async function fixture() {
 }
 
 describe("the Cofres files", () => {
+  it("lists the newest files first for the home panel", async () => {
+    const { dataDir, files } = await fixture();
+    await files.writeText("Main/Notes/Old.md", "a");
+    await files.writeText("Main/Notes/New.md", "b");
+    utimesSync(join(dataDir, "Cofres", "Main", "Notes", "Old.md"), new Date(2020, 0, 1), new Date(2020, 0, 1));
+    expect((await files.recent()).map((one) => one.path)).toEqual(["Main/Notes/New.md", "Main/Notes/Old.md"]);
+    expect(await files.recent(1)).toHaveLength(1);
+  });
+
   it("starts with one cofre and keeps every path inside the folder", async () => {
     const { dataDir, files } = await fixture();
     expect((await files.list()).map((one) => one.path)).toEqual(["Main"]);

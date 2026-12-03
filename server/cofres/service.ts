@@ -9,6 +9,8 @@ import {
   COFRES_COPY_ROUTE, COFRES_DELETE_ROUTE, COFRES_FILE_ROUTE, COFRES_FILES_INTERNAL, COFRES_FOLDER_ROUTE, COFRES_LIST_ROUTE, COFRES_MOVE_ROUTE,
   COFRES_ORGANIZER_INTERNAL, COFRES_ORGANIZER_ROUTE, COFRES_ROUTE, COFRES_SEARCH_ROUTE, COFRES_TRASH_ROUTE, COFRES_UPLOAD_ROUTE, type Reminder,
 } from "../../shared/cofres.ts";
+import { COFRES_RECENT_ROUTE, PAINEL_LAYOUT_ROUTE } from "../../shared/painel.ts";
+import type { RequestAuth } from "../request-auth.ts";
 import { disposition, teamFileType } from "../routes/team-files.ts";
 import { PASS, type RouteContext, type RouteHandler } from "../routes/table.ts";
 import { CofresError, CofresFiles, UPLOAD_MAX } from "./files.ts";
@@ -52,6 +54,8 @@ async function readBytes(req: IncomingMessage, max: number): Promise<Buffer> {
 }
 
 const str = (value: unknown): string => (typeof value === "string" ? value : "");
+/** Whose panel layout: the signed-in person, or the machine's owner on a session-less loopback request. */
+const personOf = (auth: RequestAuth): string => (auth.kind === "session" ? auth.session.email ?? auth.session.id : "owner");
 const writeMode = (value: unknown): "create" | "replace" | "append" => (value === "create" || value === "append" ? value : "replace");
 
 export class Cofres {
@@ -115,6 +119,8 @@ export class Cofres {
         if (path === COFRES_SEARCH_ROUTE && method === "GET") return json(res, 200, { hits: await this.files.search(query("q"), query("path")) });
         if (path === COFRES_TRASH_ROUTE && method === "GET") return json(res, 200, { items: await this.files.trashed() });
         if (path === COFRES_ORGANIZER_ROUTE && method === "GET") return json(res, 200, this.organizer.all());
+        if (path === COFRES_RECENT_ROUTE && method === "GET") return json(res, 200, { entries: await this.files.recent(Number(query("limit")) || 12) });
+        if (path === PAINEL_LAYOUT_ROUTE && method === "GET") return json(res, 200, this.organizer.layout(personOf(auth)));
         if (method !== "POST" && method !== "PUT") { req.resume(); return json(res, 405, { error: "Method not allowed" }); }
         const body = Object(await readBody(req, 4 * 1024 * 1024)) as Body;
         if (path === COFRES_FILE_ROUTE) return json(res, 200, await this.files.writeText(str(body.path), str(body.content), writeMode(body.mode)));
@@ -124,6 +130,7 @@ export class Cofres {
         if (path === COFRES_DELETE_ROUTE) return json(res, 200, await this.files.trash(str(body.path)));
         if (path === `${COFRES_TRASH_ROUTE}/restore`) return json(res, 200, await this.files.restore(str(body.id)));
         if (path === `${COFRES_TRASH_ROUTE}/purge`) return (await this.files.purge(str(body.id)), json(res, 200, { ok: true }));
+        if (path === PAINEL_LAYOUT_ROUTE) return json(res, 200, this.organizer.saveLayout(personOf(auth), body));
         if (path === COFRES_ORGANIZER_ROUTE) return json(res, 200, { item: this.organize(body), ...this.organizer.all() });
         return json(res, 404, { error: "Not found" });
       } catch (error) {

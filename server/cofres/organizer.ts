@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import type { Organizer, Project, ProjectStatus, Reminder, Todo } from "../../shared/cofres.ts";
+import { painelLayoutOf, type PainelLayout } from "../../shared/painel.ts";
 import { CofresError, cleanPath } from "./files.ts";
 
 export const ORGANIZER_DB = "cofres.db";
@@ -55,12 +56,27 @@ export class OrganizerStore {
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, status TEXT NOT NULL, notes TEXT NOT NULL, link TEXT, created INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS todos (id TEXT PRIMARY KEY, title TEXT NOT NULL, done INTEGER NOT NULL, project_id TEXT, due TEXT, link TEXT, created INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS painel (person TEXT PRIMARY KEY, layout TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS reminders (id TEXT PRIMARY KEY, title TEXT NOT NULL, notes TEXT NOT NULL, at INTEGER NOT NULL, sent_at INTEGER, done INTEGER NOT NULL, link TEXT, created INTEGER NOT NULL);
     `);
   }
 
   close(): void {
     this.db.close();
+  }
+
+  /** `person`: whose layout, so each person who opens the panel keeps their own. */
+  layout(person: string): PainelLayout {
+    const row = this.db.prepare("SELECT layout FROM painel WHERE person = ?").get(person) as { layout: string } | undefined;
+    let stored: unknown = null;
+    try { stored = row ? JSON.parse(row.layout) : null; } catch { stored = null; }
+    return painelLayoutOf(stored);
+  }
+
+  saveLayout(person: string, value: unknown): PainelLayout {
+    const layout = painelLayoutOf(value);
+    this.db.prepare("INSERT INTO painel (person, layout) VALUES (?, ?) ON CONFLICT(person) DO UPDATE SET layout = excluded.layout").run(person, JSON.stringify(layout));
+    return layout;
   }
 
   all(): Organizer {

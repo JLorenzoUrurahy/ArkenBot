@@ -1448,6 +1448,16 @@ email, and a Cofres note holding it is refused. A bot's own commands on its
 computer could still copy a value it was given; give items only to bots you
 trust with them.
 
+### Home panel
+
+**Home panel** in the sidebar shows one window each for bot tasks, routines in
+the next 7 days, reminders, to-dos, notices, projects, recent Cofres files, a
+brainstorm note (`Brainstorm.md` in your first cofre) and the Secrets' state.
+**By importance** puts the windows with the most waiting on you first; **My
+order** keeps the order you set with **Arrange** (drag, or the arrows). Pinned
+windows stay first and hidden ones wait under the grid. Each person keeps their
+own arrangement, stored in `cofres.db`.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub

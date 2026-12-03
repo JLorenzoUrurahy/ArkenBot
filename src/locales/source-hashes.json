@@ -4768,7 +4768,8 @@
       "server.cofres.reminder": "d8404aca6fe88661700371908d50b97e767e544ce00580a904afc86b38979cc3",
       "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
       "server.cofreSecrets.title": "62c4f108deea8dfce336eaa798cafd136a615679214bce256f151e5ec15369e5",
-      "server.cofreSecrets.subtitle": "42bea5506e2044ee1f850beed5ed66637fedc335482b1b17f68b5781a2d4a602"
+      "server.cofreSecrets.subtitle": "42bea5506e2044ee1f850beed5ed66637fedc335482b1b17f68b5781a2d4a602",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "es": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -11782,7 +11783,52 @@
       "cofreSecrets.lockAfter": "db7d1819137df2b5586d6b450d264db312a6d2b6ee6014764bbe32aee8d29b90",
       "cofreSecrets.minutes": "1829c58ba472520fd39e61f9e337a1b7da27e86299332dde5bfdea355c3895a8",
       "cofreSecrets.changePassword": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
-      "cofreSecrets.log": "51c0f66e24262a9a3e38149b8498cc828d34587ed4213957fb96964d17cc8b80"
+      "cofreSecrets.log": "51c0f66e24262a9a3e38149b8498cc828d34587ed4213957fb96964d17cc8b80",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f",
+      "painel.order": "ce37ce21404ab926542a93233a26b92400b6fa37fff916c3569755036c6057fa",
+      "painel.order.auto": "74ccf26abfd80baab9eee99ef5e9fbe0e3a848139e924c87977dd4af625272a0",
+      "painel.order.custom": "94ae00f8fb08f5c7decfdc9c3bce35030178a8eb3999cc9bc93274b7c64cfffb",
+      "painel.arrange": "d557a972ab065e6c857dc0ee7e5ee2a21aa3c452bc962bcd5d86a3d465fbdd35",
+      "painel.arrangeHint": "b7053f01840d7af0856717a83ebbeb43391fee4ca30a26d9786e35b29ad50477",
+      "painel.window.tasks": "8b30e0864ae156befa9314b80061a4b65b81b0c7908f90020ed87c193488f2a6",
+      "painel.window.routines": "61b7bb44e2b47b7c0ccaccff4872fdcf3e298345d0f003ea4bf54e8c84e2a889",
+      "painel.window.reminders": "7971dd7526694c6ae3f2db570e44bfaa79cf30a63067a47f161b6e62c5426ef8",
+      "painel.window.todos": "0eb4a3e4bd2cf04977f79645416efd99504e870cf335624c3246dbaf05c3f87a",
+      "painel.window.notices": "00a05fce19732187139d3c10ae67862b78e2820586ac7b044eb29daa5c3b6654",
+      "painel.window.projects": "04e2a9728af7584043c5d58ae29e7cd811883e8dab15fc6287675270669a3ada",
+      "painel.window.files": "abc7e9892806b047b4d4786b3685285543f76ca314c4c76246d5f6544c7856c9",
+      "painel.window.brainstorm": "914af5cb1d8bc7e77f5ecfd089f51dfa70bd446b5b3058537595c430af6a62e8",
+      "painel.window.secrets": "d8707d411d997657b1ca20b02711bdef4f5e144ea47c7b4a5307d95150c0b2be",
+      "painel.pinned": "f20c879465551f0d1457a13d4390d0f1ece456b115d75463169c5d55341b9b1e",
+      "painel.pin": "18cb8e099fe6d37e8333494d3b768a360fa4580a36c73b0700af405f524d9803",
+      "painel.unpin": "55a598ec0124a5b882618522d56eb1e327467cb197c920840196c079bea3af0d",
+      "painel.hide": "9d8adcdcb4163f521ef0d507a7d7e6ce432522917fc09d6ed5e610dd1f0d567f",
+      "painel.moveUp": "d1332175b89d6672fce08fbdddd7eacb769c89694afbb1c7260c08c1182f0f43",
+      "painel.moveDown": "1e94688825c76d7fa4426844a1adbeca4bbcb22c33c1e053d51714f3f518526e",
+      "painel.hiddenWindows": "9c88c3f3a23d8a1f6783ad010583dd03a3890f2bb9e45b1c3bc99033af6f4f63",
+      "painel.show": "94cf7a9396b0b6468e9d130ca2ea73ca85eb19f59e7b23d998c31b2c49939a5c",
+      "painel.loading": "ba3bbbe10d8bef66441c88536ce7b8e724e2829b59a3da658654f4961cd61ae5",
+      "painel.done": "2b983c8c3650896a653edfac48f6ef52bd447a3e45bb380bdc31497b6accda94",
+      "painel.tasks.none": "f1214559ead5cfc15c24a9f2709b1c804bdba22b8d0869e893db948e3d988a5b",
+      "painel.tasks.waiting": "57dccc5db9b096172f80ed94d7ba1886dbd8ad7c582831c78f0a3e4ab095ceec",
+      "painel.tasks.working": "a92f0449a9f7235bf69dc2e8ff7070bfae3f00ec8f8f26e5457a9beac53466ac",
+      "painel.tasks.unread": "645f33f071b6c4b0fd8ce0c1c3f1c561d3160d55c0b9d0e7882c4a5b3b4e26dd",
+      "painel.routines.none": "5fa395d32019ebc67bbf8880603ac35fcf7738c62b477fcbde38641ff68c6dde",
+      "painel.routines.calendar": "70dee06c09148888cdc648e59118fd6e2eb6d16348141c2301c06ceff33bfdb7",
+      "painel.notices.none": "4093fa3a9f2c1204d8562994662801e867ba35d078411532d1f9a2f488a91b8b",
+      "painel.reminders.none": "4b88122a3c01fb427d322856d4e732c96004c6372d85294b8b2662ddbd5ad537",
+      "painel.organizer": "f9837e66c37f0d375dba2b83b544f708ca60758c4b4ea0384dc9767ee1eac114",
+      "painel.todos.none": "0a0744753ba9effc093a8b650dd53140b168db0225100b0fae077f2373384e09",
+      "painel.todos.new": "d6a6ae44b728d25fa859227120aaa7b4f4c79a44dbd84e907d12e769f7b2c945",
+      "painel.projects.none": "9f7f1c8fe8b320a8e447a6ecae9d5e10a7a01fa5b56622252ebffd455614fba7",
+      "painel.projects.open": "63e90135eb037198f9212408fc3c5b4ca220a811c92f920b10253997ed17d066",
+      "painel.files.none": "390ddbd1e436ec5ebb8c238a4507aa408dd1a2d75eb025e02e02d7765f23121f",
+      "painel.files.all": "eee809708a87c6f1301a8e24415944850c46c107fdacc38f9869fc1eb0134e77",
+      "painel.brainstorm.placeholder": "a80abcb9f410056f91c05474ef7c97c4c07bad7d8f5c8b0252ab56a899cfba22",
+      "painel.secrets.notSet": "a833973d50ff3f94dd8cc599f3e4c4673b250cef46dc6d7fa4d829afda7a4bd5",
+      "painel.secrets.open": "511010b155d9c8a050ca72b6d0b7e7239c10a5d5652d25193a2e7dbb9938e037",
+      "painel.secrets.locked": "f87a6d2e975e98c01f33cc807004251f78d2e92f583b08f6f738473c888fef81",
+      "painel.secrets.go": "22ba9a734ed899d7811f7d77898de5f5f5cde9da48c0e6539978636749b4f827"
     },
     "fr": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -16130,7 +16176,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "hi": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -20330,7 +20377,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "ja": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -28796,7 +28844,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "pt-br": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -41549,7 +41598,52 @@
       "cofreSecrets.lockAfter": "db7d1819137df2b5586d6b450d264db312a6d2b6ee6014764bbe32aee8d29b90",
       "cofreSecrets.minutes": "1829c58ba472520fd39e61f9e337a1b7da27e86299332dde5bfdea355c3895a8",
       "cofreSecrets.changePassword": "3f9c991f63a9a376bb02fee8db355879a987ce640654bc66d20b4c6ff2e999be",
-      "cofreSecrets.log": "51c0f66e24262a9a3e38149b8498cc828d34587ed4213957fb96964d17cc8b80"
+      "cofreSecrets.log": "51c0f66e24262a9a3e38149b8498cc828d34587ed4213957fb96964d17cc8b80",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f",
+      "painel.order": "ce37ce21404ab926542a93233a26b92400b6fa37fff916c3569755036c6057fa",
+      "painel.order.auto": "74ccf26abfd80baab9eee99ef5e9fbe0e3a848139e924c87977dd4af625272a0",
+      "painel.order.custom": "94ae00f8fb08f5c7decfdc9c3bce35030178a8eb3999cc9bc93274b7c64cfffb",
+      "painel.arrange": "d557a972ab065e6c857dc0ee7e5ee2a21aa3c452bc962bcd5d86a3d465fbdd35",
+      "painel.arrangeHint": "b7053f01840d7af0856717a83ebbeb43391fee4ca30a26d9786e35b29ad50477",
+      "painel.window.tasks": "8b30e0864ae156befa9314b80061a4b65b81b0c7908f90020ed87c193488f2a6",
+      "painel.window.routines": "61b7bb44e2b47b7c0ccaccff4872fdcf3e298345d0f003ea4bf54e8c84e2a889",
+      "painel.window.reminders": "7971dd7526694c6ae3f2db570e44bfaa79cf30a63067a47f161b6e62c5426ef8",
+      "painel.window.todos": "0eb4a3e4bd2cf04977f79645416efd99504e870cf335624c3246dbaf05c3f87a",
+      "painel.window.notices": "00a05fce19732187139d3c10ae67862b78e2820586ac7b044eb29daa5c3b6654",
+      "painel.window.projects": "04e2a9728af7584043c5d58ae29e7cd811883e8dab15fc6287675270669a3ada",
+      "painel.window.files": "abc7e9892806b047b4d4786b3685285543f76ca314c4c76246d5f6544c7856c9",
+      "painel.window.brainstorm": "914af5cb1d8bc7e77f5ecfd089f51dfa70bd446b5b3058537595c430af6a62e8",
+      "painel.window.secrets": "d8707d411d997657b1ca20b02711bdef4f5e144ea47c7b4a5307d95150c0b2be",
+      "painel.pinned": "f20c879465551f0d1457a13d4390d0f1ece456b115d75463169c5d55341b9b1e",
+      "painel.pin": "18cb8e099fe6d37e8333494d3b768a360fa4580a36c73b0700af405f524d9803",
+      "painel.unpin": "55a598ec0124a5b882618522d56eb1e327467cb197c920840196c079bea3af0d",
+      "painel.hide": "9d8adcdcb4163f521ef0d507a7d7e6ce432522917fc09d6ed5e610dd1f0d567f",
+      "painel.moveUp": "d1332175b89d6672fce08fbdddd7eacb769c89694afbb1c7260c08c1182f0f43",
+      "painel.moveDown": "1e94688825c76d7fa4426844a1adbeca4bbcb22c33c1e053d51714f3f518526e",
+      "painel.hiddenWindows": "9c88c3f3a23d8a1f6783ad010583dd03a3890f2bb9e45b1c3bc99033af6f4f63",
+      "painel.show": "94cf7a9396b0b6468e9d130ca2ea73ca85eb19f59e7b23d998c31b2c49939a5c",
+      "painel.loading": "ba3bbbe10d8bef66441c88536ce7b8e724e2829b59a3da658654f4961cd61ae5",
+      "painel.done": "2b983c8c3650896a653edfac48f6ef52bd447a3e45bb380bdc31497b6accda94",
+      "painel.tasks.none": "f1214559ead5cfc15c24a9f2709b1c804bdba22b8d0869e893db948e3d988a5b",
+      "painel.tasks.waiting": "57dccc5db9b096172f80ed94d7ba1886dbd8ad7c582831c78f0a3e4ab095ceec",
+      "painel.tasks.working": "a92f0449a9f7235bf69dc2e8ff7070bfae3f00ec8f8f26e5457a9beac53466ac",
+      "painel.tasks.unread": "645f33f071b6c4b0fd8ce0c1c3f1c561d3160d55c0b9d0e7882c4a5b3b4e26dd",
+      "painel.routines.none": "5fa395d32019ebc67bbf8880603ac35fcf7738c62b477fcbde38641ff68c6dde",
+      "painel.routines.calendar": "70dee06c09148888cdc648e59118fd6e2eb6d16348141c2301c06ceff33bfdb7",
+      "painel.notices.none": "4093fa3a9f2c1204d8562994662801e867ba35d078411532d1f9a2f488a91b8b",
+      "painel.reminders.none": "4b88122a3c01fb427d322856d4e732c96004c6372d85294b8b2662ddbd5ad537",
+      "painel.organizer": "f9837e66c37f0d375dba2b83b544f708ca60758c4b4ea0384dc9767ee1eac114",
+      "painel.todos.none": "0a0744753ba9effc093a8b650dd53140b168db0225100b0fae077f2373384e09",
+      "painel.todos.new": "d6a6ae44b728d25fa859227120aaa7b4f4c79a44dbd84e907d12e769f7b2c945",
+      "painel.projects.none": "9f7f1c8fe8b320a8e447a6ecae9d5e10a7a01fa5b56622252ebffd455614fba7",
+      "painel.projects.open": "63e90135eb037198f9212408fc3c5b4ca220a811c92f920b10253997ed17d066",
+      "painel.files.none": "390ddbd1e436ec5ebb8c238a4507aa408dd1a2d75eb025e02e02d7765f23121f",
+      "painel.files.all": "eee809708a87c6f1301a8e24415944850c46c107fdacc38f9869fc1eb0134e77",
+      "painel.brainstorm.placeholder": "a80abcb9f410056f91c05474ef7c97c4c07bad7d8f5c8b0252ab56a899cfba22",
+      "painel.secrets.notSet": "a833973d50ff3f94dd8cc599f3e4c4673b250cef46dc6d7fa4d829afda7a4bd5",
+      "painel.secrets.open": "511010b155d9c8a050ca72b6d0b7e7239c10a5d5652d25193a2e7dbb9938e037",
+      "painel.secrets.locked": "f87a6d2e975e98c01f33cc807004251f78d2e92f583b08f6f738473c888fef81",
+      "painel.secrets.go": "22ba9a734ed899d7811f7d77898de5f5f5cde9da48c0e6539978636749b4f827"
     },
     "zh": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -53981,7 +54075,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "zh-tw": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -66527,7 +66622,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "uk": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -71143,7 +71239,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "vi": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -77755,7 +77852,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "tr": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -84186,7 +84284,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "pl": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -91813,7 +91912,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "ru": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -99494,7 +99594,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "it": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -112011,7 +112112,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "ko": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -120169,7 +120271,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     },
     "th": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -132662,7 +132765,8 @@
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
       "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
-      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "sidebar.nav.painel": "619241f375228001862ed139f4f0640bee2cff2316b4832e50d88b609e0f218f"
     }
   }
 }

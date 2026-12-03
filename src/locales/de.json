@@ -4765,5 +4765,6 @@
   "automations.pausedAll.other": "{count} Automatisierungen pausiert.",
   "sidebar.nav.cofres": "Cofres",
   "server.cofreSecrets.title": "Einen Eintrag aus dem Cofre Secrets verwenden?",
-  "server.cofreSecrets.subtitle": "{bot} möchte „{item}“ verwenden für: {reason}"
+  "server.cofreSecrets.subtitle": "{bot} möchte „{item}“ verwenden für: {reason}",
+  "sidebar.nav.painel": "Painel"
 }

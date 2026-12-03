@@ -12,6 +12,7 @@ import {
   HelpCircle,
   Keyboard,
   Laptop,
+  LayoutDashboard,
   LifeBuoy,
   Loader2,
   LogOut,
@@ -313,7 +314,7 @@ export function phoneDevicesItem(state: PhonePlaceState, place: string, onSelect
   };
 }
 
-export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, onTeamMap, onFiles, onPublishedApps, onCofres, onSkillBurgers, onTeamFiles, archived }: {
+export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, onTeamMap, onFiles, onPublishedApps, onCofres, onPainel, onSkillBurgers, onTeamFiles, archived }: {
   activeView: string;
   automationsNeedYou: boolean;
   onAutomations: () => void;
@@ -323,6 +324,7 @@ export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, o
   onPublishedApps?: () => void;
   /** set for the server's owner or an admin: their notes and files */
   onCofres?: () => void;
+  onPainel?: () => void;
   onSkillBurgers?: () => void;
   /** set only on a Team Cloud: its shared folder */
   onTeamFiles?: () => void;
@@ -333,6 +335,7 @@ export function toolMenuItems({ activeView, automationsNeedYou, onAutomations, o
     { key: "team-map", label: t("sidebar.nav.teamMap"), icon: <UsersRound size={16} />, active: activeView === "team-map", onSelect: onTeamMap },
     ...(onFiles ? [{ key: "files", label: t("sidebar.nav.files"), icon: <FolderOpen size={16} />, active: activeView === "files", onSelect: onFiles }] : []),
     ...(onPublishedApps ? [{ key: "published-apps", label: t("sidebar.nav.publishedApps"), icon: <Rocket size={16} />, active: activeView === "published-apps", onSelect: onPublishedApps }] : []),
+    ...(onPainel ? [{ key: "painel", label: t("sidebar.nav.painel"), icon: <LayoutDashboard size={16} />, active: activeView === "painel", onSelect: onPainel }] : []),
     ...(onCofres ? [{ key: "cofres", label: t("sidebar.nav.cofres"), icon: <Vault size={16} />, active: activeView === "cofres", onSelect: onCofres }] : []),
     ...(onSkillBurgers ? [{ key: "skill-burgers", label: t("skillBurger.list.title"), icon: <Hamburger size={16} />, active: activeView === "skill-burgers", onSelect: onSkillBurgers }] : []),
     ...(onTeamFiles ? [{ key: "team-files", label: t("sidebar.nav.teamFiles"), icon: <FolderTree size={16} />, active: activeView === "team-files", onSelect: onTeamFiles }] : []),
@@ -619,6 +622,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
         onFiles: filesReady ? () => dispatch({ type: "showFiles" }) : undefined,
         onPublishedApps: () => dispatch({ type: "showPublishedApps" }),
         onCofres: ownerOrAdmin !== false ? () => dispatch({ type: "showCofres" }) : undefined,
+        onPainel: ownerOrAdmin !== false ? () => dispatch({ type: "showPainel" }) : undefined,
         onSkillBurgers: skillBurger ? () => dispatch({ type: "showSkillBurgers" }) : undefined,
         onTeamFiles: state.config?.team ? () => dispatch({ type: "showTeamFiles" }) : undefined,
         archived: account?.archived,
