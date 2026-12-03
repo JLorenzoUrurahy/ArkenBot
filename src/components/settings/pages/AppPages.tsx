@@ -24,7 +24,6 @@ import { SettingRow, SettingsGroup, SettingsLinkRow, SettingsRows, Switch } from
 import { SkinPicker } from "../../SkinPicker";
 import { TalkShortcutRow } from "../../TalkShortcutRow";
 import { useSkinChoice, ThemeRow } from "../../ThemeRow";
-import { WhatsAppConsoleGroup } from "../../WhatsAppConsoleGroup";
 import { WindowFrameRow } from "../../WindowFrameRow";
 import { resolveSkin, SKINS } from "@/lib/skins";
 import { versionLine } from "../settings-context";
@@ -71,7 +70,6 @@ export function AppPage() {
       ? <ConnectedWorkspacesSettings label={t("settings.app.computers")} description={t("settings.app.computersLine")} />
       : !ctx.client && <PlacesFromHere />)}
     {ctx.desktop && ctx.advanced && <RemoteComputerSection hideWhenUnavailable legacyOnly />}
-    <WhatsAppConsoleGroup />
     <SettingsGroup label={t("sidebar.menu.helpShort")} block="help">
       <SettingsRows>
         <SettingsLinkRow title={t("sidebar.menu.help")} external onClick={() => void openExternalLink(HELP_CENTER_URL)} />

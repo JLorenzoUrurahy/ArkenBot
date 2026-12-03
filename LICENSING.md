@@ -32,12 +32,6 @@ Bundled third-party software keeps its own licenses; notices, license texts,
 source locations and the SBOM are listed in [NOTICE](NOTICE) and
 [`third_party/`](third_party/).
 
-The optional WhatsApp console runs [Evolution API](https://github.com/EvolutionAPI/evolution-api),
-by Evolution Foundation, from its own published image and unchanged. It is
-licensed under the Apache License 2.0 with additional conditions: its console
-keeps its logo and copyright, and ArkenBot says that it uses Evolution API in
-Settings and in [docs/whatsapp.md](docs/whatsapp.md).
-
 The OpenMausBot and MausBot names and the mascot are trademarks of Supamaus
 Software Private Limited. The Apache License does not grant trademark rights
 (section 6), which is why this fork carries its own name. Arken Bot is not

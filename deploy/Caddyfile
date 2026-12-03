@@ -31,21 +31,3 @@
 		}
 	}
 }
-
-# The WhatsApp console (Evolution API, docker-compose.yml profile "whatsapp"), on the
-# same name, port 8443. Before anything reaches it, the server is asked whether the
-# browser holds a signed-in admin session (forward_auth): the session cookie is the
-# same one, since a cookie belongs to the name and not the port. Anyone else is sent
-# to the sign-in page. The console then asks for its own API key.
-{$DOMAIN}:8443 {
-	encode zstd gzip
-
-	forward_auth unix//run/openarkenbot/http.sock {
-		uri /api/evolution/gate
-		@refused status 401 403
-		handle_response @refused {
-			redir https://{$DOMAIN}/ 302
-		}
-	}
-	reverse_proxy evolution:8080
-}
