@@ -83,7 +83,7 @@ Telegram, WhatsApp), cofres, painel inicial e um digestor.
 | 5 | Cofres | Feita (commit ad623d5) |
 | 6 | Cofre Secrets | Feita (commit df286d5) |
 | 7 | Painel inicial | Feita (commit 697fe19) |
-| 8 | Digestor + Gmail e Google Calendar via Composio | |
+| 8 | Digestor + Gmail e Google Calendar via Composio | Feita (commit 180c6ea) |
 
 Antes de cada fase ir para a VPS: snapshot pelo painel da Hostinger e cópia do
 volume de dados.
