@@ -9,10 +9,12 @@ import {
   COFRES_COPY_ROUTE, COFRES_DELETE_ROUTE, COFRES_FILE_ROUTE, COFRES_FILES_INTERNAL, COFRES_FOLDER_ROUTE, COFRES_LIST_ROUTE, COFRES_MOVE_ROUTE,
   COFRES_ORGANIZER_INTERNAL, COFRES_ORGANIZER_ROUTE, COFRES_ROUTE, COFRES_SEARCH_ROUTE, COFRES_TRASH_ROUTE, COFRES_UPLOAD_ROUTE, type Reminder,
 } from "../../shared/cofres.ts";
+import { DIGESTOR_INTERNAL, DIGESTOR_ROUTE } from "../../shared/digestor.ts";
 import { COFRES_RECENT_ROUTE, PAINEL_LAYOUT_ROUTE } from "../../shared/painel.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { disposition, teamFileType } from "../routes/team-files.ts";
 import { PASS, type RouteContext, type RouteHandler } from "../routes/table.ts";
+import { Digestor, type DigestorDeps } from "./digestor.ts";
 import { CofresError, CofresFiles, UPLOAD_MAX } from "./files.ts";
 import { OrganizerStore } from "./organizer.ts";
 
@@ -28,6 +30,7 @@ export interface CofresDeps {
   /** The first cofre's name and folders, in the person's language. */
   first(): { vault: string; folders: string[] };
   remind(reminder: Reminder): Promise<void> | void;
+  digest?: Omit<DigestorDeps, "dataDir" | "now">;
   log?(line: string): void;
   now?(): number;
 }
@@ -37,6 +40,8 @@ export interface CofresInternalContext {
   path: string;
   res: ServerResponse;
   json: Json;
+  /** The calling bot, for the Digestor's messages. */
+  botId?: string;
   readBody(): Promise<unknown>;
 }
 
@@ -61,6 +66,7 @@ const writeMode = (value: unknown): "create" | "replace" | "append" => (value ==
 export class Cofres {
   readonly files: CofresFiles;
   readonly organizer: OrganizerStore;
+  readonly digestor: Digestor | null;
   private readonly deps: CofresDeps;
   private readonly timers: NodeJS.Timeout[] = [];
   private ready: Promise<void> | null = null;
@@ -69,6 +75,7 @@ export class Cofres {
     this.deps = deps;
     this.files = new CofresFiles(deps.dataDir, deps.now);
     this.organizer = new OrganizerStore(deps.dataDir, deps.now);
+    this.digestor = deps.digest ? new Digestor({ ...deps.digest, dataDir: deps.dataDir, ...(deps.now ? { now: deps.now } : {}) }) : null;
   }
 
   private ensure(): Promise<void> {
@@ -81,7 +88,10 @@ export class Cofres {
 
   start(): void {
     void this.ensure().catch((error: unknown) => this.deps.log?.(`cofres: ${String(error)}`));
-    const tick = () => void this.sendDue();
+    const tick = () => {
+      void this.sendDue();
+      void this.digestor?.tick().catch((error: unknown) => this.deps.log?.(`digestor: ${String(error)}`));
+    };
     const purge = () => void this.files.purgeExpired().catch((error: unknown) => this.deps.log?.(`cofres trash: ${String(error)}`));
     this.timers.push(setInterval(tick, TICK_MS), setInterval(purge, PURGE_MS));
     for (const timer of this.timers) timer.unref();
@@ -105,6 +115,11 @@ export class Cofres {
     return due.length;
   }
 
+  private digestorOrFail(): Digestor {
+    if (!this.digestor) throw new CofresError("The Digestor is not available on this server.", 404);
+    return this.digestor;
+  }
+
   routes(): RouteHandler {
     return async ({ req, res, url, path, method, auth, json, readBody }: RouteContext): Promise<typeof PASS | void> => {
       if (path !== COFRES_ROUTE && !path.startsWith(`${COFRES_ROUTE}/`)) return PASS;
@@ -121,6 +136,7 @@ export class Cofres {
         if (path === COFRES_ORGANIZER_ROUTE && method === "GET") return json(res, 200, this.organizer.all());
         if (path === COFRES_RECENT_ROUTE && method === "GET") return json(res, 200, { entries: await this.files.recent(Number(query("limit")) || 12) });
         if (path === PAINEL_LAYOUT_ROUTE && method === "GET") return json(res, 200, this.organizer.layout(personOf(auth)));
+        if (path === DIGESTOR_ROUTE && method === "GET") return json(res, 200, this.digestorOrFail().state());
         if (method !== "POST" && method !== "PUT") { req.resume(); return json(res, 405, { error: "Method not allowed" }); }
         const body = Object(await readBody(req, 4 * 1024 * 1024)) as Body;
         if (path === COFRES_FILE_ROUTE) return json(res, 200, await this.files.writeText(str(body.path), str(body.content), writeMode(body.mode)));
@@ -131,6 +147,7 @@ export class Cofres {
         if (path === `${COFRES_TRASH_ROUTE}/restore`) return json(res, 200, await this.files.restore(str(body.id)));
         if (path === `${COFRES_TRASH_ROUTE}/purge`) return (await this.files.purge(str(body.id)), json(res, 200, { ok: true }));
         if (path === PAINEL_LAYOUT_ROUTE) return json(res, 200, this.organizer.saveLayout(personOf(auth), body));
+        if (path === DIGESTOR_ROUTE) return json(res, 200, this.digestorOrFail().update(body));
         if (path === COFRES_ORGANIZER_ROUTE) return json(res, 200, { item: this.organize(body), ...this.organizer.all() });
         return json(res, 404, { error: "Not found" });
       } catch (error) {
@@ -164,12 +181,14 @@ export class Cofres {
   /** What the bots' tools call; answers are text a model reads. */
   internal() {
     return async (ctx: CofresInternalContext): Promise<typeof PASS | void> => {
-      if (ctx.path !== COFRES_FILES_INTERNAL && ctx.path !== COFRES_ORGANIZER_INTERNAL) return PASS;
+      if (ctx.path !== COFRES_FILES_INTERNAL && ctx.path !== COFRES_ORGANIZER_INTERNAL && ctx.path !== DIGESTOR_INTERNAL) return PASS;
       if (ctx.method !== "POST") return ctx.json(ctx.res, 405, { error: "method not allowed" });
       const input = Object(await ctx.readBody()) as Body;
       try {
         await this.ensure();
-        const text = ctx.path === COFRES_FILES_INTERNAL ? await this.fileTool(input) : this.organizerTool(input);
+        const text = ctx.path === DIGESTOR_INTERNAL
+          ? input.action === "digest_settings" ? this.digestorOrFail().settingsText() : await this.digestorOrFail().send(ctx.botId ?? "", input)
+          : ctx.path === COFRES_FILES_INTERNAL ? await this.fileTool(input) : this.organizerTool(input);
         return ctx.json(ctx.res, 200, { text });
       } catch (error) {
         if (error instanceof CofresError) return ctx.json(ctx.res, error.status, { error: error.message });

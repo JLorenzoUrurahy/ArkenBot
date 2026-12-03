@@ -1458,6 +1458,18 @@ order** keeps the order you set with **Arrange** (drag, or the arrows). Pinned
 windows stay first and hidden ones wait under the grid. Each person keeps their
 own arrangement, stored in `cofres.db`.
 
+### Digestor
+
+Send your main bot anything to keep (a voice note, a screenshot, a link, an
+email, an appointment, a task, a file) and say "guarda isso" or "save this": it
+files a note in the right cofre with a `review:` day, and adds a reminder or
+to-do when there is a time or something to do. **Cofres → Digestor** turns on a
+summary (every day, weekdays or once a week, at your time) that reads Gmail and
+Google Calendar when they are connected through **Connect apps** (Composio),
+plus your Cofres agenda and the bots' notices, and sends it on your channels.
+Quiet hours and a daily message limit bind everything the Digestor sends; its
+settings and counters live in `digestor.json`.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub

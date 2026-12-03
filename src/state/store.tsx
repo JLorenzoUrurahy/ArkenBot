@@ -14,7 +14,7 @@ import { movesThreadToTop } from "../../shared/wire"; import type { DefaultBotFi
 import { reorderIfMoved, reorderNamesIfMoved } from "../../shared/bot-order";
 import { withOneChief } from "../../shared/bot-owner";
 import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-surface";
-import type { NotificationLogEntry } from "../../shared/notification"; export type CofresTab = "files" | "organizer" | "secrets" | "trash";
+import type { NotificationLogEntry } from "../../shared/notification"; export type CofresTab = "files" | "organizer" | "secrets" | "digestor" | "trash";
 import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeedAction } from "./notification-feed";
 import { bumpThreadUpdatedAt, mergeTaskStamps, rewindThreadUpdatedAt } from "./thread-stamps";
 import { botOpensTo, closeTrayUnlessShown, closeUnpinnedTray, openBot, openThread, visibleNotificationThread, withRememberedTrayPin } from "./thread-navigation";

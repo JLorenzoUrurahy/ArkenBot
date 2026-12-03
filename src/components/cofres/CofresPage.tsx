@@ -16,6 +16,7 @@ import { formatSize, previewKind } from "../team-files/TeamFilesPage";
 import { TOOL_PAGE_TITLE, ToolPage, ToolPageActions, ToolPageHeader } from "../ToolPageShell";
 import { CofreSecretsPanel } from "./CofreSecretsPanel";
 import { CofresOrganizer } from "./CofresOrganizer";
+import { DigestorPanel } from "./DigestorPanel";
 import { problemText } from "./problem-text";
 
 const UPLOAD_MAX = 50 * 1024 * 1024;
@@ -37,7 +38,7 @@ async function uploadTo(folder: string, file: File): Promise<void> {
 }
 
 type Tab = CofresTab;
-const TAB_KEY = { files: "cofres.tab.files", organizer: "cofres.tab.organizer", secrets: "cofreSecrets.title", trash: "cofres.tab.trash" } as const;
+const TAB_KEY = { files: "cofres.tab.files", organizer: "cofres.tab.organizer", secrets: "cofreSecrets.title", digestor: "digestor.title", trash: "cofres.tab.trash" } as const;
 type Editing = { kind: "folder" } | { kind: "note" } | { kind: "rename"; entry: CofreEntry } | { kind: "copy"; entry: CofreEntry } | null;
 type Preview = { entry: Pick<CofreEntry, "path" | "name" | "size">; text?: string; draft?: string; tooLarge?: boolean } | null;
 
@@ -165,7 +166,7 @@ export function CofresPage() {
         <div className="mx-auto w-full max-w-5xl p-4 sm:p-6">
           <p className="mb-3 text-[13px] text-ink-secondary">{t("cofres.intro")}</p>
           <div role="tablist" aria-label={t("sidebar.nav.cofres")} className="mb-4 flex flex-wrap gap-1">
-            {(["files", "organizer", "secrets", "trash"] as const).map((one) => (
+            {(["files", "organizer", "secrets", "digestor", "trash"] as const).map((one) => (
               <button key={one} type="button" role="tab" aria-selected={tab === one} className={cn("ui-button", tab === one && "ui-button-primary")} onClick={() => setTab(one)}>
                 {t(TAB_KEY[one])}
               </button>
@@ -174,6 +175,7 @@ export function CofresPage() {
           {problem && <p role="alert" className="mb-2 text-[13px] text-danger">{problem}</p>}
           {tab === "organizer" ? <CofresOrganizer onOpen={(path) => { setTab("files"); go(parentOf(path)); }} />
             : tab === "secrets" ? <CofreSecretsPanel />
+            : tab === "digestor" ? <DigestorPanel />
             : tab === "trash" ? <CofresTrash onProblem={setProblem} />
               : (
                 <>
