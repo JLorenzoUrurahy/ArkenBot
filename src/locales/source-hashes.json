@@ -4761,7 +4761,12 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "server.cofres.firstVault": "eb814be3ca3b78c0734c560518be2a03e8d8f6e7e26447224cc7c7b105e1193e",
+      "server.cofres.notes": "8a7525b1492fb84833f5c4a69b30f4bfbb134f9b666b61a2c1872d63d234c085",
+      "server.cofres.files": "abc7e9892806b047b4d4786b3685285543f76ca314c4c76246d5f6544c7856c9",
+      "server.cofres.reminder": "d8404aca6fe88661700371908d50b97e767e544ce00580a904afc86b38979cc3",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "es": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -11696,7 +11701,47 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "cofres.intro": "fda7fc021f1fc456bf05a5b2d3de256f5b47aaedc497242a908d62339572ca1c",
+      "cofres.tab.files": "abc7e9892806b047b4d4786b3685285543f76ca314c4c76246d5f6544c7856c9",
+      "cofres.tab.organizer": "9a754d0c43438b4caf09d22e216982d55212a6d7f00d2e48c3ed3b921038e30f",
+      "cofres.tab.trash": "c560122ac4706dcb19bcb43defe2afa6e84809176688807abd297bf17cd76388",
+      "cofres.newNote": "76ea482f843e76e4f8f5d85d75fce91f4821bd5e97eda19cfd6192c9b684c35e",
+      "cofres.noteName": "6131d30429ca23cf57cb4af7daabbe5c179430c5cd5f7040993433db6e42381e",
+      "cofres.search": "5bf49f8cd501fe281b1608dd060667008bd90f885c4eec8866c1f3af78910942",
+      "cofres.searchNone": "32ab4da69c2b250a37c9b0791ba1457265caab3b493bf4a68e5b4f951e0aef34",
+      "cofres.loadFailed": "c40f9ae9499c8661fd58315882f92e4cc1b9da3520fc0e2b301599ef6002d4af",
+      "cofres.empty": "76a7aa3ff43848f114909806bd3e026a81cfbdf275cdf70565afbfc7d80b418a",
+      "cofres.copy": "e61974e66c687ec1dd2ec44880fc500d4de8000a9fc1fb1ad1a298120d4a0d0b",
+      "cofres.copyName": "938a641865022b5aa6bcf23568faa0ec9bf6ff0889ed027c2e3bf000fa4d41a0",
+      "cofres.edit": "464c4ffd019e1e9691dcf0537c797353ef2b1c1d4833d3d463e5b74ae4547344",
+      "cofres.deleteConfirm": "20617b4cd28024199eb5f99a0d1c4948f71864bfd38cbb6787563ab6d34e9c03",
+      "cofres.trash.empty": "e4ceae891bb3a1481852b9bd671d6826e67e7c8ef2e6f40f95eb43f6f5104a0c",
+      "cofres.trash.until": "a4bb1bc6526b4a7d9efd517bfffdc108b5762d898ee3424add88b01c9c74d068",
+      "cofres.trash.restore": "a76e13b9839270eb73ed11417f7d8acca55df0ad52065799361631d0fff74f27",
+      "cofres.trash.purge": "1c92e637ec2ba65bbab56c8be1af65adefd26b3144b536c04c4680d3cd2f87ac",
+      "cofres.trash.purgeConfirm": "987f7f25a2faeb6c9cc51811d48dba6d84e116ff77ad2a6a02c5f16b02fbba14",
+      "cofres.reminders": "7971dd7526694c6ae3f2db570e44bfaa79cf30a63067a47f161b6e62c5426ef8",
+      "cofres.reminder.title": "e970151b4975fcfafd78e3946af7f97024699c1e31053f921f59bbcbe92e1478",
+      "cofres.reminder.at": "cf9c7aa24a26aac4f0ec4b6395cbfdcc055677c3dac87bd6af898bccd66d4e17",
+      "cofres.reminder.sent": "c16bc82bf1f04ede04d1bc0bdf714b1a2e523ac5fa06fee7b9466c6d2d54af1e",
+      "cofres.link": "17ff320f1d31a982dd3bca3f2b59ec5af9e56f48cc2ad0f0b56d5ff990ae8b4b",
+      "cofres.nothingYet": "53bc8f71fc496b7fa7021fd30f60d5c90d13578928196aa24bf245650e7f0d29",
+      "cofres.openLink": "646e4cde5c73ee8025790c650669f27b10209702c4a4df05d567ea1628b7f434",
+      "cofres.todos": "4c5f6d477e4fd85265dca9ee2911d56026c7d88d0bae88063b18f227e25a5b24",
+      "cofres.todo.title": "f47f1edc44ed92664871471b0cf8f463813788468c23680c12f52a36c2827e26",
+      "cofres.todo.due": "550fa4591f1d5245e0a1003e27f6f2aba83b1c826fdb9612ab663e9870917fb1",
+      "cofres.todo.project": "985959785319747668373cc6dee294b11db782b03cdd90a2851fbdc0637c6b7b",
+      "cofres.todo.noProject": "f34c2be0d1c5f5622eb03be1f67e13dee2ce3dbb71201d909e76a761c29d8bcb",
+      "cofres.projects": "04e2a9728af7584043c5d58ae29e7cd811883e8dab15fc6287675270669a3ada",
+      "cofres.project.name": "25498193b898195dca035317a941c506276da563d690c4cccf94af50643dbb44",
+      "cofres.project.todos": "8a2357af641056ac02ea359bc18918870b5ac035185ccc51a0ce97f424bdcf3d",
+      "cofres.project.status": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+      "cofres.project.active": "92340695899bd2d86223e4a007620e0d6502fc0e08809773634c7e0743764a9c",
+      "cofres.project.paused": "e159b06187d369a0615f66ce577582b5c983d4ea59b3a62b702049f61753f0bf",
+      "cofres.project.done": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516",
+      "activity.tool.team.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "fr": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -16043,7 +16088,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "hi": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -20242,7 +20288,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "ja": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -28707,7 +28754,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "pt-br": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -41375,7 +41423,51 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "server.cofres.firstVault": "eb814be3ca3b78c0734c560518be2a03e8d8f6e7e26447224cc7c7b105e1193e",
+      "server.cofres.notes": "8a7525b1492fb84833f5c4a69b30f4bfbb134f9b666b61a2c1872d63d234c085",
+      "server.cofres.files": "abc7e9892806b047b4d4786b3685285543f76ca314c4c76246d5f6544c7856c9",
+      "server.cofres.reminder": "d8404aca6fe88661700371908d50b97e767e544ce00580a904afc86b38979cc3",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
+      "cofres.intro": "fda7fc021f1fc456bf05a5b2d3de256f5b47aaedc497242a908d62339572ca1c",
+      "cofres.tab.files": "abc7e9892806b047b4d4786b3685285543f76ca314c4c76246d5f6544c7856c9",
+      "cofres.tab.organizer": "9a754d0c43438b4caf09d22e216982d55212a6d7f00d2e48c3ed3b921038e30f",
+      "cofres.tab.trash": "c560122ac4706dcb19bcb43defe2afa6e84809176688807abd297bf17cd76388",
+      "cofres.newNote": "76ea482f843e76e4f8f5d85d75fce91f4821bd5e97eda19cfd6192c9b684c35e",
+      "cofres.noteName": "6131d30429ca23cf57cb4af7daabbe5c179430c5cd5f7040993433db6e42381e",
+      "cofres.search": "5bf49f8cd501fe281b1608dd060667008bd90f885c4eec8866c1f3af78910942",
+      "cofres.searchNone": "32ab4da69c2b250a37c9b0791ba1457265caab3b493bf4a68e5b4f951e0aef34",
+      "cofres.loadFailed": "c40f9ae9499c8661fd58315882f92e4cc1b9da3520fc0e2b301599ef6002d4af",
+      "cofres.empty": "76a7aa3ff43848f114909806bd3e026a81cfbdf275cdf70565afbfc7d80b418a",
+      "cofres.copy": "e61974e66c687ec1dd2ec44880fc500d4de8000a9fc1fb1ad1a298120d4a0d0b",
+      "cofres.copyName": "938a641865022b5aa6bcf23568faa0ec9bf6ff0889ed027c2e3bf000fa4d41a0",
+      "cofres.edit": "464c4ffd019e1e9691dcf0537c797353ef2b1c1d4833d3d463e5b74ae4547344",
+      "cofres.deleteConfirm": "20617b4cd28024199eb5f99a0d1c4948f71864bfd38cbb6787563ab6d34e9c03",
+      "cofres.trash.empty": "e4ceae891bb3a1481852b9bd671d6826e67e7c8ef2e6f40f95eb43f6f5104a0c",
+      "cofres.trash.until": "a4bb1bc6526b4a7d9efd517bfffdc108b5762d898ee3424add88b01c9c74d068",
+      "cofres.trash.restore": "a76e13b9839270eb73ed11417f7d8acca55df0ad52065799361631d0fff74f27",
+      "cofres.trash.purge": "1c92e637ec2ba65bbab56c8be1af65adefd26b3144b536c04c4680d3cd2f87ac",
+      "cofres.trash.purgeConfirm": "987f7f25a2faeb6c9cc51811d48dba6d84e116ff77ad2a6a02c5f16b02fbba14",
+      "cofres.reminders": "7971dd7526694c6ae3f2db570e44bfaa79cf30a63067a47f161b6e62c5426ef8",
+      "cofres.reminder.title": "e970151b4975fcfafd78e3946af7f97024699c1e31053f921f59bbcbe92e1478",
+      "cofres.reminder.at": "cf9c7aa24a26aac4f0ec4b6395cbfdcc055677c3dac87bd6af898bccd66d4e17",
+      "cofres.reminder.sent": "c16bc82bf1f04ede04d1bc0bdf714b1a2e523ac5fa06fee7b9466c6d2d54af1e",
+      "cofres.link": "17ff320f1d31a982dd3bca3f2b59ec5af9e56f48cc2ad0f0b56d5ff990ae8b4b",
+      "cofres.nothingYet": "53bc8f71fc496b7fa7021fd30f60d5c90d13578928196aa24bf245650e7f0d29",
+      "cofres.openLink": "646e4cde5c73ee8025790c650669f27b10209702c4a4df05d567ea1628b7f434",
+      "cofres.todos": "4c5f6d477e4fd85265dca9ee2911d56026c7d88d0bae88063b18f227e25a5b24",
+      "cofres.todo.title": "f47f1edc44ed92664871471b0cf8f463813788468c23680c12f52a36c2827e26",
+      "cofres.todo.due": "550fa4591f1d5245e0a1003e27f6f2aba83b1c826fdb9612ab663e9870917fb1",
+      "cofres.todo.project": "985959785319747668373cc6dee294b11db782b03cdd90a2851fbdc0637c6b7b",
+      "cofres.todo.noProject": "f34c2be0d1c5f5622eb03be1f67e13dee2ce3dbb71201d909e76a761c29d8bcb",
+      "cofres.projects": "04e2a9728af7584043c5d58ae29e7cd811883e8dab15fc6287675270669a3ada",
+      "cofres.project.name": "25498193b898195dca035317a941c506276da563d690c4cccf94af50643dbb44",
+      "cofres.project.todos": "8a2357af641056ac02ea359bc18918870b5ac035185ccc51a0ce97f424bdcf3d",
+      "cofres.project.status": "920e413c7d411b61ef3e8c63b1cb6ad058d5f95f8b481dbafe60248387d8c355",
+      "cofres.project.active": "92340695899bd2d86223e4a007620e0d6502fc0e08809773634c7e0743764a9c",
+      "cofres.project.paused": "e159b06187d369a0615f66ce577582b5c983d4ea59b3a62b702049f61753f0bf",
+      "cofres.project.done": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516",
+      "activity.tool.team.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "zh": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -53806,7 +53898,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "zh-tw": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -66351,7 +66444,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "uk": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -70966,7 +71060,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "vi": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -77577,7 +77672,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "tr": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -84007,7 +84103,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "pl": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -91633,7 +91730,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "ru": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -99313,7 +99411,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "it": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -111829,7 +111928,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "ko": {
       "decider.jobs.turnEffort": "8b804811264677dfc4654be1b156c2a87f82826a816ab6c78b6a585c7b836875",
@@ -119986,7 +120086,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     },
     "th": {
       "connectedWorkspaces.localTitle": "7d6deafeab011d734c3fdd1bfd6f69544fbb746a004019269bdb48544b01164b",
@@ -132478,7 +132579,8 @@
       "settings.channels.whatsapp.notSet": "81e0b57f994196a8dea5f10b33558aed53cdccd0b5fa66e4b5d6744625316d1b",
       "settings.channels.whatsapp.webhookOff": "5e195b7f65c0a0cdd99d0767d56570e1e22b49b195fe69d8f3d871efc56a09bc",
       "settings.channels.whatsapp.forget": "910b4ab42c72ef8f55b891517b3ae97d1d97e2c29c4e464d383568fee30dbdfc",
-      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c"
+      "settings.channels.contacts.whatsapp": "155e38499c076a6ce3ad1b969909b14463fa06081c89ad31841617d9c03fb66c",
+      "sidebar.nav.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842"
     }
   }
 }

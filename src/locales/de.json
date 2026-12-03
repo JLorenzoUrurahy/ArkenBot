@@ -100,6 +100,10 @@
   "server.channels.noBot": "Noch kann kein Bot antworten.",
   "server.channels.replyFailed": "Der Bot konnte seine Antwort nicht beenden. Versuch es noch einmal.",
   "server.channels.wrote": "{name} hat auf {channel} geschrieben",
+  "server.cofres.firstVault": "Haupt",
+  "server.cofres.notes": "Notizen",
+  "server.cofres.files": "Dateien",
+  "server.cofres.reminder": "Erinnerung: {title}",
   "server.runs.recovered": "Wieder in Ordnung: {name} wurde um {time} erfolgreich beendet",
   "server.runs.card.line": "Routine „{name}“ {state}",
   "server.runs.state.needsInput": "braucht deine Eingabe",
@@ -4758,5 +4762,6 @@
   "automations.pauseAll": "Alle pausieren",
   "automations.resumeAll": "Alle fortsetzen",
   "automations.pausedAll.one": "1 Automatisierung pausiert.",
-  "automations.pausedAll.other": "{count} Automatisierungen pausiert."
+  "automations.pausedAll.other": "{count} Automatisierungen pausiert.",
+  "sidebar.nav.cofres": "Cofres"
 }

@@ -84,6 +84,7 @@ const CHIEF_SKILLS_TARGET = " A Chief of Staff may switch teammates' skills in o
 const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "close_thread", "start_thread", "post_to_room"];
 const ARKENBOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 const BOARD_TOOLS = ["board_add", "board_list", "board_update"];
+const OWN_SERVER_TOOLS = ["cofres"];
 /** ArkenBot's tools may make its list at most this much longer than the same Chief's without them. */
 const ARKENBOT_ADDS = 0.02;
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
@@ -102,8 +103,8 @@ const BUDGET_BASELINE: Record<string, number> = {
   "skills+voice": 68352,
   "skills+shared": 69836,
   "skills+shared+voice": 70617,
-  "non-chief": 56212,
-  "voice+non-chief": 56993,
+  "non-chief": 57363,
+  "voice+non-chief": 58144,
   "shared+non-chief": 58477,
   "shared+voice+non-chief": 59258,
   "skills+non-chief": 58635,
@@ -119,7 +120,7 @@ const BUDGET_BASELINE: Record<string, number> = {
   "skills+shared+voice+x+team": 74456,
   "default+no-computer-pick": 63546,
   "default+room": 58939,
-  "non-chief+room": 50391,
+  "non-chief+room": 51542,
   "skills+shared+voice+x+team+images": 76403,
   "default+images": 66707,
   "skills+shared+voice+x+team+images+hosting": 78327,
@@ -231,6 +232,7 @@ describe("agents proxy tools/list golden", () => {
         if (profile.env.OMB_CHIEF_OF_STAFF === "0" && (CHIEF_TARGET_TOOLS.includes(tool.name) || tool.name === "skill_manage")) continue;
         if (profile.env.OMB_ARKENBOT === "1" && ARKENBOT_TOOLS.includes(tool.name)) continue;
         if (profile.env.OMB_TEAM_BOARD === "1" && BOARD_TOOLS.includes(tool.name)) continue;
+        if (OWN_SERVER_TOOLS.includes(tool.name)) continue;
         expect(JSON.stringify(tool), `${name}: ${tool.name}`).toBe(full.get(tool.name));
       }
     }
@@ -290,7 +292,7 @@ describe("agents proxy tools/list golden", () => {
   it("mounts the three board tools where the harness says (every Team Cloud bot), in a chat and in a room, and adds nothing else", () => {
     const names = (wire: string) => toolsOf(wire).map((tool) => tool.name);
     expect(names(wires["skills+shared+voice+x+team+board"]!).filter((tool) => !BOARD_TOOLS.includes(tool))).toEqual(names(wires["skills+shared+voice+x+team"]!));
-    expect(names(wires["default+room+board"]!).filter((tool) => !BOARD_TOOLS.includes(tool))).toEqual(names(wires["default+room"]!));
+    expect(names(wires["default+room+board"]!).filter((tool) => !BOARD_TOOLS.includes(tool))).toEqual(names(wires["default+room"]!).filter((tool) => !OWN_SERVER_TOOLS.includes(tool)));
     for (const [name, profile] of Object.entries(PROFILES)) {
       for (const tool of BOARD_TOOLS) expect(names(wires[name]!).includes(tool), `${name}: ${tool}`).toBe(profile.env.OMB_TEAM_BOARD === "1");
     }

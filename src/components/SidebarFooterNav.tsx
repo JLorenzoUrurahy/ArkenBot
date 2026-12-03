@@ -1,4 +1,5 @@
-import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, UsersRound, Zap } from "lucide-react";
+import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, UsersRound, Vault, Zap } from "lucide-react";
+import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useMemo, type ReactNode } from "react";
 
 import { useAppTriggers } from "@/lib/app-triggers";
@@ -118,6 +119,7 @@ export function SidebarFooterNav({
   onToggleCollapsed?: () => void;
 }) {
   const { state, dispatch } = useStore();
+  const cofres = useOwnerOrAdmin() !== false;
   const advanced = useAdvancedMode();
   const webPanels = useWebPanels();
   const iconsOnly = density === "icons";
@@ -183,6 +185,16 @@ export function SidebarFooterNav({
         icon={(active) => <Rocket size={iconSize} className={tone(active)} />}
         onClick={() => dispatch({ type: "showPublishedApps" })}
       />
+      {cofres && (
+        <NavRow
+          id="cofres"
+          label={t("sidebar.nav.cofres")}
+          iconsOnly={iconsOnly || toolbar}
+          active={state.activeView === "cofres"}
+          icon={(active) => <Vault size={iconSize} className={tone(active)} />}
+          onClick={() => dispatch({ type: "showCofres" })}
+        />
+      )}
       {state.config?.team && (
         <NavRow
           id="team-files"

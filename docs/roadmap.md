@@ -79,8 +79,8 @@ Telegram, WhatsApp), cofres, painel inicial e um digestor.
 | 1 | Login: Resend + app autenticador | Feita |
 | 2 | Central de canais + painel + "notificar"/"enviar" (navegador e e-mail) | Feita (commit 45964ce) |
 | 3 | Telegram | Feita (commit 9fc9274) |
-| 4 | WhatsApp pela Evolution externa | Feita |
-| 5 | Cofres | |
+| 4 | WhatsApp pela Evolution externa | Feita (commit 039a3a1) |
+| 5 | Cofres | Feita |
 | 6 | Cofre Secrets | |
 | 7 | Painel inicial | |
 | 8 | Digestor + Gmail e Google Calendar via Composio | |

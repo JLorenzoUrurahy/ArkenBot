@@ -6426,5 +6426,6 @@
   "githubSignIn.tokenPlaceholder": "github_pat_…",
   "botIdentity.ai.keyNeeded": "Görsel oluşturmak için bir görsel API anahtarı gerekir. Antigravity veya Gemini gibi yapay zekâ abonelikleri burada görsel oluşturamaz.",
   "botIdentity.ai.getGeminiKey": "Gemini API anahtarı al",
-  "publishedApps.access.owner": "Yalnızca sen"
+  "publishedApps.access.owner": "Yalnızca sen",
+  "sidebar.nav.cofres": "Cofres"
 }

@@ -1,8 +1,9 @@
-import { FolderOpen, Hamburger, LayoutGrid, Puzzle, Rocket, Search, UsersRound, X, Zap } from "lucide-react";
+import { FolderOpen, Hamburger, LayoutGrid, Puzzle, Rocket, Search, UsersRound, Vault, X, Zap } from "lucide-react";
 
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { t } from "@/lib/i18n";
 import { useFeature } from "@/lib/use-feature";
+import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useStore } from "@/state/store";
 
 import { CloudRoomCard } from "./CloudRoomCard";
@@ -17,6 +18,7 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
   const automationsNeedYou = useAutomationsNeedYou();
   const filesReady = useCloudFilesReady();
   const skillBurger = useFeature("skillBurger");
+  const cofres = useOwnerOrAdmin() !== false;
   const items: SidebarMenuItem[] = [
     {
       key: "automations",
@@ -47,6 +49,13 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
       active: state.activeView === "published-apps",
       onSelect: () => dispatch({ type: "showPublishedApps" }),
     },
+    ...(cofres ? [{
+      key: "cofres",
+      label: t("sidebar.nav.cofres"),
+      icon: <Vault size={18} />,
+      active: state.activeView === "cofres",
+      onSelect: () => dispatch({ type: "showCofres" }),
+    }] : []),
     {
       key: "apps",
       label: t("sidebar.nav.apps"),

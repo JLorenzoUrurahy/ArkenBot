@@ -1413,6 +1413,22 @@ contact their WhatsApp number on their row), go to the main bot and the answer
 goes back on WhatsApp. Brazilian mobiles match with or without the ninth digit.
 **Remove WhatsApp** forgets the server, the token and the webhook secret.
 
+## Cofres: notes, files, reminders and to-dos
+
+**Cofres** in the sidebar opens the `Cofres` folder of the data directory. Each
+folder at its top is one vault, so Obsidian can open it as is: notes are plain
+Markdown with YAML frontmatter. The first start makes one vault with two folders.
+Upload by button or by dropping files (up to 50 MB each), drag an entry onto a
+folder or a breadcrumb to move it, and rename, copy, search names and text, edit
+a note in place, or delete. Deleted things wait in `cofres-trash` for 30 days,
+from where **Trash** restores them.
+
+**Reminders and to-dos** keeps reminders, to-dos and projects in `cofres.db`;
+each can point to a note or file. A reminder goes out at its time through the
+main bot on your notice channels (Settings → Channels). Bots use the same
+things through their `cofres` tool, which only reaches the Cofres folder. Only
+the owner or an admin can open them, and a Team Cloud has no `cofres` tool.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub
