@@ -1,5 +1,5 @@
-// Email sign-in codes sent through the server's own mail server (OMB_SIGNIN_SMTP_URL) instead of the OpenArkenBot account
-// service. A code is 8 digits, works once for ten minutes and for five tries, and only its hash is kept, in memory.
+// Email sign-in codes sent through the server's own mail server (OMB_SIGNIN_SMTP_URL) or through Resend
+// (OMB_SIGNIN_RESEND_KEY) instead of the OpenArkenBot account service. A code is 8 digits, works once for ten minutes and for five tries, and only its hash is kept, in memory.
 import { createHash, randomInt, timingSafeEqual } from "node:crypto";
 
 export const SIGNIN_CODE_TTL_MS = 10 * 60_000;
@@ -53,13 +53,32 @@ export function smtpOptions(url: string) {
 
 const digest = (code: string) => createHash("sha256").update(code).digest();
 
-export function createSignInMail(options: { url: string; from?: string; now?: () => number; transport?: MailTransport }): SignInMail {
+export const RESEND_API = "https://api.resend.com/emails";
+
+/** Resend's HTTP API (https://resend.com/docs/api-reference/emails/send-email): a bearer key, one JSON message. */
+export function resendTransport(apiKey: string, fetchImpl: typeof fetch = fetch): MailTransport {
+  return {
+    async sendMail(message) {
+      const response = await fetchImpl(RESEND_API, {
+        method: "POST",
+        headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
+        body: JSON.stringify({ from: message.from, to: [message.to], subject: message.subject, text: message.text }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (response.ok) return response.json().catch(() => ({}));
+      const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
+      throw new SignInMailError(`Resend refused it (${response.status}${typeof body?.message === "string" ? `: ${body.message}` : ""})`);
+    },
+  };
+}
+
+export function createSignInMail(options: { url?: string; resendKey?: string; from?: string; now?: () => number; transport?: MailTransport; fetchImpl?: typeof fetch }): SignInMail {
   const now = options.now ?? Date.now;
   const pending = new Map<string, { hash: Buffer; sentAt: number; tries: number }>();
   let transport: Promise<MailTransport> | undefined = options.transport ? Promise.resolve(options.transport) : undefined;
   const from = (): string => {
-    const named = options.from?.trim() || smtpOptions(options.url).auth?.user || "";
-    if (!named.includes("@")) throw new SignInMailError("set OMB_SIGNIN_SMTP_FROM to the address sign-in codes come from");
+    const named = options.from?.trim() || (options.url ? smtpOptions(options.url).auth?.user : "") || "";
+    if (!named.includes("@")) throw new SignInMailError("set OMB_SIGNIN_MAIL_FROM (or OMB_SIGNIN_SMTP_FROM) to the address sign-in codes come from");
     return named;
   };
   const prune = () => {
@@ -72,7 +91,9 @@ export function createSignInMail(options: { url: string; from?: string; now?: ()
       if (open && now() - open.sentAt < SIGNIN_CODE_RESEND_MS) return "tooSoon";
       if (!open && pending.size >= MAX_PENDING) return "tooSoon";
       const sender = from();
-      transport ??= import("nodemailer").then(({ createTransport }) => createTransport(smtpOptions(options.url)));
+      transport ??= options.resendKey
+        ? Promise.resolve(resendTransport(options.resendKey, options.fetchImpl))
+        : import("nodemailer").then(({ createTransport }) => createTransport(smtpOptions(options.url ?? "")));
       const code = String(randomInt(0, 100_000_000)).padStart(8, "0");
       const entry = { hash: digest(code), sentAt: now(), tries: 0 };
       pending.set(email, entry);

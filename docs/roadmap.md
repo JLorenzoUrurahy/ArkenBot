@@ -76,7 +76,7 @@ Telegram, WhatsApp), cofres, painel inicial e um digestor.
 | Fase | Entrega | Situação |
 |---|---|---|
 | 0 | Retirar a Evolution no mesmo VPS; este documento | Feita |
-| 1 | Login: Resend + app autenticador | |
+| 1 | Login: Resend + app autenticador | Feita |
 | 2 | Central de canais + painel + "notificar"/"enviar" (navegador e e-mail) | |
 | 3 | Telegram | |
 | 4 | WhatsApp pela Evolution externa | |

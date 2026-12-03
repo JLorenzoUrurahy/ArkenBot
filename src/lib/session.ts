@@ -3,13 +3,14 @@ import { t } from "./i18n";
 import { serverErrorText } from "./server-error";
 import { forgetSharedSession } from "./session-reuse";
 import { serverFetch } from "./relay-server";
+import { AUTHENTICATOR_SIGN_IN_ROUTE, AUTHENTICATOR_VERIFY_ROUTE } from "../../shared/authenticator";
 
 export interface EnvironmentDescriptor {
   environmentId: string;
   label: string;
   platform: string;
   version: string;
-  capabilities: { remoteSessions: true; selfUpdate: "desktop-managed" | "operator"; emailSignIn?: boolean; sharedComputers?: true; cloudHome?: true; cloudTeam?: true };
+  capabilities: { remoteSessions: true; selfUpdate: "desktop-managed" | "operator"; emailSignIn?: boolean; authenticatorSignIn?: true; sharedComputers?: true; cloudHome?: true; cloudTeam?: true };
 }
 
 /** A Team Cloud's session: the team and this person's role in it (owner, admin or member). */
@@ -186,6 +187,11 @@ export function cloudOwnerOf(session: unknown): string | null {
 }
 
 async function postAuth(path: string, body: Record<string, unknown>, fetchImpl: typeof serverFetch): Promise<{ ok: true } | { ok: false; error: string }> {
+  const answer = await postAuthBody(path, body, fetchImpl);
+  return answer.ok ? { ok: true } : answer;
+}
+
+async function postAuthBody(path: string, body: Record<string, unknown>, fetchImpl: typeof serverFetch): Promise<{ ok: true; body: unknown } | { ok: false; error: string }> {
   let res: Response;
   try {
     res = await fetchImpl(path, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -195,7 +201,7 @@ async function postAuth(path: string, body: Record<string, unknown>, fetchImpl: 
     forgetSharedSession();
   }
   const parsed: unknown = await res.json().catch(() => ({}));
-  if (res.ok) return { ok: true };
+  if (res.ok) return { ok: true, body: parsed };
   return { ok: false, error: refusalText(parsed, res) };
 }
 
@@ -203,8 +209,22 @@ export function startEmailSignIn(email: string, fetchImpl: typeof serverFetch = 
   return postAuth("/api/auth/email/start", { email }, fetchImpl);
 }
 
-export function verifyEmailSignIn(input: { email: string; code: string; label: string }, fetchImpl: typeof serverFetch = serverFetch): Promise<{ ok: true } | { ok: false; error: string }> {
-  return postAuth("/api/auth/email/verify", { email: input.email, code: input.code, label: input.label }, fetchImpl);
+/** `ticket`: the emailed code was right and this email also has an authenticator, whose code comes next. */
+export async function verifyEmailSignIn(input: { email: string; code: string; label: string }, fetchImpl: typeof serverFetch = serverFetch): Promise<{ ok: true; ticket?: string } | { ok: false; error: string }> {
+  const answer = await postAuthBody("/api/auth/email/verify", { email: input.email, code: input.code, label: input.label }, fetchImpl);
+  if (!answer.ok) return answer;
+  const { needsAuthenticator, ticket } = Object(answer.body) as { needsAuthenticator?: unknown; ticket?: unknown };
+  return needsAuthenticator === true && typeof ticket === "string" ? { ok: true, ticket } : { ok: true };
+}
+
+/** The authenticator app's code (or a recovery code) after an emailed one. */
+export function verifyAuthenticatorSignIn(input: { ticket: string; code: string; label: string }, fetchImpl: typeof serverFetch = serverFetch): Promise<{ ok: true } | { ok: false; error: string }> {
+  return postAuth(AUTHENTICATOR_VERIFY_ROUTE, input, fetchImpl);
+}
+
+/** A name and the authenticator app's code, where the app is the only way in. */
+export function authenticatorSignIn(input: { name: string; code: string; label: string }, fetchImpl: typeof serverFetch = serverFetch): Promise<{ ok: true } | { ok: false; error: string }> {
+  return postAuth(AUTHENTICATOR_SIGN_IN_ROUTE, input, fetchImpl);
 }
 
 export function reasonWorthShowing(reason: string | undefined): string | null {

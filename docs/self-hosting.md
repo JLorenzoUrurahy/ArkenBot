@@ -1199,6 +1199,46 @@ OMB_SIGNIN_SMTP_URL="smtps://signin%40yourcompany.com:PASSWORD@smtp.yourcompany.
 OMB_SIGNIN_SMTP_FROM="OpenArkenBot <signin@yourcompany.com>"   # else the user name, if it is an address
 ```
 
+Or send them through [Resend](https://resend.com), with an API key and a sender
+on a domain you verified there. A Resend key wins over an SMTP address when both
+are set:
+
+```sh
+OMB_SIGNIN_RESEND_KEY="re_..."
+OMB_SIGNIN_MAIL_FROM="ArkenBot <codes@yourcompany.com>"
+```
+
+## Sign in with an authenticator app
+
+**Settings → People → Authenticator app** sets up Google Authenticator, Authy,
+1Password or any app that shows 6-digit codes. Each person sets up their own
+from their signed-in browser: scan the QR code, choose a sign-in name, type the
+first code, and keep the ten recovery codes shown once (each works once, in
+place of the app's code).
+
+An admin chooses how the server uses it:
+
+- **Off.**
+- **After the email code:** someone whose email has an authenticator types the
+  app's code after the emailed one.
+- **Only the app:** the sign-in page asks for the sign-in name and the app's
+  code, and emailed codes are refused. It can only be chosen once an admin has
+  set up the app.
+
+Five wrong codes in a row lock that sign-in for 15 minutes, whatever addresses
+they come from; three locks in a day lock it for a day. An authenticator set up
+from an email session signs in only while that email is on the sign-in list. The
+shared secrets are kept encrypted in `authenticators.json`, under a key in
+`authenticator.key`, both readable by the server's user only. Back up both with
+the rest of the data folder.
+
+Locked out, or lost the phone and the recovery codes? A pairing code made on
+the server itself always still signs in:
+
+```sh
+docker compose exec omb openarkenbot pair --label "Recovery"
+```
+
 `smtps://` uses TLS from the start (port 465); `smtp://` upgrades with
 STARTTLS (port 587) and refuses a server that cannot, unless the mail server
 is on this machine (`smtp://localhost:25`). Write the user name and password

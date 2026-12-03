@@ -133,6 +133,53 @@ describe("sign-in codes through the server's own mail server", () => {
   });
 });
 
+describe("sign-in codes through Resend", () => {
+  function resend(status = 200, reply: unknown = { id: "email_1" }) {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify(reply), { status, headers: { "content-type": "application/json" } });
+    }) as unknown as typeof fetch;
+    return { calls, fetchImpl, code: () => /(\d{4}) (\d{4})/.exec(JSON.parse(String(calls.at(-1)!.init.body)).text)!.slice(1).join("") };
+  }
+
+  it("posts the code to Resend's API with the key as a bearer token, and the code then signs in", async () => {
+    const api = resend();
+    const signIn = createEmailSignIn({
+      allow: { admins: ["her@example.test"], members: [] },
+      env: { OMB_SIGNIN_RESEND_KEY: "re_test_key", OMB_SIGNIN_MAIL_FROM: "ArkenBot <codes@example.test>" },
+      fetchImpl: api.fetchImpl,
+    });
+    expect(await signIn.start("her@example.test")).toEqual({ ok: true });
+    expect(api.calls).toHaveLength(1);
+    expect(api.calls[0]!.url).toBe("https://api.resend.com/emails");
+    expect(api.calls[0]!.init.headers).toMatchObject({ authorization: "Bearer re_test_key", "content-type": "application/json" });
+    expect(JSON.parse(String(api.calls[0]!.init.body))).toMatchObject({ from: "ArkenBot <codes@example.test>", to: ["her@example.test"], subject: "Your ArkenBot sign-in code" });
+    expect(await signIn.verify("her@example.test", api.code())).toMatchObject({ ok: true, scopes: ["admin", "client"] });
+  });
+
+  it("wins over an SMTP address when both are set, and says what Resend refused", async () => {
+    const api = resend(422, { message: "The from address is not verified" });
+    const signIn = createEmailSignIn({
+      allow: { admins: ["her@example.test"], members: [] },
+      env: { OMB_SIGNIN_RESEND_KEY: "re_test_key", OMB_SIGNIN_SMTP_URL: URL_, OMB_SIGNIN_SMTP_FROM: "codes@example.test" },
+      fetchImpl: api.fetchImpl,
+    });
+    const refused = await signIn.start("her@example.test");
+    expect(api.calls).toHaveLength(1);
+    expect(refused).toMatchObject({ ok: false, status: 502 });
+    expect(refused.ok ? "" : refused.error).toContain("Resend refused it (422: The from address is not verified)");
+  });
+
+  it("needs a sender address, since a Resend key names none", async () => {
+    const api = resend();
+    const signIn = createEmailSignIn({ allow: { admins: ["her@example.test"], members: [] }, env: { OMB_SIGNIN_RESEND_KEY: "re_test_key" }, fetchImpl: api.fetchImpl });
+    const refused = await signIn.start("her@example.test");
+    expect(refused.ok ? "" : refused.error).toContain("OMB_SIGNIN_MAIL_FROM");
+    expect(api.calls).toHaveLength(0);
+  });
+});
+
 describe("a real SMTP conversation", () => {
   let server: Server | undefined;
   afterEach(() => new Promise<void>((done) => (server ? server.close(() => done()) : done())));

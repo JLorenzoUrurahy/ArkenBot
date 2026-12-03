@@ -10,7 +10,9 @@ import {
   readSessionState,
   reasonWorthShowing,
   rememberedTeamSignIn,
+  authenticatorSignIn,
   startEmailSignIn,
+  verifyAuthenticatorSignIn,
   verifyEmailSignIn,
   type EnvironmentDescriptor,
   type SessionState,
@@ -30,7 +32,9 @@ export function pairsAutomatically(initialCode: string | null, desktop = typeof 
   return Boolean(initialCode) && desktop;
 }
 
-export function pairIntro({ mode, sent, email, cloudHome }: { mode: "email" | "code" | null; sent: boolean; email: string; cloudHome: boolean }): string {
+export function pairIntro({ mode, sent, email, cloudHome, ticket = false }: { mode: SignInMode | null; sent: boolean; email: string; cloudHome: boolean; ticket?: boolean }): string {
+  if (mode === "app") return t("pair.intro.app");
+  if (mode === "email" && ticket) return t("pair.intro.appSecond");
   if (mode === "email") return sent ? t("pair.intro.emailSent", { email }) : t("pair.intro.email");
   if (cloudHome) return t("pair.intro.cloud", { app: productName(), open: t("cloudHome.connect"), section: t("settings.section.cloudAccount") });
   return t("pair.intro.code");
@@ -85,10 +89,12 @@ export function teamPage(environment: EnvironmentDescriptor | null, remembered: 
   } catch { return null; }
 }
 
-export function pairTitle(environment: EnvironmentDescriptor | null, mode: "email" | "code" | null): string {
+export type SignInMode = "email" | "code" | "app";
+
+export function pairTitle(environment: EnvironmentDescriptor | null, mode: SignInMode | null): string {
   if (environment?.capabilities.cloudTeam) return environment.label;
   if (environment?.capabilities.cloudHome) return t("pair.myCloud");
-  return t(mode === "email" ? "pair.signInTo" : "pair.connectTo", { name: environment?.label ?? t("pair.thisOpenArkenBot", { app: productName() }) });
+  return t(mode === "email" || mode === "app" ? "pair.signInTo" : "pair.connectTo", { name: environment?.label ?? t("pair.thisOpenArkenBot", { app: productName() }) });
 }
 
 /** A team's page whose session ended because its person is no longer in the team: one sentence, nothing that can't work. */
@@ -106,7 +112,10 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [attemptId, setAttemptId] = useState(() => newAttemptId());
-  const [mode, setMode] = useState<"email" | "code">(initialEmail && !initialCode ? "email" : "code");
+  const [mode, setMode] = useState<SignInMode>(initialEmail && !initialCode ? "email" : "code");
+  const [ticket, setTicket] = useState<string | null>(null);
+  const [appName, setAppName] = useState("");
+  const [appCode, setAppCode] = useState("");
   const [email, setEmail] = useState(initialEmail ?? "");
   const [otp, setOtp] = useState("");
   const [sent, setSent] = useState(false);
@@ -130,6 +139,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
       .then((r) => (r.ok ? r.json() : null))
       .then((d: EnvironmentDescriptor | null) => {
         setEnvironment(d);
+        if (d?.capabilities.authenticatorSignIn && !initialCode) setMode("app");
       })
       .catch(() => {
         setEnvironment(null);
@@ -139,6 +149,8 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
 
   const connected = isConnected(session);
   const emailOffered = environment?.capabilities.emailSignIn === true;
+  const appOffered = environment?.capabilities.authenticatorSignIn === true;
+  const appCodeReady = /^\d{6}$/.test(appCode.replace(/\s/g, "")) || /^[A-Za-z2-7]{4}[\s-]?[A-Za-z2-7]{4}$/.test(appCode.trim());
   const cloudHome = environment?.capabilities.cloudHome === true;
   const hint = noCodeHint(environment);
   const problem = codeProblem(code);
@@ -161,6 +173,13 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
     e.preventDefault();
     setBusy(true);
     setError(null);
+    if (ticket) {
+      const result = await verifyAuthenticatorSignIn({ ticket, code: appCode, label });
+      setBusy(false);
+      if (result.ok) return location.replace(pairedDestination(location.search));
+      setError(result.error);
+      return;
+    }
     const result = sent ? await verifyEmailSignIn({ email, code: otp, label }) : await startEmailSignIn(email);
     setBusy(false);
     if (!result.ok) {
@@ -168,16 +187,52 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
       return;
     }
     if (sent) {
+      const next = (result as { ticket?: string }).ticket;
+      if (next) {
+        setTicket(next);
+        return;
+      }
       location.replace(pairedDestination(location.search));
       return;
     }
     setSent(true);
   }
 
-  function switchMode(next: "email" | "code") {
+  async function submitApp(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    const result = await authenticatorSignIn({ name: appName, code: appCode, label });
+    setBusy(false);
+    if (result.ok) return location.replace(pairedDestination(location.search));
+    setError(result.error);
+  }
+
+  function switchMode(next: SignInMode) {
     setMode(next);
     setError(null);
+    setTicket(null);
+    setAppCode("");
   }
+
+  const appCodeField = (
+    <>
+      <label className={fieldLabel} htmlFor="signin-app-code">
+        {t("pair.appCode")}
+      </label>
+      <input
+        id="signin-app-code"
+        value={appCode}
+        onChange={(e) => setAppCode(e.target.value)}
+        placeholder="123456"
+        autoComplete="one-time-code"
+        inputMode="numeric"
+        spellCheck={false}
+        className={`${input} font-mono text-[15px] tracking-[0.12em]`}
+      />
+      <p className="mt-1 text-[12px] text-ink-secondary">{t("pair.appCodeHint")}</p>
+    </>
+  );
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-app px-6 text-ink">
@@ -190,7 +245,7 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
         <h1 className="text-[20px] font-semibold">{pairTitle(environment, mode)}</h1>
         <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">
           {environment && !cloudHome ? `${t("pair.version", { version: environment.version, platform: environment.platform })} ` : ""}
-          {pairIntro({ mode, sent, email, cloudHome })}
+          {pairIntro({ mode, sent, email, cloudHome, ticket: ticket !== null })}
         </p>
         {reasonWorthShowing(reason) && !connected ? <p className="mt-3 text-[13px] text-ink-secondary">{reasonWorthShowing(reason)}</p> : null}
         {error && cloudHome && initialCode ? <p className="mt-3 text-[13px] text-ink-secondary">{t("pair.expired", { app: productName(), open: t("cloudHome.connect"), section: t("settings.section.cloudAccount") })}</p> : null}
@@ -206,6 +261,36 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
               {t("pair.openApp")}
             </a>
           </p>
+        ) : mode === "app" ? (
+          <form onSubmit={submitApp}>
+            <label className={fieldLabel} htmlFor="signin-app-name">
+              {t("pair.appName")}
+            </label>
+            <input id="signin-app-name" value={appName} onChange={(e) => setAppName(e.target.value)} autoComplete="username" spellCheck={false} maxLength={40} className={input} />
+            {appCodeField}
+            <label className={fieldLabel} htmlFor="signin-app-label">
+              {t("pair.deviceLabel")}
+            </label>
+            <input id="signin-app-label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={80} className={input} />
+            {error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
+            <button type="submit" disabled={busy || !appName.trim() || !appCodeReady} className={button}>
+              {t(busy ? "pair.signingIn" : "pair.signIn")}
+            </button>
+            <button type="button" onClick={() => switchMode("code")} className="mt-3 w-full text-[13px] text-ink-secondary underline">
+              {t("pair.useCode")}
+            </button>
+          </form>
+        ) : mode === "email" && ticket ? (
+          <form onSubmit={submitEmail}>
+            {appCodeField}
+            {error ? <p className="mt-3 text-[13px] text-danger">{error}</p> : null}
+            <button type="submit" disabled={busy || !appCodeReady} className={button}>
+              {t(busy ? "pair.signingIn" : "pair.signIn")}
+            </button>
+            <button type="button" onClick={() => { switchMode("email"); setSent(false); setOtp(""); }} className="mt-3 w-full text-[13px] text-ink-secondary underline">
+              {t("pair.resend")}
+            </button>
+          </form>
         ) : mode === "email" ? (
           <form onSubmit={submitEmail}>
             <label className={fieldLabel} htmlFor="signin-email">
@@ -299,6 +384,13 @@ export function PairPage({ initialCode, initialEmail = null, reason }: { initial
               </p>
             ) : hint ? (
               <p className="mt-3 text-[13px] text-ink-secondary">{t(hint === "app" ? "pair.noCode.app" : "pair.noCode.reopen", { app: productName() })}</p>
+            ) : null}
+            {appOffered ? (
+              <p className="mt-5 border-t border-hairline/40 pt-4 text-[13px] text-ink-secondary">
+                <button type="button" onClick={() => switchMode("app")} className="text-accent underline">
+                  {t("pair.useApp")}
+                </button>
+              </p>
             ) : null}
             {emailOffered ? (
               <p className="mt-5 border-t border-hairline/40 pt-4 text-[13px] text-ink-secondary">

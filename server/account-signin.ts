@@ -1,5 +1,5 @@
-// Email sign-in through the OpenArkenBot control plane, or through the server's own mail server when OMB_SIGNIN_SMTP_URL is
-// set: the code exchange is server-side, so a browser only talks to this server, and a server with an empty allow-list
+// Email sign-in through the OpenArkenBot control plane, or through the server's own mail server (OMB_SIGNIN_SMTP_URL) or
+// Resend (OMB_SIGNIN_RESEND_KEY) when one is set: the code exchange is server-side, so a browser only talks to this server, and a server with an empty allow-list
 // does not expose the routes. The result is an ordinary local session.
 import { resolveCompanionControlPlaneURL } from "../electron/companion-account-service.mjs";
 import { ControlPlaneError, createControlPlaneClient, normalizeAccountEmail, type ControlPlaneClient } from "../electron/control-plane-client.mjs";
@@ -55,8 +55,11 @@ export function createEmailSignIn(options: {
   const env = options.env ?? process.env;
   const allow = () => (typeof options.allow === "function" ? options.allow() : options.allow);
   const smtpUrl = env.OMB_SIGNIN_SMTP_URL?.trim();
-  if (smtpUrl) {
-    return mailedSignIn(allow, createSignInMail({ url: smtpUrl, from: env.OMB_SIGNIN_SMTP_FROM,
+  const resendKey = env.OMB_SIGNIN_RESEND_KEY?.trim();
+  const from = env.OMB_SIGNIN_MAIL_FROM?.trim() || env.OMB_SIGNIN_SMTP_FROM;
+  if (resendKey || smtpUrl) {
+    return mailedSignIn(allow, createSignInMail({ ...(resendKey ? { resendKey } : { url: smtpUrl }), from,
+      ...(options.fetchImpl ? { fetchImpl: options.fetchImpl } : {}),
       ...(options.mailTransport ? { transport: options.mailTransport } : {}) }));
   }
   let client: ControlPlaneClient | null = options.client ?? null;
