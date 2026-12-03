@@ -1,11 +1,16 @@
+import { SECRETS_INTERNAL } from "../../shared/cofre-secrets.ts";
 import { COFRES_FILES_INTERNAL, COFRES_ORGANIZER_INTERNAL } from "../../shared/cofres.ts";
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import type { Json } from "./agents-client.ts";
 
-export const COFRES_TOOL_NAMES: ReadonlySet<string> = new Set(["cofres"]);
+export const COFRES_TOOL_NAMES: ReadonlySet<string> = new Set(["cofres", "cofre_secret"]);
 const ORGANIZER_ACTIONS = new Set(["agenda", "add", "update", "remove"]);
 
-export async function callCofresTool(_name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
+export async function callCofresTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
+  if (name === "cofre_secret") {
+    const { ok, body } = await context.client.apiResponse(SECRETS_INTERNAL, { method: "POST", body: JSON.stringify(args) });
+    return ok ? { text: String(body.text ?? "Done.") } : { text: String(body.error ?? "The Cofre Secrets did not answer. Try again shortly."), isError: true };
+  }
   const input = (args && typeof args === "object" && !Array.isArray(args) ? args : {}) as Record<string, Json>;
   const organizer = ORGANIZER_ACTIONS.has(String(input.action));
   const { fields, ...rest } = input;
@@ -33,6 +38,20 @@ export const COFRES_TOOL_DEFINITIONS = [
         kind: { type: "string", enum: ["reminder", "todo", "project"] },
         id: { type: "string" },
         fields: { type: "object" },
+      },
+      required: ["action"],
+    },
+  },
+  {
+    name: "cofre_secret",
+    description: "The person's Cofre Secrets: passwords, cards, keys and private notes under their own password. list gives the names. use asks the person on a card and waits for their Allow each time; you then get the content to use for that reason only, and must never write it anywhere or repeat it.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        action: { type: "string", enum: ["list", "use"] },
+        item: { type: "string", description: "For use: the item's name." },
+        reason: { type: "string", description: "For use: what it is for, shown to the person." },
       },
       required: ["action"],
     },

@@ -120,6 +120,7 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   notify: "activity.tool.team.notify",
   write_to_contact: "activity.tool.team.writeToContact",
   cofres: "activity.tool.team.cofres",
+  cofre_secret: "activity.tool.team.cofreSecret",
   post_to_room: "activity.tool.team.postToRoom",
   post_to_thread: "activity.tool.team.postToThread",
   propose_bot_deletion: "activity.tool.team.proposeBotDeletion",

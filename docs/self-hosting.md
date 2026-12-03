@@ -1429,6 +1429,25 @@ main bot on your notice channels (Settings → Channels). Bots use the same
 things through their `cofres` tool, which only reaches the Cofres folder. Only
 the owner or an admin can open them, and a Team Cloud has no `cofres` tool.
 
+### Cofre Secrets
+
+**Cofres → Secrets** keeps passwords, cards, keys and private notes under a
+password you choose the first time. The server never stores it: a random key
+seals each item with AES-256-GCM, and that key is kept only wrapped by scrypt
+keys from your password and from the recovery key shown once at set-up
+(`cofre-secrets.json`). It locks itself after the minutes you pick, five wrong
+passwords in a row wait a minute, and every open, change and use is in the
+access log (`cofre-secrets-log.db`). Lost both the password and the recovery
+key? The items cannot be read by anyone.
+
+A bot sees only the names. To use an item it asks with a reason; you get an
+Allow/Deny card in its conversation each time, and if the vault is locked it
+waits for you to open it. Once a value has been given, or the vault opened, it
+is masked as `••••••` in what bots post, in notices, in Telegram, WhatsApp and
+email, and a Cofres note holding it is refused. A bot's own commands on its
+computer could still copy a value it was given; give items only to bots you
+trust with them.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub

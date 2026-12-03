@@ -84,7 +84,7 @@ const CHIEF_SKILLS_TARGET = " A Chief of Staff may switch teammates' skills in o
 const TEAMWORK_TOOLS = ["list_room_targets", "coordinate_bots", "assignment_status", "list_bots", "list_rooms", "list_threads", "close_thread", "start_thread", "post_to_room"];
 const ARKENBOT_TOOLS = ["list_unread_notifications", "mark_notifications_read"];
 const BOARD_TOOLS = ["board_add", "board_list", "board_update"];
-const OWN_SERVER_TOOLS = ["cofres"];
+const OWN_SERVER_TOOLS = ["cofres", "cofre_secret"];
 /** ArkenBot's tools may make its list at most this much longer than the same Chief's without them. */
 const ARKENBOT_ADDS = 0.02;
 const RESEARCH_TOOLS = ["x_search", "research_search", "research_endpoint", "research_call"];
@@ -95,37 +95,37 @@ const FULL = "skills+shared+voice+x+team+images+hosting";
 
 /** Bytes when the budget was last set; a profile may move at most 2% either way (lower it to lock in a win). */
 const BUDGET_BASELINE: Record<string, number> = {
-  "default": 64760,
-  "voice": 65541,
-  "shared": 67025,
-  "shared+voice": 67806,
-  "skills": 67571,
-  "skills+voice": 68352,
-  "skills+shared": 69836,
-  "skills+shared+voice": 70617,
+  "default": 66539,
+  "voice": 67320,
+  "shared": 68804,
+  "shared+voice": 69585,
+  "skills": 69350,
+  "skills+voice": 70131,
+  "skills+shared": 71615,
+  "skills+shared+voice": 72396,
   "non-chief": 57363,
   "voice+non-chief": 58144,
-  "shared+non-chief": 58477,
-  "shared+voice+non-chief": 59258,
-  "skills+non-chief": 58635,
-  "skills+voice+non-chief": 59416,
-  "skills+shared+non-chief": 60900,
-  "skills+shared+voice+non-chief": 61681,
-  "skills+shared+voice+cloud-home": 70373,
-  "skills+shared+voice+non-chief+cloud-home": 61437,
-  "default+legacy-switches": 64760,
-  "default+arkenbot": 65411,
-  "skills+shared+voice+arkenbot": 71268,
-  "skills+shared+voice+x": 74456,
+  "shared+non-chief": 60256,
+  "shared+voice+non-chief": 61037,
+  "skills+non-chief": 60414,
+  "skills+voice+non-chief": 61195,
+  "skills+shared+non-chief": 62679,
+  "skills+shared+voice+non-chief": 63460,
+  "skills+shared+voice+cloud-home": 72152,
+  "skills+shared+voice+non-chief+cloud-home": 63216,
+  "default+legacy-switches": 66539,
+  "default+arkenbot": 67190,
+  "skills+shared+voice+arkenbot": 73047,
+  "skills+shared+voice+x": 76235,
   "skills+shared+voice+x+team": 74456,
-  "default+no-computer-pick": 63546,
-  "default+room": 58939,
+  "default+no-computer-pick": 65325,
+  "default+room": 60718,
   "non-chief+room": 51542,
   "skills+shared+voice+x+team+images": 76403,
-  "default+images": 66707,
+  "default+images": 68486,
   "skills+shared+voice+x+team+images+hosting": 78327,
-  "default+hosting": 66684,
-  "default+tools-off": 60125,
+  "default+hosting": 68463,
+  "default+tools-off": 61904,
   "skills+shared+voice+x+team+board": 76496,
   "default+room+board": 60979,
 };

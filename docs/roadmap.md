@@ -81,7 +81,7 @@ Telegram, WhatsApp), cofres, painel inicial e um digestor.
 | 3 | Telegram | Feita (commit 9fc9274) |
 | 4 | WhatsApp pela Evolution externa | Feita (commit 039a3a1) |
 | 5 | Cofres | Feita (commit ad623d5) |
-| 6 | Cofre Secrets | |
+| 6 | Cofre Secrets | Feita |
 | 7 | Painel inicial | |
 | 8 | Digestor + Gmail e Google Calendar via Composio | |
 

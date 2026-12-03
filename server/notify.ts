@@ -1,6 +1,7 @@
 import type { Notification, NotifyKind } from "../shared/notification.ts";
 import { personMentionExcerpt } from "../shared/person-mention.ts";
 import { plainPreviewText } from "../shared/plain-preview.ts";
+import { scrubHeldSecrets } from "../shared/redact.ts";
 import { conversationLanguage, serverLine, type ServerLineKey } from "./server-lines.ts";
 
 export type { Notification, NotifyKind } from "../shared/notification.ts";
@@ -9,7 +10,7 @@ const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** Fenced code stays out of a banner, as before; the rest of the Markdown becomes the readable line a lock screen shows. */
 export function summarize(text: string, max = 140): string {
-  const line = plainPreviewText(text.replace(/```[\s\S]*?```/g, " "));
+  const line = plainPreviewText(scrubHeldSecrets(text).replace(/```[\s\S]*?```/g, " "));
   if (line.length <= max) return line;
   const cutoff = max - 1;
   const boundary = graphemes.segment(line).containing(cutoff)?.index ?? cutoff;

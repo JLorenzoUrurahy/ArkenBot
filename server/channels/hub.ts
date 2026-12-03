@@ -10,6 +10,7 @@ import {
   CHANNEL_IDS, type ChannelContact, type ChannelId, type ChannelLink, type ChannelLogEntry, type ChannelSettingsPatch,
   type ChannelsState, type ChatChannel, type EmailProvider, type PendingSend, WHATSAPP_HOOK_PREFIX,
 } from "../../shared/channels.ts";
+import { scrubHeldSecrets } from "../../shared/redact.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import { resendTransport, smtpOptions, type MailMessage, type MailTransport } from "../sign-in-mail.ts";
 import { sealedSchema, SecretBox } from "./secret-box.ts";
@@ -371,10 +372,10 @@ export class ChannelsHub {
 
   /** A notice for the person themself, through the channels the bot chose (when bots may) or the defaults. Never asks. */
   async notify(sender: Sender, input: { message: unknown; title?: unknown; channels?: unknown }): Promise<string> {
-    const message = typeof input.message === "string" ? input.message.trim() : "";
+    const message = typeof input.message === "string" ? scrubHeldSecrets(input.message.trim()) : "";
     if (!message) throw new ChannelsError("notify needs message.", 400);
     if (message.length > MESSAGE_MAX) throw new ChannelsError(`notify takes up to ${MESSAGE_MAX} characters.`, 400);
-    const title = typeof input.title === "string" && input.title.trim() ? oneLine(input.title, SUBJECT_MAX) : sender.botName;
+    const title = typeof input.title === "string" && input.title.trim() ? oneLine(scrubHeldSecrets(input.title), SUBJECT_MAX) : sender.botName;
     const results: string[] = [];
     for (const channel of this.channelsFor(input.channels)) {
       if (channel === "push") {
@@ -512,12 +513,12 @@ export class ChannelsHub {
   /** A message for one of the person's contacts. It goes at once to a contact the person lets bots send to freely;
    * anything else waits for the person's approval, and the person is told. */
   async send(sender: Sender, input: { to: unknown; message: unknown; subject?: unknown; channel?: unknown }): Promise<string> {
-    const message = typeof input.message === "string" ? input.message.trim() : "";
+    const message = typeof input.message === "string" ? scrubHeldSecrets(input.message.trim()) : "";
     if (!message) throw new ChannelsError("send needs message.", 400);
     if (message.length > MESSAGE_MAX) throw new ChannelsError(`send takes up to ${MESSAGE_MAX} characters.`, 400);
     const contact = this.contactFor(input.to);
     const channel = this.channelForContact(contact, input.channel);
-    const subject = typeof input.subject === "string" && input.subject.trim() ? oneLine(input.subject, SUBJECT_MAX) : null;
+    const subject = typeof input.subject === "string" && input.subject.trim() ? oneLine(scrubHeldSecrets(input.subject), SUBJECT_MAX) : null;
     const item = { botId: sender.botId, botName: sender.botName, threadId: sender.threadId, contactId: contact.id, contactName: contact.name, channel, subject, message };
     if (contact.sendFreely) {
       await this.deliver(item);

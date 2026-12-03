@@ -4763,5 +4763,7 @@
   "automations.resumeAll": "Alle fortsetzen",
   "automations.pausedAll.one": "1 Automatisierung pausiert.",
   "automations.pausedAll.other": "{count} Automatisierungen pausiert.",
-  "sidebar.nav.cofres": "Cofres"
+  "sidebar.nav.cofres": "Cofres",
+  "server.cofreSecrets.title": "Einen Eintrag aus dem Cofre Secrets verwenden?",
+  "server.cofreSecrets.subtitle": "{bot} möchte „{item}“ verwenden für: {reason}"
 }

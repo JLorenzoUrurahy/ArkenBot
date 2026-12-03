@@ -5,6 +5,7 @@ import { cp, lstat, mkdir, readdir, readFile, realpath, rename, rm, stat, writeF
 import { basename, dirname, extname, join, relative, sep } from "node:path";
 
 import type { CofreEntry, SearchHit, TrashItem } from "../../shared/cofres.ts";
+import { scrubHeldSecrets } from "../../shared/redact.ts";
 
 export const COFRES_DIR = "Cofres";
 export const COFRES_TRASH_DIR = "cofres-trash";
@@ -127,6 +128,7 @@ export class CofresFiles {
     const clean = cleanPath(path);
     if (!clean.includes("/")) throw new CofresError("A file goes inside a cofre: Main/Notes/Plan.md.", 400);
     if (Buffer.byteLength(content) > TEXT_MAX) throw new CofresError(`Text files take up to ${TEXT_MAX / 1024 / 1024} MB.`, 413);
+    if (scrubHeldSecrets(content) !== content) throw new CofresError("That text holds a secret; secrets stay in the Cofre Secrets.", 400);
     const absolute = await this.resolve(clean);
     const existing = await this.kindOf(absolute);
     if (existing === "folder") throw new CofresError(`${clean} is a folder.`, 409);
