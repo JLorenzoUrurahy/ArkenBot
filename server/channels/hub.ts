@@ -1,19 +1,20 @@
 // Security: channels.json and channels.db are readable by the server's user only, and a saved credential is sealed and
 // never leaves the server again, not to the settings page and not to a bot.
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 
 import {
-  CHANNEL_IDS, type ChannelContact, type ChannelId, type ChannelLogEntry, type ChannelSettingsPatch, type ChannelsState,
-  type EmailProvider, type PendingSend,
+  CHANNEL_IDS, type ChannelContact, type ChannelId, type ChannelLink, type ChannelLogEntry, type ChannelSettingsPatch,
+  type ChannelsState, type ChatChannel, type EmailProvider, type PendingSend,
 } from "../../shared/channels.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import { resendTransport, smtpOptions, type MailMessage, type MailTransport } from "../sign-in-mail.ts";
 import { sealedSchema, SecretBox } from "./secret-box.ts";
 import { serverLine } from "../server-lines.ts";
+import { TelegramApi, type TelegramText } from "./telegram.ts";
 
 export const CHANNELS_FILE = "channels.json";
 export const CHANNELS_KEY_FILE = "channels.key";
@@ -24,11 +25,16 @@ export const MESSAGE_MAX = 4_000;
 export const SUBJECT_MAX = 200;
 const LOG_KEEP = 2_000;
 const PREVIEW = 240;
+const LINK_MS = 30 * 60_000;
+const MAX_LINKS = 50;
+const STRANGER_QUIET_MS = 60 * 60_000;
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 const contactSchema = z.object({
-  id: z.string(), name: z.string(), email: z.string().nullable(), canCommand: z.boolean(), sendFreely: z.boolean(),
+  id: z.string(), name: z.string(), email: z.string().nullable(), telegram: z.string().nullable().default(null),
+  canCommand: z.boolean(), sendFreely: z.boolean(),
 });
+const linkSchema = z.object({ code: z.string(), channel: z.enum(["telegram"]), contactId: z.string().nullable(), expiresAt: z.number() });
 const pendingSchema = z.object({
   id: z.string(), at: z.number(), botId: z.string(), botName: z.string(), threadId: z.string(), contactId: z.string(),
   contactName: z.string(), channel: z.enum(CHANNEL_IDS), subject: z.string().nullable(), message: z.string(),
@@ -46,6 +52,12 @@ const fileSchema = z.object({
   botsChoose: z.boolean(),
   contacts: z.array(contactSchema).max(MAX_CONTACTS),
   pending: z.array(pendingSchema).max(MAX_PENDING),
+  telegram: z.object({
+    token: sealedSchema.nullable(), botUsername: z.string().nullable(), ownerChat: z.string().nullable(), offset: z.number(),
+  }).default({ token: null, botUsername: null, ownerChat: null, offset: 0 }),
+  links: z.array(linkSchema).max(MAX_LINKS).default([]),
+  /** "telegram:<chat id>" → the main bot's thread for that chat. */
+  threads: z.record(z.string(), z.string()).default({}),
 });
 type ChannelsFile = z.infer<typeof fileSchema>;
 
@@ -57,6 +69,9 @@ const EMPTY: ChannelsFile = {
   botsChoose: false,
   contacts: [],
   pending: [],
+  telegram: { token: null, botUsername: null, ownerChat: null, offset: 0 },
+  links: [],
+  threads: {},
 };
 
 export class ChannelsError extends Error {
@@ -74,6 +89,17 @@ export interface Sender {
   threadId: string;
 }
 
+/** A message that came in on a chat channel from the person or a contact. */
+export interface InboundMessage {
+  /** "telegram:<chat id>": where the answer goes. */
+  key: string;
+  channel: ChatChannel;
+  name: string;
+  /** Null for the person themself. */
+  contact: ChannelContact | null;
+  text: string;
+}
+
 export interface HubDeps {
   dataDir: string;
   env?: NodeJS.ProcessEnv;
@@ -86,6 +112,10 @@ export interface HubDeps {
   language?: () => string | undefined;
   now?: () => number;
   log?: (line: string) => void;
+  /** Hands a message that came in to the main bot. */
+  inbound?: (message: InboundMessage) => Promise<void>;
+  /** Milliseconds between polls after Telegram failed; tests make it short. */
+  retryMs?: number;
 }
 
 const oneLine = (text: string, max: number) => {
@@ -108,6 +138,9 @@ export class ChannelsHub {
   private readonly log: (line: string) => void;
   private data: ChannelsFile = structuredClone(EMPTY);
   private readonly deps: HubDeps;
+  private polling: AbortController | null = null;
+  private telegramProblem: string | null = null;
+  private readonly strangers = new Map<string, number>();
 
   constructor(deps: HubDeps) {
     this.deps = deps;
@@ -134,6 +167,7 @@ export class ChannelsHub {
   }
 
   close(): void {
+    this.stopPolling();
     this.db.close();
   }
 
@@ -190,8 +224,16 @@ export class ChannelsHub {
     };
   }
 
+  private telegram(): TelegramApi | null {
+    const sealed = this.data.telegram.token;
+    const token = sealed ? this.box.open(sealed) : null;
+    return token ? new TelegramApi(token, this.deps.fetchImpl) : null;
+  }
+
   private ready(channel: ChannelId): boolean {
-    return channel === "push" || this.mailer() !== null;
+    if (channel === "push") return true;
+    if (channel === "telegram") return this.telegram() !== null;
+    return this.mailer() !== null;
   }
 
   state(): ChannelsState {
@@ -200,6 +242,10 @@ export class ChannelsHub {
       email: {
         provider: email.provider, from: email.from, hasResendKey: email.resendKey !== null, hasSmtpUrl: email.smtpUrl !== null,
         inheritsFrom: this.inherited()?.provider ?? null, ready: this.mailer() !== null,
+      },
+      telegram: {
+        hasToken: this.data.telegram.token !== null, botUsername: this.data.telegram.botUsername,
+        ownerLinked: this.data.telegram.ownerChat !== null, problem: this.data.telegram.token ? this.telegramProblem : null,
       },
       ownerEmail: this.data.ownerEmail,
       defaults: [...this.data.defaults],
@@ -248,7 +294,7 @@ export class ChannelsHub {
     if (input.id && !existing) throw new ChannelsError("No such contact.", 404);
     if (!existing && this.data.contacts.length >= MAX_CONTACTS) throw new ChannelsError(`There are already ${MAX_CONTACTS} contacts.`, 409);
     const contact: ChannelContact = {
-      id: existing?.id ?? randomUUID(), name, email,
+      id: existing?.id ?? randomUUID(), name, email, telegram: existing?.telegram ?? null,
       canCommand: input.canCommand === true, sendFreely: input.sendFreely === true,
     };
     this.data.contacts = existing ? this.data.contacts.map((one) => (one.id === contact.id ? contact : one)) : [...this.data.contacts, contact];
@@ -260,6 +306,7 @@ export class ChannelsHub {
     if (!this.data.contacts.some((contact) => contact.id === id)) return false;
     this.data.contacts = this.data.contacts.filter((contact) => contact.id !== id);
     this.data.pending = this.data.pending.filter((pending) => pending.contactId !== id);
+    this.data.links = this.data.links.filter((link) => link.contactId !== id);
     this.persist();
     return true;
   }
@@ -308,6 +355,10 @@ export class ChannelsHub {
         results.push("in the app");
         continue;
       }
+      if (channel === "telegram") {
+        results.push(await this.notifyTelegram(sender, title, message));
+        continue;
+      }
       const to = this.data.ownerEmail;
       if (!to) {
         results.push("not by email: the person has no email for notices in Settings → Channels");
@@ -326,6 +377,22 @@ export class ChannelsHub {
     return `Notice sent: ${results.join("; ")}.`;
   }
 
+  private async notifyTelegram(sender: Sender, title: string, message: string): Promise<string> {
+    const api = this.telegram();
+    const chat = this.data.telegram.ownerChat;
+    if (!api || !chat) return "not on Telegram: the person has not linked their Telegram in Settings → Channels";
+    const text = title === sender.botName ? `${title}: ${message}` : `${title}\n\n${message}`;
+    try {
+      await api.send(chat, text);
+      this.record({ direction: "out", channel: "telegram", recipient: "you", botName: sender.botName, subject: title, preview: oneLine(message, PREVIEW), status: "sent", detail: null });
+      return "on Telegram";
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.record({ direction: "out", channel: "telegram", recipient: "you", botName: sender.botName, subject: title, preview: oneLine(message, PREVIEW), status: "failed", detail });
+      return `not on Telegram (${detail})`;
+    }
+  }
+
   private contactFor(to: unknown): ChannelContact {
     const wanted = typeof to === "string" ? to.trim().toLowerCase() : "";
     if (!wanted) throw new ChannelsError("send needs to: a contact's name or email from Settings → Channels.", 400);
@@ -338,7 +405,7 @@ export class ChannelsHub {
   }
 
   private channelForContact(contact: ChannelContact, asked: unknown): ChannelId {
-    const reachable: ChannelId[] = contact.email ? ["email"] : [];
+    const reachable: ChannelId[] = [...(contact.email ? ["email" as const] : []), ...(contact.telegram ? ["telegram" as const] : [])];
     const wanted = this.data.botsChoose && typeof asked === "string" ? asked : null;
     const channel = wanted && (reachable as string[]).includes(wanted) ? (wanted as ChannelId) : reachable[0];
     if (!channel) throw new ChannelsError(`${contact.name} has no address on a channel that can carry messages yet.`, 409);
@@ -348,6 +415,7 @@ export class ChannelsHub {
 
   private async deliver(pending: Omit<PendingSend, "id" | "at">): Promise<void> {
     const contact = this.data.contacts.find((one) => one.id === pending.contactId);
+    if (pending.channel === "telegram") return this.deliverTelegram(pending, contact);
     if (!contact?.email) throw new ChannelsError("That contact has no email any more.", 409);
     const subject = pending.subject ?? `A message from ${pending.botName}`;
     try {
@@ -358,6 +426,21 @@ export class ChannelsHub {
       throw error instanceof ChannelsError ? error : new ChannelsError(`It could not be sent: ${detail}`, 502);
     }
     this.record({ direction: "out", channel: pending.channel, recipient: contact.email, botName: pending.botName, subject, preview: oneLine(pending.message, PREVIEW), status: "sent", detail: null });
+  }
+
+  private async deliverTelegram(pending: Omit<PendingSend, "id" | "at">, contact: ChannelContact | undefined): Promise<void> {
+    const api = this.telegram();
+    if (!contact?.telegram) throw new ChannelsError("That contact has no Telegram linked any more.", 409);
+    if (!api) throw new ChannelsError("Telegram is not set up: the person adds the bot's token in Settings → Channels.", 409);
+    const text = pending.subject ? `${pending.subject}\n\n${pending.message}` : pending.message;
+    try {
+      await api.send(contact.telegram, text);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.record({ direction: "out", channel: "telegram", recipient: contact.name, botName: pending.botName, subject: pending.subject, preview: oneLine(pending.message, PREVIEW), status: "failed", detail });
+      throw new ChannelsError(`It could not be sent: ${detail}`, 502);
+    }
+    this.record({ direction: "out", channel: "telegram", recipient: contact.name, botName: pending.botName, subject: pending.subject, preview: oneLine(pending.message, PREVIEW), status: "sent", detail: null });
   }
 
   /** A message for one of the person's contacts. It goes at once to a contact the person lets bots send to freely;
@@ -378,7 +461,7 @@ export class ChannelsHub {
     const pending: PendingSend = { id: randomUUID(), at: this.now(), ...item };
     this.data.pending = [...this.data.pending, pending];
     this.persist();
-    this.record({ direction: "out", channel, recipient: contact.email ?? contact.name, botName: sender.botName, subject, preview: oneLine(message, PREVIEW), status: "pending", detail: null });
+    this.record({ direction: "out", channel, recipient: channel === "email" ? contact.email ?? contact.name : contact.name, botName: sender.botName, subject, preview: oneLine(message, PREVIEW), status: "pending", detail: null });
     this.deps.pushNotice({
       botId: sender.botId, botName: sender.botName, threadId: sender.threadId,
       title: serverLine(this.deps.language?.(), "server.channels.wantsToMessage", { bot: sender.botName, contact: contact.name }),
@@ -418,5 +501,175 @@ export class ChannelsHub {
       this.record({ direction: "out", channel: "email", recipient: to, botName: null, subject: "ArkenBot: test message", preview: "Test message", status: "failed", detail });
       throw error instanceof ChannelsError ? error : new ChannelsError(`It could not be sent: ${detail}`, 502);
     }
+  }
+
+  /** Saves a BotFather token once Telegram confirms it is a bot's, or with null forgets it and every linked chat. */
+  async setTelegramToken(token: string | null): Promise<ChannelsState> {
+    if (token === null) {
+      this.stopPolling();
+      this.data.telegram = { token: null, botUsername: null, ownerChat: null, offset: 0 };
+      this.data.contacts = this.data.contacts.map((contact) => ({ ...contact, telegram: null }));
+      this.data.links = this.data.links.filter((link) => link.channel !== "telegram");
+      this.data.threads = Object.fromEntries(Object.entries(this.data.threads).filter(([key]) => !key.startsWith("telegram:")));
+      this.persist();
+      return this.state();
+    }
+    const clean = token.trim();
+    if (!/^\d+:[\w-]{20,}$/.test(clean)) throw new ChannelsError("That is not a Telegram bot token: BotFather gives one like 123456:ABC-DEF…", 400);
+    let username: string;
+    try {
+      username = await new TelegramApi(clean, this.deps.fetchImpl).username();
+    } catch (error) {
+      throw new ChannelsError(`Telegram refused that token: ${error instanceof Error ? error.message : String(error)}`, 400);
+    }
+    this.data.telegram = { ...this.data.telegram, token: this.box.seal(clean), botUsername: username, offset: 0 };
+    this.telegramProblem = null;
+    this.persist();
+    this.startPolling();
+    return this.state();
+  }
+
+  /** A one-time link that ties the Telegram chat that opens it to the person (contactId null) or to a contact. */
+  link(contactId: string | null): ChannelLink {
+    const username = this.data.telegram.botUsername;
+    if (!this.data.telegram.token || !username) throw new ChannelsError("Add the Telegram bot's token first.", 409);
+    if (contactId !== null && !this.data.contacts.some((contact) => contact.id === contactId)) throw new ChannelsError("No such contact.", 404);
+    const now = this.now();
+    const code = randomBytes(12).toString("base64url");
+    const expiresAt = now + LINK_MS;
+    const kept = this.data.links.filter((link) => link.expiresAt > now && link.contactId !== contactId);
+    this.data.links = [...kept.slice(-(MAX_LINKS - 1)), { code, channel: "telegram", contactId, expiresAt }];
+    this.persist();
+    return { url: `https://t.me/${username}?start=${code}`, expiresAt };
+  }
+
+  unlink(contactId: string | null): ChannelsState {
+    if (contactId === null) {
+      const chat = this.data.telegram.ownerChat;
+      this.data.telegram = { ...this.data.telegram, ownerChat: null };
+      if (chat) delete this.data.threads[`telegram:${chat}`];
+    } else {
+      const contact = this.data.contacts.find((one) => one.id === contactId);
+      if (!contact) throw new ChannelsError("No such contact.", 404);
+      if (contact.telegram) delete this.data.threads[`telegram:${contact.telegram}`];
+      this.data.contacts = this.data.contacts.map((one) => (one.id === contactId ? { ...one, telegram: null } : one));
+    }
+    this.persist();
+    return this.state();
+  }
+
+  threadFor(key: string): string | undefined {
+    return this.data.threads[key];
+  }
+
+  setThread(key: string, threadId: string): void {
+    this.data.threads = { ...this.data.threads, [key]: threadId };
+    this.persist();
+  }
+
+  keyOfThread(threadId: string): string | undefined {
+    return Object.entries(this.data.threads).find(([, id]) => id === threadId)?.[0];
+  }
+
+  /** Writes to a chat a message came in on: the main bot's answer, or the server's own line. */
+  async reply(key: string, text: string, botName: string | null = null): Promise<void> {
+    const chat = key.startsWith("telegram:") ? key.slice("telegram:".length) : null;
+    const api = this.telegram();
+    if (!chat || !api || !text.trim()) return;
+    const who = chat === this.data.telegram.ownerChat ? "you" : this.data.contacts.find((one) => one.telegram === chat)?.name ?? chat;
+    try {
+      await api.send(chat, text);
+      this.record({ direction: "out", channel: "telegram", recipient: who, botName, subject: null, preview: oneLine(text, PREVIEW), status: "sent", detail: null });
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      this.record({ direction: "out", channel: "telegram", recipient: who, botName, subject: null, preview: oneLine(text, PREVIEW), status: "failed", detail });
+    }
+  }
+
+  startPolling(): void {
+    this.stopPolling();
+    if (!this.data.telegram.token) return;
+    const controller = new AbortController();
+    this.polling = controller;
+    void this.pollLoop(controller.signal);
+  }
+
+  stopPolling(): void {
+    this.polling?.abort();
+    this.polling = null;
+  }
+
+  private async pollLoop(signal: AbortSignal): Promise<void> {
+    while (!signal.aborted) {
+      const api = this.telegram();
+      if (!api) return;
+      try {
+        const { next, texts } = await api.updates(this.data.telegram.offset, signal);
+        this.telegramProblem = null;
+        if (next !== this.data.telegram.offset) {
+          this.data.telegram = { ...this.data.telegram, offset: next };
+          this.persist();
+        }
+        for (const text of texts) await this.receiveTelegram(api, text);
+      } catch (error) {
+        if (signal.aborted) return;
+        this.telegramProblem = error instanceof Error ? error.message : String(error);
+        this.log(`[channels] Telegram: ${this.telegramProblem}`);
+        await new Promise((resolve) => setTimeout(resolve, this.deps.retryMs ?? 15_000));
+      }
+    }
+  }
+
+  private async receiveTelegram(api: TelegramApi, message: TelegramText): Promise<void> {
+    const language = this.deps.language?.();
+    const started = /^\/start(?:\s+(\S+))?$/.exec(message.text);
+    if (started) {
+      await api.send(message.chatId, this.claimLink(message.chatId, started[1]) ?? serverLine(language, "server.channels.telegram.unknown"));
+      return;
+    }
+    const key = `telegram:${message.chatId}`;
+    const owner = message.chatId === this.data.telegram.ownerChat;
+    const contact = owner ? null : this.data.contacts.find((one) => one.telegram === message.chatId) ?? null;
+    const from = owner ? "you" : contact?.name ?? `${message.name} (${message.chatId})`;
+    this.record({ direction: "in", channel: "telegram", recipient: from, botName: null, subject: null, preview: oneLine(message.text, PREVIEW), status: "sent", detail: null });
+    if (!owner && !contact) {
+      const quietUntil = this.strangers.get(message.chatId) ?? 0;
+      if (quietUntil <= this.now()) {
+        this.strangers.set(message.chatId, this.now() + STRANGER_QUIET_MS);
+        await api.send(message.chatId, serverLine(language, "server.channels.telegram.unknown"));
+      }
+      return;
+    }
+    if (!this.deps.inbound) return;
+    void api.typing(message.chatId);
+    try {
+      await this.deps.inbound({ key, channel: "telegram", name: owner ? message.name : contact!.name, contact, text: message.text.slice(0, MESSAGE_MAX) });
+    } catch (error) {
+      this.log(`[channels] a Telegram message could not reach the main bot: ${error instanceof Error ? error.message : String(error)}`);
+      await api.send(message.chatId, serverLine(language, "server.channels.telegram.notDelivered"));
+    }
+  }
+
+  /** The line to answer a /start with, or null when its code is unknown or expired. */
+  private claimLink(chatId: string, code: string | undefined): string | null {
+    const link = code ? this.data.links.find((one) => one.code === code && one.expiresAt > this.now()) : undefined;
+    if (!link) return null;
+    const language = this.deps.language?.();
+    this.data.links = this.data.links.filter((one) => one !== link);
+    this.data.contacts = this.data.contacts.map((one) => (one.telegram === chatId ? { ...one, telegram: null } : one));
+    if (link.contactId === null) {
+      this.data.telegram = { ...this.data.telegram, ownerChat: chatId };
+      this.persist();
+      return serverLine(language, "server.channels.telegram.linkedYou");
+    }
+    if (this.data.telegram.ownerChat === chatId) this.data.telegram = { ...this.data.telegram, ownerChat: null };
+    const contact = this.data.contacts.find((one) => one.id === link.contactId);
+    if (!contact) {
+      this.persist();
+      return null;
+    }
+    this.data.contacts = this.data.contacts.map((one) => (one.id === contact.id ? { ...one, telegram: chatId } : one));
+    this.persist();
+    return serverLine(language, "server.channels.telegram.linkedContact", { name: contact.name });
   }
 }

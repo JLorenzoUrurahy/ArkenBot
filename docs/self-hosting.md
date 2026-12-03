@@ -1380,6 +1380,21 @@ outside the chat.
   approval** and you get a notice. Anyone else is refused.
 - **Log:** the last sends, with their status, kept in `channels.db`.
 
+### Telegram
+
+1. In Telegram, open **@BotFather**, send `/newbot`, and copy the token it gives.
+2. Paste it under **Settings → Channels → Telegram** and save. The server checks it
+   with Telegram and keeps it sealed; it reads messages by polling, so no public
+   webhook or open port is needed.
+3. Press **Link my Telegram** and open the link on your phone within 30 minutes.
+
+What you write to the bot goes to your main bot (the Chief of Staff), in its own
+thread named after the chat, and the answer comes back in Telegram. A contact
+links the same way, from **Link Telegram** on their row: one allowed to give
+orders reaches the main bot too; anyone else's messages show up as a notice for
+you. Strangers get one line saying the assistant only answers linked people.
+**Remove Telegram** forgets the token and every linked chat.
+
 ## Announcements from the project
 
 When someone opens the app, the server downloads the project's public announcements file from GitHub

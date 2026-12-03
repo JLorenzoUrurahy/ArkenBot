@@ -3,14 +3,16 @@ import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { api } from "@/state/api";
 import {
-  CHANNELS_CONTACTS_ROUTE, CHANNELS_LOG_ROUTE, CHANNELS_PENDING_ROUTE, CHANNELS_ROUTE, CHANNELS_SETTINGS_ROUTE, CHANNELS_TEST_ROUTE,
-  type ChannelContact, type ChannelId, type ChannelLogEntry, type ChannelsState, type EmailProvider,
+  CHANNELS_CONTACTS_ROUTE, CHANNELS_LINK_ROUTE, CHANNELS_LOG_ROUTE, CHANNELS_PENDING_ROUTE, CHANNELS_ROUTE, CHANNELS_SETTINGS_ROUTE,
+  CHANNELS_TEST_ROUTE, type ChannelContact, type ChannelId, type ChannelLink, type ChannelLogEntry, type ChannelsState, type EmailProvider,
 } from "../../../../shared/channels";
 import { Select } from "../../Select";
 import { SettingRow, SettingsGroup, SettingsRows, Switch } from "../../SettingsPrimitives";
 
 const field = "w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none disabled:opacity-50";
-const CHANNEL_LABEL: Record<ChannelId, LocaleKey> = { push: "settings.channels.channel.push", email: "settings.channels.channel.email" };
+const CHANNEL_LABEL: Record<ChannelId, LocaleKey> = {
+  push: "settings.channels.channel.push", email: "settings.channels.channel.email", telegram: "settings.channels.channel.telegram",
+};
 const STATUS_LABEL: Record<ChannelLogEntry["status"], LocaleKey> = {
   sent: "settings.channels.log.sent", failed: "settings.channels.log.failed", pending: "settings.channels.log.pending", rejected: "settings.channels.log.rejected",
 };
@@ -57,8 +59,9 @@ export function ChannelsPage() {
   return <>
     {(error || notice) && <p role="status" className={`px-1 text-[13px] ${error ? "text-danger" : "text-ink-secondary"}`}>{error ?? notice}</p>}
     <EmailGroup state={state} busy={busy} save={save} test={() => run(() => api(CHANNELS_TEST_ROUTE, { method: "POST", body: "{}" }), t("settings.channels.email.testSent"))} />
+    <TelegramGroup state={state} busy={busy} save={save} run={run} />
     <NoticesGroup state={state} busy={busy} save={save} />
-    <ContactsGroup contacts={state.contacts} busy={busy} run={run} />
+    <ContactsGroup contacts={state.contacts} telegram={state.telegram.hasToken} busy={busy} run={run} />
     {state.pending.length > 0 && (
       <SettingsGroup label={t("settings.channels.pending.title")} block="channels-pending">
         <SettingsRows>
@@ -155,7 +158,7 @@ function NoticesGroup({ state, busy, save }: { state: ChannelsState; busy: boole
             <button type="button" className="ui-button" disabled={busy} onClick={() => void save({ ownerEmail: ownerEmail.trim() || null }, t("settings.channels.saved"))}>{t("settings.channels.save")}</button>
           </div>
         </div>
-        {(["push", "email"] as const).map((channel) => (
+        {(["push", "email", "telegram"] as const).map((channel) => (
           <SettingRow key={channel} title={t(CHANNEL_LABEL[channel])}>
             <Switch checked={state.defaults.includes(channel)} disabled={busy} aria-label={t(CHANNEL_LABEL[channel])} onClick={() => toggle(channel)} />
           </SettingRow>
@@ -168,8 +171,56 @@ function NoticesGroup({ state, busy, save }: { state: ChannelsState; busy: boole
   );
 }
 
-function ContactsGroup({ contacts, busy, run }: { contacts: ChannelContact[]; busy: boolean; run: (work: () => Promise<unknown>, done?: string) => Promise<void> }) {
+function LinkShown({ link, line }: { link: ChannelLink; line: string }) {
+  return (
+    <div className="flex flex-col gap-1 px-4 py-3 text-[13px]">
+      <span className="text-ink-secondary">{line}</span>
+      <a className="break-all text-accent underline" href={link.url} target="_blank" rel="noreferrer">{link.url}</a>
+    </div>
+  );
+}
+
+type Run = (work: () => Promise<unknown>, done?: string) => Promise<void>;
+
+function TelegramGroup({ state, busy, save, run }: { state: ChannelsState; busy: boolean; save: (patch: Record<string, unknown>, done?: string) => Promise<void>; run: Run }) {
+  const [token, setToken] = useState("");
+  const [link, setLink] = useState<ChannelLink | null>(null);
+  const telegram = state.telegram;
+  const status = telegram.problem ? t("settings.channels.telegram.problem", { problem: telegram.problem })
+    : telegram.botUsername ? t("settings.channels.telegram.connected", { name: telegram.botUsername }) : t("settings.channels.telegram.notConnected");
+  return (
+    <SettingsGroup label={t("settings.channels.telegram.title")} block="channels-telegram" description={t("settings.channels.telegram.line")}>
+      <SettingsRows>
+        <SettingRow title={t("settings.channels.telegram.title")} subtitle={status}>
+          {telegram.hasToken && (
+            <button type="button" className="ui-button" disabled={busy} onClick={() => void save({ telegramToken: null }).then(() => setLink(null))}>{t("settings.channels.telegram.forget")}</button>
+          )}
+        </SettingRow>
+        <div className="flex flex-col gap-2 px-4 py-3">
+          <label className="text-[12px] font-medium text-ink-secondary" htmlFor="channels-telegram-token">{t("settings.channels.telegram.token")}</label>
+          <div className="flex gap-2">
+            <input id="channels-telegram-token" type="password" autoComplete="off" className={field} value={token} disabled={busy}
+              placeholder={telegram.hasToken ? t("settings.channels.email.keySaved") : "123456789:AA..."} onChange={(e) => setToken(e.target.value)} />
+            <button type="button" className="ui-button ui-button-primary" disabled={busy || !token.trim()}
+              onClick={() => void save({ telegramToken: token.trim() }, t("settings.channels.saved")).then(() => setToken(""))}>{t("settings.channels.save")}</button>
+          </div>
+        </div>
+        {telegram.hasToken && (
+          <SettingRow title={t(telegram.ownerLinked ? "settings.channels.telegram.linkedYou" : "settings.channels.telegram.linkYou")}>
+            {telegram.ownerLinked
+              ? <button type="button" className="ui-button" disabled={busy} onClick={() => void run(() => api(CHANNELS_LINK_ROUTE, { method: "DELETE", body: JSON.stringify({ contactId: null }) }))}>{t("settings.channels.telegram.unlink")}</button>
+              : <button type="button" className="ui-button ui-button-primary" disabled={busy} onClick={() => void run(async () => setLink(await api<ChannelLink>(CHANNELS_LINK_ROUTE, { method: "POST", body: JSON.stringify({ contactId: null }) })))}>{t("settings.channels.telegram.linkYou")}</button>}
+          </SettingRow>
+        )}
+        {link && !telegram.ownerLinked && <LinkShown link={link} line={t("settings.channels.telegram.linkReady")} />}
+      </SettingsRows>
+    </SettingsGroup>
+  );
+}
+
+function ContactsGroup({ contacts, telegram, busy, run }: { contacts: ChannelContact[]; telegram: boolean; busy: boolean; run: Run }) {
   const [editing, setEditing] = useState<ChannelContact | "new" | null>(null);
+  const [link, setLink] = useState<{ contact: ChannelContact; link: ChannelLink } | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [canCommand, setCanCommand] = useState(false);
@@ -192,13 +243,17 @@ function ContactsGroup({ contacts, busy, run }: { contacts: ChannelContact[]; bu
       <SettingsRows>
         {contacts.map((contact) => (
           <SettingRow key={contact.id} title={contact.name}
-            subtitle={[contact.email, contact.canCommand ? t("settings.channels.contacts.canCommand") : null, contact.sendFreely ? t("settings.channels.contacts.sendFreely") : null].filter(Boolean).join(" · ")}>
-            <div className="flex gap-2">
+            subtitle={[contact.email, contact.telegram ? t("settings.channels.contacts.telegramLinked") : null, contact.canCommand ? t("settings.channels.contacts.canCommand") : null, contact.sendFreely ? t("settings.channels.contacts.sendFreely") : null].filter(Boolean).join(" · ")}>
+            <div className="flex flex-wrap gap-2">
+              {telegram && (contact.telegram
+                ? <button type="button" className="ui-button" disabled={busy} onClick={() => void run(() => api(CHANNELS_LINK_ROUTE, { method: "DELETE", body: JSON.stringify({ contactId: contact.id }) }))}>{t("settings.channels.telegram.unlink")}</button>
+                : <button type="button" className="ui-button" disabled={busy} onClick={() => void run(async () => setLink({ contact, link: await api<ChannelLink>(CHANNELS_LINK_ROUTE, { method: "POST", body: JSON.stringify({ contactId: contact.id }) }) }))}>{t("settings.channels.contacts.linkTelegram")}</button>)}
               <button type="button" className="ui-button" disabled={busy} onClick={() => open(contact)}>{t("settings.channels.contacts.edit")}</button>
               <button type="button" className="ui-button" disabled={busy} onClick={() => void run(() => api(`${CHANNELS_CONTACTS_ROUTE}/${contact.id}`, { method: "DELETE" }))}>{t("settings.channels.contacts.remove")}</button>
             </div>
           </SettingRow>
         ))}
+        {link && !contacts.find((one) => one.id === link.contact.id)?.telegram && <LinkShown link={link.link} line={t("settings.channels.contacts.linkFor", { name: link.contact.name })} />}
         {editing ? (
           <div className="flex flex-col gap-2 px-4 py-3">
             <label className="text-[12px] font-medium text-ink-secondary" htmlFor="contact-name">{t("settings.channels.contacts.name")}</label>

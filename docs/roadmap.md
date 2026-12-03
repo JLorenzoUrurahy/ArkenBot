@@ -77,8 +77,8 @@ Telegram, WhatsApp), cofres, painel inicial e um digestor.
 |---|---|---|
 | 0 | Retirar a Evolution no mesmo VPS; este documento | Feita |
 | 1 | Login: Resend + app autenticador | Feita |
-| 2 | Central de canais + painel + "notificar"/"enviar" (navegador e e-mail) | Feita |
-| 3 | Telegram | |
+| 2 | Central de canais + painel + "notificar"/"enviar" (navegador e e-mail) | Feita (commit 45964ce) |
+| 3 | Telegram | Feita |
 | 4 | WhatsApp pela Evolution externa | |
 | 5 | Cofres | |
 | 6 | Cofre Secrets | |

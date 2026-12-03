@@ -2,7 +2,7 @@
 import type { ServerResponse } from "node:http";
 
 import {
-  CHANNEL_IDS, CHANNELS_CONTACTS_ROUTE, CHANNELS_LOG_ROUTE, CHANNELS_NOTIFY_INTERNAL, CHANNELS_PENDING_ROUTE, CHANNELS_ROUTE,
+  CHANNEL_IDS, CHANNELS_CONTACTS_ROUTE, CHANNELS_LINK_ROUTE, CHANNELS_LOG_ROUTE, CHANNELS_NOTIFY_INTERNAL, CHANNELS_PENDING_ROUTE, CHANNELS_ROUTE,
   CHANNELS_SEND_INTERNAL, CHANNELS_SETTINGS_ROUTE, CHANNELS_TEST_ROUTE, type ChannelSettingsPatch,
 } from "../../shared/channels.ts";
 import { ChannelsError, type ChannelsHub } from "../channels/hub.ts";
@@ -55,6 +55,7 @@ export function createChannelsRoutes(deps: { hub: ChannelsHub }): RouteHandler {
           patch.defaults = input.defaults as ChannelSettingsPatch["defaults"];
         }
         if (typeof input.botsChoose === "boolean") patch.botsChoose = input.botsChoose;
+        if (input.telegramToken === null || (typeof input.telegramToken === "string" && input.telegramToken.trim())) await hub.setTelegramToken(input.telegramToken as string | null);
         return hub.update(patch);
       });
     }
@@ -66,6 +67,13 @@ export function createChannelsRoutes(deps: { hub: ChannelsHub }): RouteHandler {
     const decision = DECISION.exec(path);
     if (decision && method === "POST") return answer(res, json, async () => ({ pending: await hub.decide(decision[1]!, decision[2] === "approve"), state: hub.state() }));
     if (path === CHANNELS_TEST_ROUTE && method === "POST") return answer(res, json, async () => (await hub.testEmail(), { ok: true }));
+    if (path === CHANNELS_LINK_ROUTE && (method === "POST" || method === "DELETE")) {
+      return answer(res, json, async () => {
+        const input = await body();
+        const contactId = typeof input.contactId === "string" ? input.contactId : null;
+        return method === "POST" ? hub.link(contactId) : hub.unlink(contactId);
+      });
+    }
     if (path === CHANNELS_PENDING_ROUTE && method === "GET") return json(res, 200, { pending: hub.state().pending });
     return json(res, 405, { error: "Method not allowed" });
   };
