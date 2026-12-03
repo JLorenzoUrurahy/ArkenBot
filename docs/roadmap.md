@@ -82,7 +82,7 @@ Telegram, WhatsApp), cofres, painel inicial e um digestor.
 | 4 | WhatsApp pela Evolution externa | Feita (commit 039a3a1) |
 | 5 | Cofres | Feita (commit ad623d5) |
 | 6 | Cofre Secrets | Feita (commit df286d5) |
-| 7 | Painel inicial | |
+| 7 | Painel inicial | Feita (commit 697fe19) |
 | 8 | Digestor + Gmail e Google Calendar via Composio | |
 
 Antes de cada fase ir para a VPS: snapshot pelo painel da Hostinger e cópia do
