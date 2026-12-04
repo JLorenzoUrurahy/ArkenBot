@@ -1,0 +1,10 @@
+{
+  "name": "arkenbot-connector",
+  "private": true,
+  "type": "module",
+  "description": "Runs an ArkenBot Cloud home on a server of its owner's, under ArkenBot's control, over one outbound connection.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  }
+}
