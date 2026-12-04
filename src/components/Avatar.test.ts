@@ -10,7 +10,11 @@ import {
   type BotAvatarProps,
   type ArkenAvatarProps,
 } from "./Avatar";
-import { MASCOT_BODIES } from "../../shared/mascot-bodies";
+import { MASCOT_BODY_IDS } from "../../shared/mascot-bodies";
+import { SYNTH_SCREEN } from "@/lib/synth-bodies";
+
+const shellOf = (markup: string) => markup.match(/data-synth="shell" d="([^"]+)"/)?.[1];
+const SYNTH_CURSOR = shellOf(renderToStaticMarkup(createElement(ArkenAvatar, { color: "green", animated: false })));
 
 const render = (props: Partial<ArkenAvatarProps>) =>
   renderToStaticMarkup(createElement(ArkenAvatar, { color: "green", animated: false, ...props }));
@@ -22,13 +26,18 @@ const renderBot = (bot: Partial<BotAvatarProps["bot"]>) =>
 
 describe("ArkenAvatar body", () => {
   it("wears the cursor when no body is given", () => {
-    expect(render({})).toContain(MASCOT_BODIES.cursor.fit);
+    expect(SYNTH_CURSOR).toMatch(/^M42 35 /);
   });
 
-  it("draws every shape but the cursor with the Open Bot Avatar engine", () => {
-    expect(render({ bodyId: "star" })).toContain('data-object-body="star"');
-    expect(render({ bodyId: "circle" })).toContain('data-object-body="circle"');
-    expect(render({})).not.toContain("data-object-body");
+  it("draws all ten robot shapes with the one SYNTH renderer, and only objects with the Open Bot Avatar engine", () => {
+    const shells = new Set(MASCOT_BODY_IDS.map((bodyId) => {
+      const markup = render({ bodyId });
+      expect(markup, bodyId).not.toContain("data-object-body");
+      expect(markup, bodyId).toContain(`data-synth="screen" x="${SYNTH_SCREEN.x}"`);
+      return shellOf(markup);
+    }));
+    expect(shells.size).toBe(MASCOT_BODY_IDS.length);
+    expect(render({ bodyId: "obj-mug" })).toContain("data-object-body");
   });
 
   it("paints the cursor in a gradient of its custom colour", () => {
@@ -40,9 +49,7 @@ describe("ArkenAvatar body", () => {
   it("falls back to the cursor for an unknown body", () => {
     // SAFETY: "hexagram" is deliberately not a MascotBodyId, to exercise the runtime fallback for persisted or streamed
     // data.
-    expect(render({ bodyId: "hexagram" as ArkenAvatarProps["bodyId"] })).toContain(
-      MASCOT_BODIES.cursor.fit,
-    );
+    expect(shellOf(render({ bodyId: "hexagram" as ArkenAvatarProps["bodyId"] }))).toBe(SYNTH_CURSOR);
   });
 
   it("paints the cursor with the per-bot gradient, never a flat black fill", () => {
@@ -66,12 +73,15 @@ describe("mascot facial feature colors", () => {
     }
   });
 
-  it("cuts the features out of the body when no colour is set", () => {
-    expect(renderBot({ color: "chrome", mascotFaceColor: null })).toContain('stroke="#1E2833"');
-    for (const markup of [renderBot({ mascotBody: "ghost" }), renderBot({})]) {
-      expect(markup).toContain("<mask");
-      expect(markup).not.toMatch(/stroke="#(?:ffffff|0d0a10)"/);
+  it("draws a robot's features in white on its black screen when no colour is set, chrome included", () => {
+    for (const markup of [renderBot({}), renderBot({ color: "chrome", mascotFaceColor: null })]) {
+      expect(markup).toContain('stroke="#FFFFFF" stroke-width');
+      expect(markup).not.toContain("<mask");
     }
+  });
+
+  it("still cuts a festival body's features out of it", () => {
+    expect(renderBot({ mascotBody: "ghost" })).toContain("<mask");
   });
 
   it("does not paint features over an uploaded image", () => {

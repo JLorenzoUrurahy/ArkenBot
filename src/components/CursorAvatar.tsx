@@ -1,7 +1,7 @@
 /** Made with Blob Studio. */
 import React, { useEffect, useId, useMemo, useRef } from 'react'
 
-import { MASCOT_BODIES } from "../../shared/mascot-bodies"
+import { SYNTH_BODIES, SYNTH_FACE_INK, synthShellStops, synthShellStroke } from "../lib/synth-bodies"
 import { mascotLabel } from "@/lib/mascot-names"
 import {
   EXPRESSIONS,
@@ -39,16 +39,15 @@ export type { Ring }
 export interface CursorSilhouette {
   name: string
   fit: string
-  /** SVG markup for the body. The token {{GRADIENT}} is replaced with the instance gradient. */
+  /** SVG markup for the body. `{{GRADIENT}}`, `{{STROKE}}` and `{{UID}}` are replaced per instance: the shell paint, its outline and a prefix for ids. */
   body: string
   clip: string
   anchor: { x: number; y: number; scale: number }
 }
 
-const { id: _cursorBodyId, ...cursorSilhouette } = MASCOT_BODIES.cursor;
-export const DEFAULT_SILHOUETTE: CursorSilhouette = cursorSilhouette;
+export const DEFAULT_SILHOUETTE: CursorSilhouette = SYNTH_BODIES.cursor;
 
-export const DEFAULT_GRADIENT: [string, string, string] = ["#9FE6B5","#3FAE6E","#1C7A4C"]
+export const DEFAULT_GRADIENT: [string, string, string] = ["#B8E2D0", "#009957", "#004025"]
 
 const VIEW_BOX = `-15 -15 ${VIEW_SPAN} ${VIEW_SPAN}`
 const SPHERE_C = 114.2705
@@ -523,7 +522,8 @@ export interface CursorAvatarProps {
   pointerGaze?: number
   silhouette?: CursorSilhouette
   gradient?: [string, string, string]
-  picture?: string | null
+  /** Banded chrome stops instead of the gradient's. */
+  metallic?: boolean
   eyeColor?: string
   title?: string | null
   className?: string
@@ -571,7 +571,7 @@ export const CursorAvatar = React.forwardRef<CursorAvatarHandle, CursorAvatarPro
       resting = false,
       pointerGaze = 0,
       silhouette = DEFAULT_SILHOUETTE,
-      gradient = DEFAULT_GRADIENT, picture,
+      gradient = DEFAULT_GRADIENT, metallic = false,
       eyeColor,
       title,
       className,
@@ -982,17 +982,10 @@ export const CursorAvatar = React.forwardRef<CursorAvatarHandle, CursorAvatarPro
 
     const dimension = typeof size === 'number' ? `${size}px` : size
     const label = title === undefined ? mascotLabel(silhouette.name) : title
-    const body = useMemo(() => ({ __html: silhouette.body.replace(/\{\{GRADIENT\}\}/g, `url(#${uid}-grad)`) }), [silhouette.body, uid]), clip = useMemo(() => ({ __html: silhouette.clip }), [silhouette.clip])
-    const cutFace = !eyeColor && !picture
-    const ink = cutFace ? 'black' : eyeColor
-    const face = (
-      <g clipPath={`url(#${uid}-clip)`} visibility={picture ? 'hidden' : undefined}>
-        <g transform={anchorTransform(silhouette.anchor)}><g ref={faceShift}>
-          <path ref={eye0} fill={ink} /><path ref={eye1} fill={ink} />
-          {showMouth && <path ref={mouth} fill="none" stroke={ink} strokeWidth={mouthStroke} strokeLinecap="round" />}
-        </g></g>
-      </g>
-    )
+    const stroke = synthShellStroke(gradient[1], metallic)
+    const body = useMemo(() => ({ __html: silhouette.body.replace(/\{\{GRADIENT\}\}/g, `url(#${uid}-grad)`).replace(/\{\{STROKE\}\}/g, stroke).replace(/\{\{UID\}\}/g, uid) }), [silhouette.body, uid, stroke]), clip = useMemo(() => ({ __html: silhouette.clip }), [silhouette.clip])
+    const ink = eyeColor ?? SYNTH_FACE_INK
+    const stops = synthShellStops(gradient, metallic)
 
     return (
       <svg
@@ -1007,10 +1000,8 @@ export const CursorAvatar = React.forwardRef<CursorAvatarHandle, CursorAvatarPro
         aria-hidden={label ? undefined : true}
       >
         <defs>
-          <linearGradient id={`${uid}-grad`} x1="1" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={gradient[0]} />
-            <stop offset="55%" stopColor={gradient[1]} />
-            <stop offset="100%" stopColor={gradient[2]} />
+          <linearGradient id={`${uid}-grad`} x1="0" y1="0" x2="0.85" y2="1">
+            {stops.map(([offset, color]) => <stop key={offset} offset={offset} stopColor={color} />)}
           </linearGradient>
           {/* The fit goes on the clipPath itself: browsers ignore a <g> inside one, which is also why silhouette.clip is pre-flattened. */}
           <clipPath
@@ -1018,17 +1009,18 @@ export const CursorAvatar = React.forwardRef<CursorAvatarHandle, CursorAvatarPro
             transform={silhouette.fit || undefined}
             dangerouslySetInnerHTML={clip}
           />
-          {cutFace && <mask id={`${uid}-face`} maskUnits="userSpaceOnUse" x={-VIEW_SPAN} y={-VIEW_SPAN} width={VIEW_SPAN * 3} height={VIEW_SPAN * 3}>
-            <rect x={-VIEW_SPAN} y={-VIEW_SPAN} width={VIEW_SPAN * 3} height={VIEW_SPAN * 3} fill="white" />{face}</mask>}
         </defs>
         <g transform={flip ? `translate(${FACE_BOX} 0) scale(-1 1)` : undefined}>
           <g ref={trailLayer} />
           <g ref={bodyGroup}>
           <g ref={bodyContent}>
-          {picture ? <image href={picture} x="-15" y="-15" width={VIEW_SPAN} height={VIEW_SPAN} preserveAspectRatio="none" /> : <g mask={cutFace ? `url(#${uid}-face)` : undefined}>
-            <g transform={silhouette.fit || undefined} dangerouslySetInnerHTML={body} />
-          </g>}
-          {!cutFace && face}
+          <g transform={silhouette.fit || undefined} dangerouslySetInnerHTML={body} />
+          <g clipPath={`url(#${uid}-clip)`}>
+            <g transform={anchorTransform(silhouette.anchor)}><g ref={faceShift}>
+              <path ref={eye0} fill={ink} /><path ref={eye1} fill={ink} />
+              {showMouth && <path ref={mouth} fill="none" stroke={ink} strokeWidth={mouthStroke} strokeLinecap="round" />}
+            </g></g>
+          </g>
           </g>
           <g ref={glyphLayer} style={{ opacity: 0 }} />
           </g>

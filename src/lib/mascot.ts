@@ -71,7 +71,6 @@ export const ARKEN_COLOR_LABEL = {
 } as const satisfies Record<ArkenColor, LocaleKey>;
 
 export const CHROME_GRADIENT: [string, string, string] = ["#F1F4F7", "#AEB8C3", "#66717E"];
-export const CHROME_EYES = "#1E2833";
 
 export function colorSwatch(color: ArkenColor): string {
   if (color !== "chrome") return ARKEN_COLORS[color];

@@ -1,7 +1,7 @@
 import { t } from "@/lib/i18n";
 import type { Bot } from "@/state/store";
 import type { MascotMaterial } from "../../shared/bot-avatar";
-import { engineBody } from "../../shared/object-bodies";
+import { isObjectBody } from "../../shared/bot-body";
 import type { AvatarPatch } from "./avatar-editing";
 import { Segmented } from "./bot-panel/rows";
 
@@ -13,7 +13,7 @@ export function MascotMaterialPicker({ bot, disabled, onPatch }: {
   disabled: boolean;
   onPatch: (patch: AvatarPatch) => void;
 }) {
-  if (!engineBody(bot.mascotBody)) return null;
+  if (!isObjectBody(bot.mascotBody)) return null;
   return (
     <div className="mt-3">
       <div className="mb-1.5 text-[12px] text-ink-secondary">{t("botIdentity.material")}</div>

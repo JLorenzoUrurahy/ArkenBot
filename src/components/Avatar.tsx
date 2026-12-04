@@ -9,19 +9,19 @@ import {
 } from "react";
 import { cn } from "@/lib/cn";
 import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
-import { CHROME_EYES, CHROME_GRADIENT, ARKEN_COLORS, type ArkenColor, type ArkenMotion, type ArkenState } from "@/lib/mascot";
+import { CHROME_GRADIENT, ARKEN_COLORS, type ArkenColor, type ArkenMotion, type ArkenState } from "@/lib/mascot";
 import { CursorAvatar, type CursorAvatarHandle } from "./CursorAvatar";
 import { ACTIVE_STATES } from "./mascot-motion";
 import { MOTION_FACE, useBeatState } from "./mascot-beat";
 import { avatarCropRadius, botAvatarProfile, clampAvatarFocus, clampAvatarZoom, mascotBodyColorSchema, mascotFaceInk, mascotMaterialSchema, type BotAvatarCrop, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
-import { MASCOT_BODIES, botMascotBody } from "../../shared/mascot-bodies";
-import { isCarvedBody, type BotBodyId } from "../../shared/bot-body";
-import { engineBody } from "../../shared/object-bodies";
+import { botMascotBody } from "../../shared/mascot-bodies";
+import { SYNTH_BODIES } from "@/lib/synth-bodies";
+import { isCarvedBody, isObjectBody, type BotBodyId } from "../../shared/bot-body";
+import { OBJECT_BODIES } from "../../shared/object-bodies";
 import { useFestivalDress, wornBody } from "@/lib/festival-dress";
 import { t } from "@/lib/i18n";
 import { CarvedAvatar, vivid } from "./CarvedAvatar";
 import { ObjectAvatar } from "./ObjectAvatar";
-import { steelBodyImage } from "@/lib/steel-body";
 
 export const EYE_SCALE = 1.12;
 export const MOUTH_WEIGHT = 11;
@@ -44,7 +44,7 @@ function mix(hex: string, toward: string, t: number): string {
 const gradientFor = (color: ArkenColor, custom?: string): [string, string, string] => {
   if (!custom && color === "chrome") return CHROME_GRADIENT;
   const fill = custom ?? ARKEN_COLORS[color] ?? ARKEN_COLORS.green;
-  return [mix(fill, "#ffffff", 0.55), fill, mix(fill, "#000000", 0.42)];
+  return [mix(fill, "#ffffff", 0.72), fill, mix(fill, "#000000", 0.58)];
 };
 
 /** A bot's own body colour when it picked one, else undefined. */
@@ -57,7 +57,7 @@ export function roomAvatarGradient(color: ArkenColor): [string, string, string] 
   let gradient = roomGradients.get(color);
   if (!gradient) {
     const fill = `var(--identity-${color})`;
-    roomGradients.set(color, (gradient = [`color-mix(in srgb, ${fill} 82%, #ffffff)`, fill, `color-mix(in srgb, ${fill} 82%, #000000)`]));
+    roomGradients.set(color, (gradient = [`color-mix(in srgb, ${fill} 28%, #ffffff)`, fill, `color-mix(in srgb, ${fill} 42%, #000000)`]));
   }
   return gradient;
 }
@@ -115,8 +115,8 @@ function ArkenAvatarComponent(props: ArkenAvatarProps, ref: React.Ref<ArkenAvata
       />
     );
   }
-  const definition = engineBody(bodyId);
-  if (definition) {
+  if (isObjectBody(bodyId)) {
+    const definition = OBJECT_BODIES[bodyId];
     return (
       <ObjectAvatar
         definition={definition}
@@ -162,7 +162,7 @@ function GradientAvatarComponent(
   }: ArkenAvatarProps,
   ref: React.Ref<ArkenAvatarHandle>,
 ) {
-  const silhouette = MASCOT_BODIES[botMascotBody(bodyId)];
+  const silhouette = SYNTH_BODIES[botMascotBody(bodyId)];
   const custom = customFill(bodyColor);
   const chrome = color === "chrome" && !custom;
   const paint = custom ? gradientFor(color, custom) : gradient ?? gradientFor(color);
@@ -195,8 +195,8 @@ function GradientAvatarComponent(
         size={size}
         silhouette={silhouette}
         gradient={paint}
-        picture={chrome && !faceInk ? steelBodyImage(silhouette.id, size, globalThis.devicePixelRatio ?? 1) : null}
-        eyeColor={faceInk ?? (chrome ? CHROME_EYES : undefined)}
+        metallic={chrome}
+        eyeColor={faceInk}
         title={label ?? null}
         lookAround={lookAround ?? (forward ? 0 : 1)}
         gaze={gaze}

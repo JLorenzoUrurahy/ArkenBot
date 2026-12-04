@@ -17,6 +17,8 @@ import {
   type ArkenState,
 } from "@/lib/mascot";
 import { EXPRESSION_COUNT } from "@/components/CursorAvatar";
+import { bodyName } from "@/lib/mascot-names";
+import { MASCOT_BODY_IDS } from "../shared/mascot-bodies";
 import "./styles.css";
 import "./mascot-preview.css";
 
@@ -330,6 +332,47 @@ function Preview() {
             color={MOTION_COLORS[index]}
           />
         ))}
+      </section>
+
+      <section className="expression-library" aria-labelledby="synth-heading" data-synth-gallery="">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">SYNTH · 10 models × 12 finishes</p>
+            <h2 id="synth-heading">Robot gallery</h2>
+          </div>
+        </div>
+        <div className="matrix-wrap">
+          <div className="matrix">
+            <div className="corner-label">Finish ↓ / model →</div>
+            {MASCOT_BODY_IDS.map((id) => <div className="column-label" key={id}><strong>{bodyName(id)}</strong></div>)}
+            {ARKEN_COLOR_NAMES.map((c) => (
+              <div className="matrix-row" key={c}>
+                <div className="row-label"><span className="swatch" style={{ background: ARKEN_COLORS[c] }} /><strong>{c}</strong></div>
+                {MASCOT_BODY_IDS.map((id) => (
+                  <div className="mascot-cell" key={`${c}-${id}`}>
+                    <ArkenAvatar color={c} bodyId={id} size={86} animated={false} trackPointer={false} label={`${c} ${id} synth`} />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="expression-library" aria-labelledby="synth-faces-heading" data-synth-expressions="">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">SYNTH · {EXPRESSION_COUNT} expressions</p>
+            <h2 id="synth-faces-heading">Every face on the screen</h2>
+          </div>
+        </div>
+        <div className="motion-grid">
+          {Array.from({ length: EXPRESSION_COUNT }, (_, index) => (
+            <div className="mascot-cell" key={index}>
+              <ArkenAvatar color={ARKEN_COLOR_NAMES[index % ARKEN_COLOR_NAMES.length]!} bodyId={MASCOT_BODY_IDS[index % MASCOT_BODY_IDS.length]} expression={index} size={128} animated={false} trackPointer={false} label={`expression ${index}`} />
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="expression-library" aria-labelledby="expression-heading">
