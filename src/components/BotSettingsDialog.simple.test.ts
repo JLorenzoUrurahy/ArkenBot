@@ -605,7 +605,7 @@ describe("the avatar editor", () => {
     expect(patch).toHaveBeenLastCalledWith({ mascotFaceColor: "white" });
   });
 
-  it("offers the finishes only on an engine-drawn body, and Flat clears one", () => {
+  it("offers the finishes only on an object body, and Flat clears one", () => {
     const fur = (bot: Bot) => {
       const props = ofType(editor(bot), MascotMaterialPicker)!.props as Parameters<typeof MascotMaterialPicker>[0];
       return capture(() => MascotMaterialPicker(props));
@@ -614,7 +614,9 @@ describe("the avatar editor", () => {
     fresh();
     expect(fur(makeBot({ mascotBody: "cursor" })).html).toBe("");
     fresh();
-    const bare = fur(makeBot({ mascotBody: "blob" }));
+    expect(fur(makeBot({ mascotBody: "blob" })).html).toBe("");
+    fresh();
+    const bare = fur(makeBot({ mascotBody: "obj-mug" }));
     expect(bare.html).toContain(">Finish<");
     const choices = segment(bare, "data-avatar-material");
     expect(choices.value).toBe("off");
