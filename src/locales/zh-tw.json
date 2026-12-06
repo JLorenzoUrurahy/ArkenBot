@@ -12543,5 +12543,6 @@
   "keys.vps.field.inherited": "{value}（預設）",
   "publishedApps.access.owner": "僅限你自己",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "任務看板"
 }

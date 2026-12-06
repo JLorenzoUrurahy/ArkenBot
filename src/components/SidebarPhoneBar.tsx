@@ -1,4 +1,4 @@
-import { FolderOpen, Hamburger, LayoutDashboard, LayoutGrid, Puzzle, Rocket, Search, UsersRound, Vault, X, Zap } from "lucide-react";
+import { FolderOpen, Hamburger, LayoutDashboard, LayoutGrid, Puzzle, Rocket, Search, SquareKanban, UsersRound, Vault, X, Zap } from "lucide-react";
 
 import { useCloudFilesReady } from "@/lib/cloud-files";
 import { t } from "@/lib/i18n";
@@ -48,6 +48,13 @@ export function SidebarPhoneBar({ query, onQuery }: { query: string; onQuery: (q
       icon: <Rocket size={18} />,
       active: state.activeView === "published-apps",
       onSelect: () => dispatch({ type: "showPublishedApps" }),
+    },
+    {
+      key: "task-board",
+      label: t("sidebar.nav.taskBoard"),
+      icon: <SquareKanban size={18} />,
+      active: state.activeView === "task-board",
+      onSelect: () => dispatch({ type: "showTaskBoard" }),
     },
     ...(cofres ? [{
       key: "painel",

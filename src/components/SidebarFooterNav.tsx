@@ -1,4 +1,4 @@
-import { AppWindow, FolderOpen, FolderTree, Globe, LayoutDashboard, Puzzle, Rocket, UsersRound, Vault, Zap } from "lucide-react";
+import { AppWindow, FolderOpen, FolderTree, Globe, LayoutDashboard, Puzzle, Rocket, SquareKanban, UsersRound, Vault, Zap } from "lucide-react";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useMemo, type ReactNode } from "react";
 
@@ -184,6 +184,14 @@ export function SidebarFooterNav({
         active={state.activeView === "published-apps"}
         icon={(active) => <Rocket size={iconSize} className={tone(active)} />}
         onClick={() => dispatch({ type: "showPublishedApps" })}
+      />
+      <NavRow
+        id="task-board"
+        label={t("sidebar.nav.taskBoard")}
+        iconsOnly={iconsOnly || toolbar}
+        active={state.activeView === "task-board"}
+        icon={(active) => <SquareKanban size={iconSize} className={tone(active)} />}
+        onClick={() => dispatch({ type: "showTaskBoard" })}
       />
       {cofres && (
         <NavRow

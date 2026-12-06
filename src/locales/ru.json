@@ -7678,5 +7678,6 @@
   "botIdentity.ai.getGeminiKey": "Получить API-ключ Gemini",
   "publishedApps.access.owner": "Только вы",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "Доска задач"
 }

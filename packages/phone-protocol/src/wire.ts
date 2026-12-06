@@ -996,5 +996,7 @@ export type ServerFrame =
   | { kind: "device.job"; phone: string; id: string }
   /** Who is here on a Team Cloud (shared/team-presence.ts). */
   | PresenceFrame | /** A Team Board item was made, changed or removed (board.ts). */ BoardItemFrame
+  /** A task board or one of its cards changed (shared/task-board.ts); readers fetch what they show again. */
+  | { kind: "task-board.changed"; boardId: string; cardId?: string }
   /** The config status object spread flat into the frame. */
   | ({ kind: "config" } & Record<string, unknown>);

@@ -8155,5 +8155,6 @@
   "botIdentity.ai.getGeminiKey": "Gemini API 키 받기",
   "publishedApps.access.owner": "나만",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "작업 보드"
 }

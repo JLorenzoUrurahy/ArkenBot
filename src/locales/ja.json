@@ -8463,5 +8463,6 @@
   "botIdentity.ai.getGeminiKey": "Gemini の API キーを取得",
   "publishedApps.access.owner": "自分のみ",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "タスクボード"
 }

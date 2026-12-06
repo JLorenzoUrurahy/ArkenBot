@@ -7624,5 +7624,6 @@
   "botIdentity.ai.getGeminiKey": "Uzyskaj klucz API Gemini",
   "publishedApps.access.owner": "Tylko ty",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "Tablica zadań"
 }

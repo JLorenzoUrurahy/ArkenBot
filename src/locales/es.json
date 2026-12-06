@@ -7012,6 +7012,7 @@
   "cofreSecrets.changePassword": "Cambiar la contraseña",
   "cofreSecrets.log": "Registro de acceso",
   "sidebar.nav.painel": "Panel",
+  "sidebar.nav.taskBoard": "Tablero de tareas",
   "painel.order": "Orden de las ventanas",
   "painel.order.auto": "Por importancia",
   "painel.order.custom": "Mi orden",

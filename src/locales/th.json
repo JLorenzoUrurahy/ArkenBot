@@ -12490,5 +12490,6 @@
   "server.github.card.description": "เชื่อมต่อ GitHub เพื่อให้ {bot} push งานไปยังคลังของคุณได้",
   "server.github.card.connectInApps": "เชื่อมต่อ GitHub จากการ์ดนี้ในแอปบนคอมพิวเตอร์ หรือในแอป",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "บอร์ดงาน"
 }

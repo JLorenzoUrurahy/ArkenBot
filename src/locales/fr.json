@@ -4345,5 +4345,6 @@
   "botIdentity.ai.getGeminiKey": "Obtenir une clé API Gemini",
   "publishedApps.access.owner": "Vous seul",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "Tableau des tâches"
 }

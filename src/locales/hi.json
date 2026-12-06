@@ -4197,5 +4197,6 @@
   "botIdentity.ai.getGeminiKey": "Gemini API कुंजी पाएँ",
   "publishedApps.access.owner": "केवल आप",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "टास्क बोर्ड"
 }

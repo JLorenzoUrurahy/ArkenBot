@@ -6428,5 +6428,6 @@
   "botIdentity.ai.getGeminiKey": "Gemini API anahtarı al",
   "publishedApps.access.owner": "Yalnızca sen",
   "sidebar.nav.cofres": "Cofres",
-  "sidebar.nav.painel": "Painel"
+  "sidebar.nav.painel": "Painel",
+  "sidebar.nav.taskBoard": "Görev panosu"
 }

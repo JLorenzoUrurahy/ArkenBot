@@ -269,6 +269,34 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
     return "chief";
   }
 
+  /** A task board change for `to`: a line in its own notices chat named `title`, and a turn there to act on it, admitted,
+   * queued and capped per hour as an incident turn is. Past its hour's share only the line is written. */
+  function botNotice(input: { to: BotRecord; title: string; chip: string; text: string }): void {
+    const { to } = input;
+    const routing = deps.routing;
+    const person = routing ? routing.personOf(to) : null;
+    const notices = store.tasks(to.id).find((candidate) => candidate.title === input.title && !candidate.archivedAt &&
+        (!routing || routing.startedBy(candidate.threadId) === (person ?? undefined)))
+      ?? store.createTask(to.id, input.title, false, undefined, { botId: to.id, name: to.name, at: Date.now() }, undefined, undefined, undefined,
+        routing && person ? (created) => routing.open(created.threadId, person) : undefined);
+    if (!notices) return;
+    store.appendMessage(notices.threadId, { role: "bot", kind: "activity", tool: { name: input.chip, ok: true } });
+    if (chiefBudget.take(to.id)) return;
+    const peerAsk = { botId: to.id, name: to.name, unattended: true };
+    const decision = admit("incident", {}, {
+      threadBusy: deps.threadBusy(to.id, notices.threadId),
+      atCapacity: deps.botAtThreadCapacity(to.id),
+      groupTurn: deps.groupTurnActive(to.id),
+    });
+    if (decision.action === "queue") {
+      queueSteeredMessage(to.id, notices.threadId, input.text, { reason: decision.reason, unattended: true, peerAsk });
+      return;
+    }
+    void deps.startTurn(to.id, input.text, { threadId: notices.threadId, unattended: true, peerAsk }).catch(() => {
+      store.appendMessage(notices.threadId, { role: "bot", kind: "activity", tool: { name: input.chip, ok: false } });
+    });
+  }
+
   /** A failed teammate run gets one retry from OpenArkenBot before its Chief hears; the Chief then hears how that retry ended.
    * Never retried: a stall the turn watchdog stopped (kind "stalled"), a stop, a refusal or a cap (retriesTeammateThread,
    * from the failure's words and `facts`), a run that answered a retry, and a thread whose asks are not the Chief's person's. */
@@ -321,5 +349,5 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
     });
   }
 
-  return { reportIncident, incidentRefused, retryRefusal, retryThread };
+  return { reportIncident, incidentRefused, retryRefusal, retryThread, botNotice };
 }

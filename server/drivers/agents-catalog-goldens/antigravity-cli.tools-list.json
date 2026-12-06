@@ -1040,6 +1040,156 @@
       }
     },
     {
+      "name": "notify",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "channels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "push",
+                "email",
+                "telegram",
+                "whatsapp"
+              ]
+            }
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "write_to_contact",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "email",
+              "telegram",
+              "whatsapp"
+            ]
+          }
+        },
+        "required": [
+          "to",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "cofres",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "read",
+              "write",
+              "mkdir",
+              "move",
+              "copy",
+              "delete",
+              "search",
+              "agenda",
+              "add",
+              "update",
+              "remove",
+              "digest",
+              "digest_settings"
+            ]
+          },
+          "path": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "create",
+              "replace",
+              "append"
+            ]
+          },
+          "query": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reminder",
+              "todo",
+              "project"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "cofre_secret",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "use"
+            ]
+          },
+          "item": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
       "name": "report_bug",
       "inputSchema": {
         "type": "object",
@@ -1559,6 +1709,20 @@
             "type": "string"
           }
         }
+      }
+    },
+    {
+      "name": "task_board",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
       }
     },
     {
