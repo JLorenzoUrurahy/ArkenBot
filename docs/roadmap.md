@@ -98,3 +98,18 @@ Evolution API no mesmo VPS, calendário da Apple, Mailchimp, passkey, SMS.
 ## Para o manual e a landing page
 O que o Arken faz; como instalar o app no celular (Tela de Início no iPhone);
 por que não dá para ler notificações de outros apps no iPhone.
+
+## Para avaliar
+Propostas que esperam o "sim" ou "não" do dono antes de virar código.
+
+- **`propose_team_memory` sempre carregada para o Chief of Staff.** Hoje ela fica
+  atrás do ToolSearch do Claude Code, e o bot às vezes a chama antes de
+  carregá-la: a primeira tentativa falha e a segunda funciona. Mudança: incluir
+  o nome em `CLAUDE_CHIEF_ALWAYS_LOADED_TOOL_NAMES`
+  (`server/drivers/agents-claude-defer.ts`). Custo: alguns tokens a mais em
+  cada mensagem do Chief.
+- **Botão "Substituir" no cartão do Postiz.** Quando já existe uma entrada
+  `postiz` criada à mão em Apps → Servidores MCP, o cartão recusa a chave com
+  uma mensagem em inglês. Mudança: o cartão oferece substituir essa entrada e a
+  recusa passa a ser traduzida. Até lá: apagar a entrada `postiz` em Servidores
+  MCP e colar a chave de novo.
