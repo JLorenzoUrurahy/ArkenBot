@@ -362,7 +362,8 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
       }
       const confidential = body.confidential ?? existingBot?.confidential;
       if (confidential === true && (body.confidential !== undefined || normalizedSelection || patch.fallback)) {
-        const outside = [normalizedSelection ?? existingBot?.modelSelection, ...(patch.fallback ?? existingBot?.fallback ?? [])]
+        const backups = (patch.fallback as ModelSelection[] | undefined) ?? existingBot?.fallback ?? [];
+        const outside = [normalizedSelection ?? existingBot?.modelSelection, ...backups]
           .some((selection) => selection && confidentialRefusal({ confidential: true }, registry.get(selection.instanceId)));
         if (outside) return json(res, 400, { error: body.confidential === true ? CONFIDENTIAL_STILL_OUTSIDE : CONFIDENTIAL_REFUSAL });
       }

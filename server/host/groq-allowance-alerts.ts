@@ -11,6 +11,6 @@ export function startGroqAllowanceAlerts<B extends Bot>(deps: { file: string; bo
   groqAllowance.configure({ file: deps.file, onAlert: ({ model, metric, level }) => {
     const shown = deps.bots().filter((bot) => !bot.hidden);
     const about = shown.find((bot) => bot.modelSelection.model === model) ?? shown.find((bot) => bot.fallback?.some((backup) => backup.model === model)) ?? shown[0];
-    if (about) deps.tell(about, deps.line(LINES[level >= 100 ? `${metric}Spent` : metric], { model, level: String(level) }));
+    if (about) deps.tell(about, deps.line(LINES[level >= 100 ? (`${metric}Spent` as const) : metric], { model, level: String(level) }));
   } });
 }
