@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { writeFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { CONFIDENTIAL_REFUSAL, CONFIDENTIAL_STILL_OUTSIDE } from "./confidential.ts";
 import { isTitleCall } from "./testing/title-call.ts";
 
 type ChatRequest = { model: string; messages: Array<{ role: string; content?: unknown }>; tools?: Array<{ function: { name: string } }> };
@@ -65,6 +66,16 @@ it("a Groq bot lists its tools within the free minute, finds the rest by search,
       return control(["wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "60"]);
     };
     const model = async () => (await api("GET", "/api/bots")).bots.find((item: any) => item.id === bot.id).modelSelection;
+
+    const refused = async (botId: string, body: unknown) => {
+      const response = await fetch(`${fixture.info.url}/api/bots/${botId}`, { method: "PATCH", headers: { "content-type": "application/json", origin: fixture.info.url }, body: JSON.stringify(body) });
+      return { status: response.status, error: String((await response.json() as any).error) };
+    };
+    expect(await refused(bot.id, { confidential: true })).toEqual({ status: 400, error: CONFIDENTIAL_STILL_OUTSIDE });
+    await api("PATCH", `/api/bots/${starter.id}`, { confidential: true });
+    expect((await api("GET", "/api/bots")).bots.find((item: any) => item.id === starter.id).confidential).toBe(true);
+    expect(await refused(starter.id, { modelSelection: { instanceId: "groq", model: FAST } })).toEqual({ status: 400, error: CONFIDENTIAL_REFUSAL });
+    await api("PATCH", `/api/bots/${starter.id}`, { confidential: false });
 
     await send("Find the board tool.");
     const [first, second] = requests;

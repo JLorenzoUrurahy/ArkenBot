@@ -38,6 +38,7 @@ export type BotPatch = Partial<
     | "replyStyle"
     | "memoryEnabled"
     | "xResearch"
+    | "confidential"
     | "teamFilesEdit"
     | "toolsOff"
     | "voice"

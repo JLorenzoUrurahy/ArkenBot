@@ -9,7 +9,7 @@ than one minute. Three things make a bot on Groq workable inside that.
 While the account's tokens a minute are 30,000 or fewer (8,000 is assumed until Groq's headers say), a turn's tool
 definitions get about a fifth of the minute: 6,000 bytes on the free plan. When the bot's tools do not fit, the request
 lists `ask_user`, `find_tools` and the tools the conversation searched for, most recent first, each with a compacted
-schema. `find_tools` takes keywords, lists the five best matches by name and description from the next step on, and
+schema. `find_tools` takes keywords, lists the three best matches from the next step on, and
 runs no model. A tool that is not listed still runs when called by name. A bot whose tools fit is listed them all.
 
 ## Short instructions
@@ -41,3 +41,10 @@ that model.
 
 A bot on Groq may have Claude or Codex as a backup. The reverse is refused: Groq keeps no workspace files, so a Claude
 or Codex bot moved there would lose its files and shell.
+
+## Confidential bots
+
+A bot marked **Confidential** (its Access settings, or `confidential: true` on `PATCH /api/bots/:id`) never runs on
+Groq: not as its model, not as its own backup, not as the installation's backup, not in a room. Saving Groq on such a
+bot is refused, and so is marking a bot that still uses Groq. The helper model that writes titles and suggestions is
+set for the whole installation and is not covered: keep it off Groq when any bot is confidential.

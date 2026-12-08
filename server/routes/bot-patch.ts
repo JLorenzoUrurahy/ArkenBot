@@ -10,6 +10,7 @@ import type { MemoryModelSelection } from "../../shared/memory-model.ts";
 import { parseToolsOff, TOOL_GROUPS } from "../../shared/tool-groups.ts";
 import { isArkenColor, ARKEN_COLOR_NAMES, type BotUpdateResponse, type WireBot, type WireGroup } from "../../shared/wire.ts";
 import { dropRemovedGrants, MAX_ALWAYS_ALLOW } from "../always-allow.ts";
+import { CONFIDENTIAL_REFUSAL, CONFIDENTIAL_STILL_OUTSIDE, confidentialRefusal } from "../confidential.ts";
 import { recoveryCapabilityError } from "../automatic-recovery.ts";
 import { checkBrowserProfileChange, settleBrowserChange } from "../bot-browser-profile.ts";
 import { validateBotCwd } from "../bot-cwd.ts";
@@ -354,6 +355,16 @@ export function createBotPatchRoutes(deps: BotPatchRouteDeps): RouteHandler {
         const toolsOff = body.toolsOff === null ? [] : parseToolsOff(body.toolsOff);
         if (!toolsOff) return json(res, 400, { error: `toolsOff must be a list of ${TOOL_GROUPS.join(", ")}` });
         patch.toolsOff = toolsOff.length ? toolsOff : undefined;
+      }
+      if (body.confidential !== undefined) {
+        if (typeof body.confidential !== "boolean") return json(res, 400, { error: "confidential must be true or false" });
+        patch.confidential = body.confidential || undefined;
+      }
+      const confidential = body.confidential ?? existingBot?.confidential;
+      if (confidential === true && (body.confidential !== undefined || normalizedSelection || patch.fallback)) {
+        const outside = [normalizedSelection ?? existingBot?.modelSelection, ...(patch.fallback ?? existingBot?.fallback ?? [])]
+          .some((selection) => selection && confidentialRefusal({ confidential: true }, registry.get(selection.instanceId)));
+        if (outside) return json(res, 400, { error: body.confidential === true ? CONFIDENTIAL_STILL_OUTSIDE : CONFIDENTIAL_REFUSAL });
       }
       if (body.memoryEnabled !== undefined) {
         if (typeof body.memoryEnabled !== "boolean") return json(res, 400, { error: "memoryEnabled must be true or false" });

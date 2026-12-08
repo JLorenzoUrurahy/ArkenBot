@@ -313,7 +313,7 @@ export interface Bot extends DefaultBotFields, Pick<WireBot, "mascotFaceColor" |
   replyStyle?: import("../../shared/wire").WireBot["replyStyle"];
   voice?: string; liveVoice?: string; // liveVoice: the bot's own Live call voice; "" or absent: the app's
   voiceNotes?: boolean; xResearch?: boolean; teamFilesEdit?: boolean; toolsOff?: import("../../shared/tool-groups").ToolGroup[]; voiceNoteEveryReply?: boolean | null; // null or absent: follows the Voice setting
-  memoryEnabled?: boolean;
+  memoryEnabled?: boolean; confidential?: boolean;
   pinned?: boolean;
   hidden?: boolean;
   section?: string;

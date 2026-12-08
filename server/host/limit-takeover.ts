@@ -82,6 +82,8 @@ export interface LimitTakeoverDeps {
   /** A sign-out was first noticed: what the app shows of that AI's sign-in is read again. */
   signedOutNoticed?(instanceId: string): void;
   /** The bots that run on this AI, for the sign-out notice's list of those with nothing to carry on for them. */
+  /** A rule of this bot's own that keeps it off `engine`, in words; a backup on it is passed over. */
+  refused?(botId: string, engine: { driverKind: string }): string | undefined;
   botsOn?(instanceId: string): Array<ThreadBot & { modelSelection: ModelSelection }>;
   log?(line: string): void;
   now?(): number;
@@ -213,7 +215,8 @@ export function createLimitTakeover(deps: LimitTakeoverDeps) {
         left.push({ selection: pick, why: scope === "signed-out" ? "signed-out" : "limited" });
         return;
       }
-      const why = skipped(engines, current, pick, scope, approval);
+      const target = engines.find((engine) => engine.instanceId === pick.instanceId), refused = target && deps.refused?.(botId, target);
+      const why = refused ? { why: "missing-capability" as const, detail: refused } : skipped(engines, current, pick, scope, approval);
       if (why) left.push({ selection: pick, ...why });
       else out.push(pick);
     };

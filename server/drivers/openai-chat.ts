@@ -797,7 +797,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               } else if (call.function.name === FIND_TOOLS && toolBytes !== undefined) {
                 emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: FIND_TOOLS, ...(inputPreview ? { input: inputPreview } : {}) });
                 started = true;
-                result = { ok: true, text: lean.find(object(args)?.query, tools.definitions) };
+                result = { ok: true, text: await lean.find(object(args)?.query, tools.definitions) };
               } else {
                 const refused = repeats?.refuses(call.function.name, call.function.arguments);
                 if (refused) { skipRepeatCount = true; throw new Error(refused); }

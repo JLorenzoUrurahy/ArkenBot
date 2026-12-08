@@ -1,3 +1,4 @@
+import { bm25Ranker } from "../mcp-directory.ts";
 import { fitToolListToShare } from "../tool-list-budget.ts";
 import type { ChatToolDefinition } from "./chat-mcp-tools.ts";
 
@@ -11,11 +12,10 @@ export const FIND_TOOLS_DEFINITION: ChatToolDefinition = {
   },
 };
 
-const FOUND_PER_SEARCH = 5;
+const FOUND_PER_SEARCH = 3;
 const NAMES_SHOWN_CHARS = 1_500;
 
 const bytes = (definitions: readonly ChatToolDefinition[]) => Buffer.byteLength(JSON.stringify(definitions));
-const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 1);
 
 function compacted(definitions: readonly ChatToolDefinition[], share: number): ChatToolDefinition[] {
   const fitted = fitToolListToShare(definitions.map(({ function: tool }) => ({ name: tool.name, description: tool.description, inputSchema: tool.parameters })), share);
@@ -42,13 +42,11 @@ export class LeanTools {
     return [...fixed, ...fitted];
   }
 
-  /** The answer to a search: the best matches by name and description, now listed. */
-  find(query: unknown, all: readonly ChatToolDefinition[]): string {
-    const asked = new Set(words(typeof query === "string" ? query : ""));
-    const scored = all.filter((definition) => definition.function.name !== FIND_TOOLS).map((definition) => {
-      const name = new Set(words(definition.function.name)), description = new Set(words(definition.function.description));
-      return { definition, score: [...asked].reduce((sum, word) => sum + (name.has(word) ? 3 : 0) + (description.has(word) ? 1 : 0), 0) };
-    }).filter((entry) => entry.score > 0).sort((left, right) => right.score - left.score).slice(0, FOUND_PER_SEARCH);
+  /** The answer to a search: the best matches, now listed. */
+  async find(query: unknown, all: readonly ChatToolDefinition[]): Promise<string> {
+    const searched = all.filter((definition) => definition.function.name !== FIND_TOOLS);
+    const ranked = await bm25Ranker(typeof query === "string" ? query : "", searched.map(({ function: tool }) => ({ name: tool.name, description: tool.description, inputSchema: tool.parameters })), FOUND_PER_SEARCH);
+    const scored = ranked.flatMap((tool) => searched.filter((definition) => definition.function.name === tool.name).map((definition) => ({ definition })));
     if (!scored.length) {
       const names = all.map((definition) => definition.function.name).join(", ");
       return `No tool matches those words. Search again with words from these names: ${names.length > NAMES_SHOWN_CHARS ? `${names.slice(0, NAMES_SHOWN_CHARS)}…` : names}`;

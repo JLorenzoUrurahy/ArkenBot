@@ -33,6 +33,7 @@ export type BotUpdatePatch = Partial<
     | "voiceNotes"
     | "voiceNoteEveryReply"
     | "xResearch"
+    | "confidential"
     | "teamFilesEdit"
     | "toolsOff"
     | "pinned"

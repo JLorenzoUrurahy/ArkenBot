@@ -68,6 +68,14 @@ const REASONING = { ...TOOLS, effortLevels: ["low", "medium", "high"], modelVari
 const REASONING_ENGINES = () => [CLAUDE, CODEX, GO].map((one) => ({ ...one, capabilities: REASONING }));
 
 describe("which AI carries on while one is limited", () => {
+  it("passes over a backup the bot's own rule keeps it off, and says why", () => {
+    const { instance } = takeover({ chosen: () => [on("opencode", "go-default"), on("claude", "claude-opus-5-5")], refused: (botId, target) => (botId === "kai" && target.driverKind === "opencode" ? "Kai never runs there." : undefined) });
+    expect(instance.weighBackups("kai", on("codex", "gpt-6"))).toEqual({
+      backups: [on("claude", "claude-opus-5-5")],
+      skipped: [{ selection: on("opencode", "go-default"), why: "missing-capability", detail: "Kai never runs there." }],
+    });
+  });
+
   it("keeps the chosen reasoning when a backup is also the same account's default model, in the person's order", () => {
     const sameAccount = { ...on("codex", "gpt-6"), effort: "medium" } as const;
     const other = { ...on("opencode", "go-default"), variant: "thinking" };
