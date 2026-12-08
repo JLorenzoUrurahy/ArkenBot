@@ -11,6 +11,7 @@ import { api, useStore } from "@/state/store";
 import type { LocaleKey } from "@/locales";
 import type { TraceList, TraceRootSummary } from "../../shared/usage-trace";
 import { BotAvatar } from "./Avatar";
+import { GroqAllowance } from "./GroqAllowance";
 import { PlanUsage } from "./PlanUsage";
 import { Select } from "./Select";
 import { UsageBudgetCards, type BudgetState } from "./UsageBudget";
@@ -357,6 +358,7 @@ export function UsageSection() {
           </SettingsGroup>
         </>}
         <PlanUsage />
+        <GroqAllowance />
         <UsageCapsCard view={summary?.caps} onSaved={() => setVersion((value) => value + 1)} />
         <UsageBudgetCards budget={budget} />
       </div>
@@ -401,6 +403,7 @@ export function UsageSection() {
         </>
       )}
       <PlanUsage />
+        <GroqAllowance />
       <UsageCapsCard view={summary?.caps} onSaved={() => setVersion((value) => value + 1)} />
       <UsageBudgetCards budget={budget} />
     </div>

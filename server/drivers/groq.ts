@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ModelCatalog, ProviderDriver } from "../contracts.ts";
+import { groqAllowance } from "../groq-allowance.ts";
 import { createOpenAIChatRuntime } from "./openai-chat.ts";
 
 const DEFAULT_URL = "https://api.groq.com/openai/v1";
@@ -9,6 +10,7 @@ const DEFAULT_MODELS: ModelCatalog = {
   options: [
     { id: "openai/gpt-oss-120b", label: "GPT OSS 120B", contextWindow: 131072 },
     { id: "openai/gpt-oss-20b", label: "GPT OSS 20B", contextWindow: 131072 },
+    { id: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B", contextWindow: 131072 },
   ],
 };
 const configSchema = z.object({
@@ -93,6 +95,7 @@ export const GroqDriver: ProviderDriver<GroqConfig> = {
       missingKeyError: "Save a Groq API key in Settings → AI → Providers, or set GROQ_API_KEY.",
       unavailableReason: "No Groq API key — open Settings → AI → Providers.",
       timeoutMs: 180_000, billing: "metered", includeUsageInCompleted: true,
+      ...(config.url === DEFAULT_URL || config.url.startsWith("http:") ? { allowance: groqAllowance } : {}),
       nativeLog: {
         source: "groq.chat.completions",
         outgoing: (_turn, messages, model) => ({ model, messageCount: messages.length }),

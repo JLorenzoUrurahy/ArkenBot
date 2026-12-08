@@ -130,6 +130,44 @@ describe("Groq provider", () => {
     } finally { recorder.stop(); }
   });
 
+  it("hands a turn its daily allowance refused to the bot's backup, without asking again", async () => {
+    reply = (_body, res) => {
+      res.writeHead(429, { "content-type": "application/json", "retry-after": "2232" });
+      res.end(JSON.stringify({ error: { message: "Rate limit reached for model `openai/gpt-oss-20b` in organization `org_x` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199500, Requested 1200. Please try again in 37m12.5s. Need more tokens?", type: "tokens", code: "rate_limit_exceeded" } }));
+    };
+    const instance = await create({ url: base });
+    const recorder = recordEvents(instance.adapter);
+    try {
+      const before = Date.now();
+      await instance.adapter.sendTurn({ threadId: "spent", text: "Hello", model: "openai/gpt-oss-20b" });
+      const refused = await recorder.until(event => event.type === "runtime.error");
+      expect(refused).toMatchObject({ limit: "model", limitModels: ["openai/gpt-oss-20b"] });
+      const resetsAt = (refused as { limitResetsAt?: number }).limitResetsAt!;
+      expect(resetsAt).toBeGreaterThanOrEqual(before + 2_232_500);
+      expect(resetsAt).toBeLessThan(Date.now() + 2_232_500 + 1);
+      expect(await recorder.until(event => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "quota" });
+      expect(requests.filter(request => request.path.endsWith("/chat/completions"))).toHaveLength(1);
+    } finally { recorder.stop(); }
+  });
+
+  it("waits out its per-minute allowance and asks again", async () => {
+    let asked = 0;
+    reply = (_body, res) => {
+      if (asked++ === 0) {
+        res.writeHead(429, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: { message: "Rate limit reached for model `openai/gpt-oss-20b` on tokens per minute (TPM): Limit 8000, Used 7900, Requested 900. Please try again in 20ms.", code: "rate_limit_exceeded" } }));
+      } else stream(res, [{ choices: [{ delta: { content: "Hello." }, finish_reason: "stop" }] }]);
+    };
+    const instance = await create({ url: base });
+    const recorder = recordEvents(instance.adapter);
+    try {
+      await instance.adapter.sendTurn({ threadId: "minute", text: "Hello", model: "openai/gpt-oss-20b" });
+      expect(await recorder.until(event => event.type === "turn.completed")).toMatchObject({ ok: true });
+      expect(recorder.events.some(event => event.type === "turn.retrying" && event.reason === "rate_limited")).toBe(true);
+      expect(asked).toBe(2);
+    } finally { recorder.stop(); }
+  });
+
   it("waits for a question answer and replays reasoning in Groq's accepted field", async () => {
     reply = (body, res) => {
       if (body.messages.some(message => message.role === "tool")) {

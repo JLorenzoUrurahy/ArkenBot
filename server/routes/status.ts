@@ -1,3 +1,4 @@
+import { groqAllowance } from "../groq-allowance.ts";
 import { readBotActivity } from "../activity.ts";
 import { activityCsv, activityEntries, flushAdminActivity, parseActivityWhat, readAdminActivityRange } from "../admin-activity.ts";
 import { loadBrand } from "../brand.ts";
@@ -144,6 +145,11 @@ export function createStatusRoutes(deps: StatusRouteDeps): RouteHandler {
         refresh: url.searchParams.get("refresh") === "1",
       });
       return json(res, 200, report);
+    }
+
+    if (method === "GET" && path === "/api/groq-allowance") {
+      res.setHeader("cache-control", "no-store");
+      return json(res, 200, { models: groqAllowance.report() });
     }
 
     // One read-only request from this server; the verdict never carries the key.

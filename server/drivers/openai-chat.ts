@@ -21,6 +21,8 @@ import { ChatRepeatGuard } from "./chat-repeat-guard.ts";
 import { TextCallHoldback, textToolCalls } from "./chat-text-tool-calls.ts";
 import { createModelRoutes, isOpenAIAddress, ModelRouteRefused, noRouteLeft, readResponsesStream, responsesRequest, routeRefusal, selectedReasoningEffort, type ModelRoute, type ResponseItem } from "./openai-responses.ts";
 import { appendNative } from "./native.ts";
+import { AllowanceSpentError, AllowanceWaitError, allowanceRefusal, type ChatAllowance } from "./chat-allowance.ts";
+import { FIND_TOOLS, LeanTools } from "./chat-lean-tools.ts";
 import { classifyError, computeBackoff, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { plainFailure } from "./engine-errors.ts";
 import { noticeFailure } from "../chat-notices.ts";
@@ -108,6 +110,7 @@ interface RuntimeOptions<Config> {
   /** Sent on reasoning-off by a provider with no `reasoning_effort: "none"`: its own switch, or `{}`. Unset sends "none". */ reasoningOffBody?: (model: string) => Record<string, unknown>;
   contentText?: (content: unknown) => string;
   billing?: "metered";
+  /** An account allowance small enough to count: its limits, its refusals and the tool definitions it has room for. */ allowance?: ChatAllowance;
   includeUsageInCompleted?: boolean;
   noBodyError?: string;
   retryScale?: number;
@@ -176,6 +179,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
   const listedServers = new Map<string, Set<string>>();
   /** The window a local server refused an oversized request with (llama.cpp's n_ctx), for compaction to time folds by. */
   const refusedWindows = new Map<string, number>();
+  const leanTools = new Map<string, LeanTools>();
   /** Not cleared on `sessionReset`: with no cursor the harness sends it on nearly every turn. */
   const sessionGrants = new Map<string, Set<string>>();
 
@@ -256,7 +260,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         const refused = tools.length ? routeRefusal(route, status, body) : null;
         if (refused) return new ModelRouteRefused(refused, message);
         if (rejectsKey(status, body)) noteKeyRejected(options.apiUrl, options.apiKey);
-        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(payload), shareThatFits(body), refusedWindow(body));
+        if (refusesRequestSize(status, body)) return new RequestTooLargeError(message, Buffer.byteLength(payload), shareThatFits(body) ?? options.allowance?.fits(body), refusedWindow(body));
         if (rejectsToolsParameter(status, body)) return new UnsupportedChatToolsError(message);
         const refusal = refusedToolCall(status, body);
         if (refusal) return new RejectedToolCallError(message, refusal);
@@ -265,7 +269,11 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         }
         return new ChatHttpError(status, message);
       };
-      if (!response.ok) throw failure(response.status, await response.text().catch(() => ""));
+      options.allowance?.seen(model, response.status, response.headers);
+      if (!response.ok) {
+        const body = await response.text().catch(() => "");
+        throw allowanceRefusal(options.allowance, model, response.status, body, response.headers, `${options.httpErrorLabel} HTTP ${response.status}${body ? `: ${httpErrorDetail(body)}` : ""}`) ?? failure(response.status, body);
+      }
       noteKeyAccepted(options.apiUrl, options.apiKey);
       if (route === "responses") {
         const reply = await readResponsesStream(response.body, { reasoning: Boolean(options.reasoning), onBytes: resetIdleTimer, onDelta: (text, kind) => onDelta?.(text, kind), fail: failure });
@@ -522,7 +530,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       const usage: Usage = { input: 0, output: 0 };
       let hasUsage = false;
       let ok = false;
-      let stopReason: string | null = null;
+      let stopReason: string | null = null, spentUntil: number | undefined;
       let failure: string | undefined;
       let failureText: ReturnType<typeof runtimeErrorText>;
       let toolFailed = false, spoke = false, unfloored = 0, blockedAfterReply = false; // unfloored: failed calls the safety floor did not block after the bot spoke
@@ -577,6 +585,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             ...(process.env.OPENARKEN_LOG_CHAT_REQUESTS === "1" ? { messages, tools: tools.definitions } : {}) });
           let attempt = 0;
           let resends = 0;
+          const lean = leanTools.get(turn.threadId) ?? new LeanTools(); leanTools.delete(turn.threadId); leanTools.set(turn.threadId, lean); if (leanTools.size > 200) leanTools.delete(leanTools.keys().next().value!);
+          const toolBytes = options.allowance?.toolBytes(model), listed = () => toolBytes === undefined ? tools!.definitions : lean.shown(tools!.definitions, toolBytes, [ASK_USER_TOOL_DEFINITION]);
           let completion: Completion, prefix = "", willContinue = false;
           for (;;) {
             let streamed = false;
@@ -592,7 +602,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 if (streamKind === "assistant_text") answerStreamed = true;
                 const shown = holdback && streamKind === "assistant_text" ? holdback.feed(text) : text;
                 if (shown) delta(shown, streamKind);
-              }, tools.definitions, turn.variant, turn.threadId, { headerContext });
+              }, listed(), turn.variant, turn.threadId, { headerContext });
               // A reply cut off at the token limit may be a call cut short; running half of one is worse than saying so.
               const written = holdback && !completion.toolCalls.length && completion.finishReason !== "length" ? textToolCalls(completion.text, tools.definitions) : null;
               unreadable = written?.kind === "unreadable" && !askedAgain;
@@ -657,10 +667,11 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
               }
               // Never resend once this call streamed (the person already saw or heard it). A stream cut ran nothing upstream, so it resends after earlier tool rounds too (their results are in the request); without a caller opt-in only the cut itself retries.
               const truncation = error instanceof StreamTruncatedError, retryScale = truncation ? options.retryScale ?? 1 : options.retryScale;
-              if (retryScale === undefined || abort.signal.aborted || streamed || error instanceof RuntimeNoticeError || error instanceof CustomHeaderError || (!truncation && ((error instanceof ChatProtocolError && verdict.reason !== "stream_cut") || !verdict.transient)) || (verdict.reason !== "stream_cut" && seenCalls.size) || attempt >= RETRY_MAX_ATTEMPTS - 1) throw error;
-              const delayMs = computeBackoff(attempt++);
-              emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt, delayMs, reason: truncation ? "stream_truncated" : verdict.reason });
-              await interruptibleDelay(delayMs * retryScale, abort.signal).promise;
+              const waits = error instanceof AllowanceWaitError;
+              if ((retryScale === undefined && !waits) || abort.signal.aborted || streamed || error instanceof RuntimeNoticeError || error instanceof CustomHeaderError || (!truncation && !waits && ((error instanceof ChatProtocolError && verdict.reason !== "stream_cut") || !verdict.transient)) || (verdict.reason !== "stream_cut" && seenCalls.size && !waits) || attempt >= RETRY_MAX_ATTEMPTS - 1) throw error;
+              const delayMs = waits ? (attempt++, error.waitMs + 500) : computeBackoff(attempt++);
+              emit({ ...base(turn.threadId, turnId), type: "turn.retrying", attempt, delayMs, reason: truncation ? "stream_truncated" : waits ? "rate_limited" : verdict.reason });
+              await interruptibleDelay(waits ? delayMs : delayMs * (retryScale ?? 1), abort.signal).promise;
               abort.signal.throwIfAborted();
             }
           }
@@ -671,6 +682,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             usage.output += completion.usage.output;
             if (completion.usage.cachedInput !== undefined) usage.cachedInput = (usage.cachedInput ?? 0) + completion.usage.cachedInput;
             hasUsage = true;
+            options.allowance?.used(model, completion.usage.input + completion.usage.output);
             // A request bigger than the refused window went through: the server was given more context since.
             if ((refusedWindows.get(model) ?? Infinity) < completion.usage.input + completion.usage.output) refusedWindows.delete(model);
             const contextWindow = refusedWindows.get(model) ?? options.models().options.find((entry) => entry.id === model)?.contextWindow;
@@ -773,6 +785,10 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                     result = { ok: true, text: answer };
                   }
                 }
+              } else if (call.function.name === FIND_TOOLS && toolBytes !== undefined) {
+                emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id, title: FIND_TOOLS, ...(inputPreview ? { input: inputPreview } : {}) });
+                started = true;
+                result = { ok: true, text: lean.find(object(args)?.query, tools.definitions) };
               } else {
                 const refused = repeats?.refuses(call.function.name, call.function.arguments);
                 if (refused) { skipRepeatCount = true; throw new Error(refused); }
@@ -831,6 +847,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
       } catch (value) {
         stopReason = abort.signal.aborted ? "interrupted" : stopReason ?? "error";
         failure = safeText(asError(value).message).slice(0, 2_000);
+        if (value instanceof AllowanceSpentError && !abort.signal.aborted) { stopReason = "quota"; spentUntil = value.resetsAt; }
         failureText = runtimeErrorText(value);
       } finally {
         turnEntry.ending = true;
@@ -853,7 +870,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
           // "upstream" (an OpenAI-compatible URL) names no provider, and the Cloud trial credit reads its raw line.
           const words = options.httpErrorLabel === "upstream" ? { message: failure } : plainFailure(options.httpErrorLabel, failure);
           const replyShownFirst = stopReason === "tool_error";
-          emit({ ...base(turn.threadId, turnId), type: "runtime.error", ...words, ...(!cleanupFailed && failureText ? { text: failureText } : {}), terminal: !abort.signal.aborted, ...(replyShownFirst ? { partial: true, ...(blockedAfterReply ? { blockedAfterReply: true } : {}) } : {}) });
+          emit({ ...base(turn.threadId, turnId), type: "runtime.error", ...words, ...(!cleanupFailed && failureText ? { text: failureText } : {}), terminal: !abort.signal.aborted, ...(spentUntil ? { limit: "model" as const, limitModels: [model], limitResetsAt: spentUntil } : {}), ...(replyShownFirst ? { partial: true, ...(blockedAfterReply ? { blockedAfterReply: true } : {}) } : {}) });
         }
         if (!ok && !abort.signal.aborted) {
           const continuable = classifyContinuable(stopReason, failure);
