@@ -125,5 +125,14 @@ Master fica no Claude, com Codex como reserva.
 - Feito: instruções curtas na franquia pequena. As orientações de cada ferramenta só entram quando ela é listada.
 - Medido: o primeiro pedido de um bot em Groq caiu de 20.183 para 9.117 bytes (cerca de 2,3 mil tokens). Com 8 mil por
   minuto e 200 mil por dia, são perto de 3 pedidos por minuto e 85 por dia por modelo.
-- A fazer: ordenar melhor o resultado de `find_tools` (hoje traz vizinhos que gastam tokens); modos globais;
-  classificação de dados; tela única de modelos.
+- Feito: `find_tools` usa o mesmo ordenador da busca nativa e lista três resultados.
+- Feito: bot **Sigiloso** (Acesso do bot, modo avançado) nunca roda no Groq, nem como reserva nem em sala.
+- Feito: quadro **Modelos por bot** em Configurações → Gastos (modelo, reservas em ordem, sigilo).
+- Já era nativo, sem código novo: roteador por complexidade (bot com estilo de resposta Conversacional manda mensagem
+  simples para o modelo rápido do mesmo provedor, `server/turn-route.ts`); execução sem modelo (passos salvos do
+  navegador, `wait_until` e automações por evento); limites de uso por dia e por mês.
+- Não feito, de propósito: modos globais (Free Only, Economy, Balanced, Performance). Claude e Codex são assinatura
+  fixa e o Groq é gratuito, então não há custo por token para um modo economizar. O que um modo faria já se escolhe por
+  bot: com ou sem reserva paga, estilo Conversacional ligado ou não.
+- A fazer: o modelo auxiliar (títulos e sugestões) é da instalação inteira e não respeita o Sigiloso; instruções curtas
+  também em salas.
