@@ -192,6 +192,14 @@ describe("reads", () => {
     expect(serverWide).not.toContain("for each bot on its own");
   });
 
+  it("sets one bot's own backup AIs, in the order given, and confidential", async () => {
+    const { set, botPatches } = fixture();
+    const fallback = [{ instanceId: "groq", model: "qwen/qwen3.8-27b" }, { instanceId: "claude", model: "claude-sonnet-5" }];
+    expect((await set("bots.settings", JSON.stringify({ botId: "clive", fallback }))).status).toBe(200);
+    expect((await set("bots.settings", JSON.stringify({ botId: "clive", confidential: true }))).status).toBe(200);
+    expect(botPatches).toEqual([{ botId: "clive", body: { fallback } }, { botId: "clive", body: { confidential: true } }]);
+  });
+
   it("refuses writes in a guest-driven conversation", async () => {
     const { set, saved } = fixture({ guest: true });
     expect((await set("general.language", "de")).status).toBe(403);

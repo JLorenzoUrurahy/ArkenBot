@@ -50,6 +50,8 @@ const OTHER = {
   browser: { label: "built-in browser", value: z.boolean(), shown: onOff, was: (one: BotRecord) => on(one.browser) },
   recordBrowserSteps: { label: "saving browser steps", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.recordBrowserSteps) },
   composio: { label: "connected apps", value: z.boolean(), shown: onOff, was: (one: BotRecord) => on(one.composio) },
+  fallback: { label: "backup AIs, in order", value: z.array(z.object({ instanceId: z.string().max(200), model: z.string().max(500) }).strict()).max(5),
+    shown: (list: unknown) => (list as Array<{ instanceId: string; model: string }>).map((one) => `${one.instanceId} ${one.model}`).join(" → ") || "none", was: (one: BotRecord) => one.fallback ?? [] },
   confidential: { label: "confidential (never on Groq's free tier)", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.confidential) },
   xResearch: { label: "X research", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.xResearch) },
   parkDirectMessages: { label: "holding direct messages behind delegated work", value: z.boolean(), shown: onOff, was: (one: BotRecord) => set(one.parkDirectMessages) },
