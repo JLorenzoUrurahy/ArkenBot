@@ -130,7 +130,7 @@ Master fica no Claude, com Codex como reserva.
 - Feito: quadro **Modelos por bot** em Configurações → Gastos (modelo, reservas em ordem, sigilo).
 - Já era nativo, sem código novo: roteador por complexidade (bot com estilo de resposta Conversacional manda mensagem
   simples para o modelo rápido do mesmo provedor, `server/turn-route.ts`); execução sem modelo (passos salvos do
-  navegador, `wait_until` e automações por evento); limites de uso por dia e por mês.
+  navegador e a espera de `wait_until`, que confere uma condição sem chamar modelo); limites de uso por dia e por mês.
 - Não feito, de propósito: modos globais (Free Only, Economy, Balanced, Performance). Claude e Codex são assinatura
   fixa e o Groq é gratuito, então não há custo por token para um modo economizar. O que um modo faria já se escolhe por
   bot: com ou sem reserva paga, estilo Conversacional ligado ou não.
