@@ -113,3 +113,16 @@ Propostas que esperam o "sim" ou "não" do dono antes de virar código.
   uma mensagem em inglês. Mudança: o cartão oferece substituir essa entrada e a
   recusa passa a ser traduzida. Até lá: apagar a entrada `postiz` em Servidores
   MCP e colar a chave de novo.
+
+## Multimodelo (Groq + Claude + Codex)
+Decisão do dono: Groq gratuito só nos bots leves (Agenda, Inbox, Organizador de Arquivos), com perfil enxuto. O ARKEN
+Master fica no Claude, com Codex como reserva.
+
+- Feito: contagem da franquia do Groq, alertas em 50/75/90/100%, espera no limite por minuto, troca para a reserva no
+  limite diário e volta automática, lista enxuta de ferramentas com `find_tools`. Ver `docs/groq-allowance.md`.
+- Regra do sistema: bot em Groq pode ter Claude ou Codex como reserva; bot em Claude ou Codex não pode ter Groq como
+  reserva, porque perderia arquivos e terminal.
+- Medido: um pedido de bot em Groq leva cerca de 5 mil tokens só de instruções e contexto. Com 8 mil por minuto e 200 mil
+  por dia, são perto de 40 pedidos por dia por modelo.
+- A fazer: instruções mais curtas para bots em franquia pequena; modos globais; classificação de dados; tela única de
+  modelos.

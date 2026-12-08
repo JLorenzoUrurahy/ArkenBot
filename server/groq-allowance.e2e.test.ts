@@ -84,15 +84,20 @@ it("a Groq bot lists its tools within the free minute, finds the rest by search,
     const moved = await send("Say hello.");
     evidence.push({ moved: moved.messages, model: await model() });
     expect(requests.length).toBe(asked + 1);
-    expect((await model()).instanceId).toBe(starter.modelSelection.instanceId);
+    const texts = (messages: any[]) => messages.map((message) => message.text ?? message.tool?.name ?? "");
+    expect(texts(moved.messages).some((text) => text.includes("after hitting the usage limit"))).toBe(true);
+    expect(texts(moved.messages)).toContain("hello from fake claude");
+    expect((await model()).instanceId).toBe("groq");
     expect((await api("GET", "/api/groq-allowance")).models[0]).toMatchObject({ heldBy: "TPD", heldUntil: expect.any(Number), tokens: { limit: 200000, used: 199500, limitKnown: true } });
 
     spentFor = "";
     await new Promise((resolve) => setTimeout(resolve, 97_000));
     const back = await send("Say hello again.");
     evidence.push({ back: back.messages, model: await model() });
-    expect((await model()).instanceId).toBe("groq");
     expect(requests.length).toBe(asked + 2);
+    const shown = texts(back.messages);
+    expect(shown.lastIndexOf("Groq fixture reply.")).toBeGreaterThan(shown.lastIndexOf("Say hello again."));
+    expect((await api("GET", "/api/groq-allowance")).models[0]).toMatchObject({ heldUntil: null });
   } finally {
     const evidencePath = `${fixture.info.logPath}.groq-allowance.json`;
     writeFileSync(evidencePath, JSON.stringify(evidence, null, 2), { mode: 0o600 });

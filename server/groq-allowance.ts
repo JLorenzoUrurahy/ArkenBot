@@ -55,7 +55,7 @@ export function groqWaitMs(text: string | null | undefined): number | undefined 
 }
 
 const REFUSED_ON = /\((TPM|TPD|RPM|RPD)\): Limit (\d+)(?:, Used (\d+))?(?:, Requested (\d+))?/;
-const TRY_AGAIN = /try again in ([0-9hms.]+?)\.?(?:\s|$)/i;
+const TRY_AGAIN = /try again in ([0-9hms.]*[hms])/i;
 
 function count(headers: Headers, name: string): number | undefined {
   const value = headers.get(name);

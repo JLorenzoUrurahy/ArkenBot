@@ -28,11 +28,12 @@ export function withOfferedReasoning(backup: Backup, engine: (Parameters<typeof 
   return rest;
 }
 
-/** An automatic switch must not strand the task without its tools or move its filesystem to another machine. A USB
+/** An automatic switch must not strand the task without its tools or its files: an AI that keeps no workspace files has
+ * none to lose, so it may fall back to one that does, never the other way. A USB
  * phone is not one of those tools: only Codex and Pi drive one, Claude offers it on every desktop, and no Cloud has a
  * USB port, so counting it left a limited Claude bot with no backup but those two. */
 export function recoveryCapabilityError(from: Engine, to: Engine): string | undefined {
-  if (supportsWorkspaceFiles(from.driverKind) !== supportsWorkspaceFiles(to.driverKind)) {
+  if (supportsWorkspaceFiles(from.driverKind) && !supportsWorkspaceFiles(to.driverKind)) {
     return "The backup cannot use the same workspace.";
   }
   const tools = ["agentsMcp", "computerMcp", "composioMcp", "dataMcp", "emailMcp", "deviceMcp",
