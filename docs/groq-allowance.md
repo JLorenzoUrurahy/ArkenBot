@@ -12,6 +12,13 @@ lists `ask_user`, `find_tools` and the tools the conversation searched for, most
 schema. `find_tools` takes keywords, lists the five best matches by name and description from the next step on, and
 runs no model. A tool that is not listed still runs when called by name. A bot whose tools fit is listed them all.
 
+## Short instructions
+
+On the same small allowance, the system prompt leaves out the sections that only explain tools (automations,
+credentials and threads, profile changes, skill authoring, memory writes, choosing a computer). Each one is sent from
+the request in which one of its tools is listed. Identity, the bot's own instructions, who is speaking, the roster and
+the reply rules are always sent. Measured on the fixture, a bot's first request went from 20,183 to 9,117 bytes.
+
 ## The count
 
 `groq-allowance.json` in the data directory keeps, per model: requests a day and tokens a minute from Groq's

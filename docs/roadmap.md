@@ -122,7 +122,8 @@ Master fica no Claude, com Codex como reserva.
   limite diário e volta automática, lista enxuta de ferramentas com `find_tools`. Ver `docs/groq-allowance.md`.
 - Regra do sistema: bot em Groq pode ter Claude ou Codex como reserva; bot em Claude ou Codex não pode ter Groq como
   reserva, porque perderia arquivos e terminal.
-- Medido: um pedido de bot em Groq leva cerca de 5 mil tokens só de instruções e contexto. Com 8 mil por minuto e 200 mil
-  por dia, são perto de 40 pedidos por dia por modelo.
-- A fazer: instruções mais curtas para bots em franquia pequena; modos globais; classificação de dados; tela única de
-  modelos.
+- Feito: instruções curtas na franquia pequena. As orientações de cada ferramenta só entram quando ela é listada.
+- Medido: o primeiro pedido de um bot em Groq caiu de 20.183 para 9.117 bytes (cerca de 2,3 mil tokens). Com 8 mil por
+  minuto e 200 mil por dia, são perto de 3 pedidos por minuto e 85 por dia por modelo.
+- A fazer: ordenar melhor o resultado de `find_tools` (hoje traz vizinhos que gastam tokens); modos globais;
+  classificação de dados; tela única de modelos.

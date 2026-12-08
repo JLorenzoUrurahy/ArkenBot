@@ -23,6 +23,7 @@ import { createModelRoutes, isOpenAIAddress, ModelRouteRefused, noRouteLeft, rea
 import { appendNative } from "./native.ts";
 import { AllowanceSpentError, AllowanceWaitError, allowanceRefusal, type ChatAllowance } from "./chat-allowance.ts";
 import { FIND_TOOLS, LeanTools } from "./chat-lean-tools.ts";
+import { LeanPrompt } from "./chat-lean-prompt.ts";
 import { classifyError, computeBackoff, interruptibleDelay, RETRY_MAX_ATTEMPTS } from "./retry.ts";
 import { plainFailure } from "./engine-errors.ts";
 import { noticeFailure } from "../chat-notices.ts";
@@ -459,6 +460,12 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
     return { messages: [...(system ? [{ role: "system" as const, content: system }] : []), ...replay.history, { role: "user", content }], record };
   };
 
+  const withToolGuides = (messages: OpenAIChatMessage[], guides: string | undefined): OpenAIChatMessage[] => {
+    if (!guides) return messages;
+    const [first, ...rest] = messages;
+    return first?.role === "system" && typeof first.content === "string" ? [{ ...first, content: first.content + guides }, ...rest] : [{ role: "system", content: guides.trim() }, ...messages];
+  };
+
   const sendTurn = async (turn: SendTurnInput) => {
     if (!options.apiKey) throw new Error(options.missingKeyError);
     if (active.has(turn.threadId)) throw new Error("a turn is already running on this thread");
@@ -551,7 +558,8 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
         if (preparation) { await preparation; model = turn.model || options.models().default; }
         abort.signal.throwIfAborted();
         if (options.computerUse && turn.images?.length && seesImages(turn)) assertImageTransport(options.apiUrl);
-        ({ messages, record } = messagesFor(turn, model));
+        const leanPrompt = options.allowance?.toolBytes(model) === undefined ? undefined : new LeanPrompt(turn);
+        ({ messages, record } = messagesFor(leanPrompt?.turn ?? turn, model));
         request = messages.at(-1)!;
         for (const message of messages) retainImages(message.content);
         emit({ ...base(turn.threadId, turnId), type: "session.started", sessionId: null, model });
@@ -597,12 +605,13 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
             deltas.seed("assistant_text", prefix); deltas.seed("reasoning_text", carriedReasoning);
             const delta = deltas.feed.bind(deltas);
             try {
-              completion = await complete(messages, model, true, abort.signal, (text, streamKind) => {
+              const tooling = listed();
+              completion = await complete(withToolGuides(messages, leanPrompt?.guidesFor(tooling.map((tool) => tool.function.name))), model, true, abort.signal, (text, streamKind) => {
                 streamed = true;
                 if (streamKind === "assistant_text") answerStreamed = true;
                 const shown = holdback && streamKind === "assistant_text" ? holdback.feed(text) : text;
                 if (shown) delta(shown, streamKind);
-              }, listed(), turn.variant, turn.threadId, { headerContext });
+              }, tooling, turn.variant, turn.threadId, { headerContext });
               // A reply cut off at the token limit may be a call cut short; running half of one is worse than saying so.
               const written = holdback && !completion.toolCalls.length && completion.finishReason !== "length" ? textToolCalls(completion.text, tools.definitions) : null;
               unreadable = written?.kind === "unreadable" && !askedAgain;
