@@ -1712,7 +1712,7 @@
       }
     },
     {
-      "name": "task_board",
+      "name": "kanban",
       "inputSchema": {
         "type": "object",
         "properties": {

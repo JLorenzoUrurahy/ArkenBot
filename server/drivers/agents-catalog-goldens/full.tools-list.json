@@ -2284,8 +2284,8 @@
       }
     },
     {
-      "name": "task_board",
-      "description": "Team task boards: action help first.",
+      "name": "kanban",
+      "description": "Team kanban task board: action help first.",
       "inputSchema": {
         "type": "object",
         "properties": {

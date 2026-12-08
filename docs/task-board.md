@@ -2,7 +2,7 @@
 
 A persisted board of cards that people and bots both read and move. It sits beside the Team Board
 ([team-board.md](team-board.md)), whose room tools are `board_add`, `board_list` and `board_update`; the task board is the
-one `task_board` tool.
+one `kanban` tool.
 
 Everything lives in `task-board.json` in the data directory (mode 0600, written atomically). Types are in
 `shared/task-board.ts`, rules in `server/task-board/service.ts`, routes, tools and notices in
@@ -74,7 +74,7 @@ A sweep runs every minute and wakes a sleeping server at the next deadline.
 
 ## Bot tool
 
-One tool, `task_board`, with an `action`: `help`, `create_board`, `list_boards`, `update_board` (rename, workflows, SLA),
+One tool, `kanban`, with an `action`: `help`, `create_board`, `list_boards`, `update_board` (rename, workflows, SLA),
 `archive_board` (`restore: true` brings one back), `create`, `list` (filters `board`, `workflow`, `status`, `assignee`,
 `overdue`), `get`, `move`, `update`, `comment`, `assign`. Arguments sit beside `action`, or in a `fields` object that is
 merged in. Boards and people are named by id or name. Every card call answers with the whole updated card, names

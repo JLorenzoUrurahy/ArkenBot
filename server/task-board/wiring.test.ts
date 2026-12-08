@@ -112,7 +112,7 @@ describe("the people's routes", () => {
   });
 });
 
-describe("the bots' one task_board tool", () => {
+describe("the bots' one kanban tool", () => {
   it("explains itself on help and takes card fields at the top level or in fields", async () => {
     const { host, call } = harness();
     let help = "";

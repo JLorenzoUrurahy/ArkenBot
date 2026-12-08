@@ -1,4 +1,4 @@
-// The task board as the server runs it: the people's routes, the bots' task_board tool, a frame for every change, the
+// The task board as the server runs it: the people's routes, the bots' kanban tool, a frame for every change, the
 // overdue sweep, and each notice delivered the way an incident reaches a bot.
 // Security: a team's boards and cards are its workspace's (chiefScope: a department, or a member's own bots on a Team
 // Cloud). A bot reaches only its own workspace, and a Chief also the departments it manages; a person reaches the
@@ -14,9 +14,9 @@ import type { ServerLineKey } from "../server-lines.ts";
 import { sectionKey } from "../store.ts";
 import { createTaskBoards, TaskBoardError, type TaskNotice } from "./service.ts";
 
-/** What `task_board` with action help answers: the tool's own definition stays short to fit the CLIs' list budget. */
+/** What `kanban` with action help answers: the tool's own definition stays short to fit the CLIs' list budget. */
 const TOOL_HELP = [
-  "task_board: your team's task boards, which people see and move too. Pass action and its arguments side by side, e.g. {action: \"move\", id, status}; a fields object is merged in too.",
+  "kanban: your team's task boards, which people see and move too. Pass action and its arguments side by side, e.g. {action: \"move\", id, status}; a fields object is merged in too.",
   "Boards: list_boards {archived?} | create_board {name, allowedWorkflows?, team?} | update_board {board, name?, allowedWorkflows?, sla?} | archive_board {board, restore?}. A board is named by id or name. sla is hours per status, e.g. {\"AWAITING_APPROVAL\": 48}; null removes one.",
   "Cards: create {board, title, workflow?, assignee?, recipient?, status?, priority?, description?, subtasks?, files?, dependencies?, nextAction?, blockers?, columnDueAt?} | list {board?, workflow?, status?, assignee?, overdue?} | get {id} | move {id, status, note?, blockers?, assignee?} | update {id, any card field} | comment {id, note} | assign {id, assignee?, recipient? (empty clears), note?}.",
   `Statuses, in order: ${TASK_PIPELINE.join(", ")}. From any column: ${TASK_SIDE_STATUSES.join(", ")}. BLOCKED needs blockers. Priorities: ${TASK_PRIORITIES.join(", ")}.`,
@@ -265,7 +265,7 @@ export function createTaskBoardHost(deps: TaskBoardWiringDeps) {
     readBody(): Promise<unknown>;
   }
 
-  /** The bots' task_board tool. Each answer is JSON a model reads; a card change answers with the whole card. */
+  /** The bots' kanban tool. Each answer is JSON a model reads; a card change answers with the whole card. */
   const toolRoutes = async (ctx: ToolContext): Promise<typeof PASS | void> => {
     if (!ctx.path.startsWith(`${TASK_BOARD_TOOL_PATH}/`)) return PASS;
     if (ctx.method !== "POST") return ctx.json(ctx.res, 405, { error: "method not allowed" });
@@ -286,7 +286,7 @@ export function createTaskBoardHost(deps: TaskBoardWiringDeps) {
         if (byName.length === 1) return byName[0]!;
       }
       const live = service.boards.list(reach);
-      throw new TaskBoardError(`Name a board by id or name. Your team's boards: ${live.map((one) => `${one.name} (${one.id})`).join(", ") || "none yet; create one with task_board create_board"}.`, 404);
+      throw new TaskBoardError(`Name a board by id or name. Your team's boards: ${live.map((one) => `${one.name} (${one.id})`).join(", ") || "none yet; create one with kanban create_board"}.`, 404);
     };
     try {
       switch (action) {

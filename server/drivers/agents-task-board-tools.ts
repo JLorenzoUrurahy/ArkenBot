@@ -6,7 +6,7 @@ export const TASK_BOARD_ACTIONS = [
   "help", "create_board", "list_boards", "update_board", "archive_board", "create", "list", "get", "move", "update", "comment", "assign",
 ] as const;
 
-export const TASK_BOARD_TOOL_NAMES: ReadonlySet<string> = new Set(["task_board"]);
+export const TASK_BOARD_TOOL_NAMES: ReadonlySet<string> = new Set(["kanban"]);
 
 export async function callTaskBoardTool(_name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
   const input = (args && typeof args === "object" && !Array.isArray(args) ? args : {}) as Record<string, unknown>;
@@ -18,8 +18,8 @@ export async function callTaskBoardTool(_name: string, args: Json, context: Tool
 
 export const TASK_BOARD_TOOL_DEFINITIONS = [
   {
-    name: "task_board",
-    description: "Team task boards: action help first.",
+    name: "kanban",
+    description: "Team kanban task board: action help first.",
     inputSchema: {
       type: "object",
       properties: { action: { type: "string" } },

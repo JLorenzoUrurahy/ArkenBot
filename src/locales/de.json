@@ -4774,9 +4774,9 @@
   "server.groqAllowance.tokensSpent": "Groq: {model} hat nach Zählung dieser App etwa alle Tokens für heute verbraucht. Bots darauf wechseln zu ihrem Ersatz, sobald Groq ablehnt.",
   "server.taskBoard.title": "Aufgabenboard",
   "server.taskBoard.chip": "Aufgabenboard: {card}",
-  "server.taskBoard.moved": "[Aufgabenboard] {by} hat \"{card}\" auf {board} nach {status} verschoben. Karte {id}: lies sie mit task_board get und handle, wenn sie jetzt deine ist.",
-  "server.taskBoard.blocked": "[Aufgabenboard] \"{card}\" auf {board} ist BLOCKIERT ({by}): {blockers}. Karte {id}: sieh nach, was sie freigibt, mit task_board get, task_board comment oder task_board assign.",
+  "server.taskBoard.moved": "[Aufgabenboard] {by} hat \"{card}\" auf {board} nach {status} verschoben. Karte {id}: lies sie mit kanban get und handle, wenn sie jetzt deine ist.",
+  "server.taskBoard.blocked": "[Aufgabenboard] \"{card}\" auf {board} ist BLOCKIERT ({by}): {blockers}. Karte {id}: sieh nach, was sie freigibt, mit kanban get, kanban comment oder kanban assign.",
   "server.taskBoard.ended": "[Aufgabenboard] {by} hat \"{card}\" auf {board} nach {status} verschoben. Karte {id}.",
-  "server.taskBoard.assigned": "[Aufgabenboard] {by} hat dir \"{card}\" auf {board} gegeben ({status}). Karte {id}: lies sie mit task_board get und bring sie mit task_board move weiter.",
-  "server.taskBoard.overdue": "[Aufgabenboard] \"{card}\" auf {board} hat die Frist in {status} überschritten (fällig {due}). Karte {id}: bring sie weiter oder sag mit task_board comment, warum nicht."
+  "server.taskBoard.assigned": "[Aufgabenboard] {by} hat dir \"{card}\" auf {board} gegeben ({status}). Karte {id}: lies sie mit kanban get und bring sie mit kanban move weiter.",
+  "server.taskBoard.overdue": "[Aufgabenboard] \"{card}\" auf {board} hat die Frist in {status} überschritten (fällig {due}). Karte {id}: bring sie weiter oder sag mit kanban comment, warum nicht."
 }

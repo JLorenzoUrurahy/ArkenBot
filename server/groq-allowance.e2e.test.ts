@@ -73,7 +73,7 @@ it("a Groq bot lists its tools within the free minute, finds the rest by search,
     evidence.push({ firstTools: names(first!), firstToolBytes: toolBytes(first!), firstRequestBytes: Buffer.byteLength(JSON.stringify(first)), secondTools: names(second!), secondToolBytes: toolBytes(second!) });
     expect(names(first!)).toContain("find_tools");
     expect(toolBytes(first!)).toBeLessThanOrEqual(6_000);
-    expect(names(second!).some((name) => name.includes("task_board"))).toBe(true);
+    expect(names(second!).some((name) => name.includes("kanban"))).toBe(true);
     expect(toolBytes(second!)).toBeLessThanOrEqual(6_000);
     const allowance = (await api("GET", "/api/groq-allowance")).models;
     expect(allowance).toEqual([expect.objectContaining({ model: FAST, requests: { limit: 1000, used: 600, resetsAt: expect.any(Number) }, tokensAMinute: 8000, heldUntil: null })]);
