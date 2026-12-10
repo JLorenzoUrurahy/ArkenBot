@@ -128,9 +128,10 @@ async function until<T>(probe: () => Promise<T> | T, what: string, timeoutMs = 3
       const panel = await evaluate("document.querySelector('[data-thread-panel]')?.getAttribute('data-thread-panel')");
       return panel && panel !== opened ? panel as string : null;
     }, "the new thread to open beside the feed");
+    const asked = await until(async () => ((await api("GET", `/api/threads/${started}/messages`)).messages as Array<{ role: string; text?: string }>)
+      .find((message) => message.role === "user"), "the new thread's first line");
     await idle();
-    const transcript = (await api("GET", `/api/threads/${started}/messages`)).messages as Array<{ role: string; text?: string }>;
-    expect(transcript.find((message) => message.role === "user")?.text).toBe("Draft the outage email");
+    expect(asked.text).toBe("Draft the outage email");
     expect(await current()).toBe(room.threadId);
     await ui("screenshot", "--out", join(evidenceDir, "room-feed-new-thread.png"));
 
