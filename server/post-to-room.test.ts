@@ -120,15 +120,9 @@ const makeBot = async (
   section: string,
   instanceId = "claude",
 ): Promise<{ id: string; threadId: string }> => {
-  const created = await api("POST", "/api/bots");
-  const id = str(field(created.body, "bot", "id"));
-  const patched = await api("PATCH", `/api/bots/${id}`, {
-    name,
-    section,
-    modelSelection: { instanceId, model: "claude-sonnet-5" },
-  });
-  expect(patched.status).toBe(200);
-  return { id, threadId: str(field(created.body, "bot", "threadId")) };
+  const created = await api("POST", "/api/bots", { name, section, modelSelection: { instanceId, model: "claude-sonnet-5" } });
+  expect(created.status, JSON.stringify(created.body)).toBe(201);
+  return { id: str(field(created.body, "bot", "id")), threadId: str(field(created.body, "bot", "threadId")) };
 };
 
 const makeCoordinator = async (
@@ -781,15 +775,8 @@ describe("limits counted per turn on a bearer that outlives the turn", () => {
   }, 40_000);
 
   it("tells a same-turn one-way (reply: none) hand-off that nothing comes back", async () => {
-    // Made with their department at creation: the case above may still be resuming its delegator, and the local API
-    // moves an existing bot to another department only while every bot is idle.
-    const created = async (name: string) => {
-      const made = await api("POST", "/api/bots", { name, section: "One way delegations", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } });
-      expect(made.status, JSON.stringify(made.body)).toBe(201);
-      return { id: str(field(made.body, "bot", "id")), threadId: str(field(made.body, "bot", "threadId")) };
-    };
-    const from = await created("One Way Delegator");
-    const to = await created("One Way Delegate");
+    const from = await makeBot("One Way Delegator", "One way delegations");
+    const to = await makeBot("One Way Delegate", "One way delegations");
     const token = await startTurn(from.id, from.threadId);
     const delegated = await asTurn(token, "POST", "/api/internal/coordinate-bots", {
       botIds: [to.id], message: "File the note.", reply: "none",
