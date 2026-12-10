@@ -311,7 +311,7 @@ describe("openPhoneSession", () => {
   ])("fails to open when %s, and leaves nothing behind", async (_what, mode, reason, steps) => {
     const phone = fakePhone(mode);
 
-    await expect(openPhoneSession({ ...phone.deps, startTimeoutMs: 300 }, SERIAL)).rejects.toThrow(`Could not open the phone's screen. ${reason}`);
+    await expect(openPhoneSession({ ...phone.deps, startTimeoutMs: mode === "silent" ? 300 : 10_000 }, SERIAL)).rejects.toThrow(`Could not open the phone's screen. ${reason}`);
 
     // The time limit can end a server that had not yet logged its start.
     const calls = phone.calls().filter((call) => step(call) !== "start server");

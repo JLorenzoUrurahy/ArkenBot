@@ -81,7 +81,8 @@ it.each(["openaiCompat", "groq", "meta"] as const)("%s runs structured MCP calls
     const name = request.tools?.find((tool) => tool.function.description?.includes("disposable verification artifact"))?.function.name;
     const call = { index: 0, id: "fixture-call", type: "function", function: { name: name ?? "fixture_write_file", arguments: '{"content":"verified"}' } };
     const frame = (delta: unknown, finish_reason: string | null) => `data: ${JSON.stringify({ choices: [{ index: 0, delta, finish_reason }] })}\n\n`;
-    res.writeHead(200, { "content-type": "text/event-stream" });
+    // Groq's header for a paid account's tokens a minute: a free account's few thousand list a search, not every tool.
+    res.writeHead(200, { "content-type": "text/event-stream", "x-ratelimit-limit-tokens": "1000000" });
     if (toolResult) {
       res.end(frame({ content: ["allow", "selected", "announced"].includes(scenario) ? "The artifact was created." : "The operation was denied." }, "stop") + "data: [DONE]\n\n");
     } else if (scenario === "announced" && !request.messages.some(message => message.role === "assistant" && message.content === ANNOUNCEMENT)) {
@@ -137,6 +138,14 @@ it.each(["openaiCompat", "groq", "meta"] as const)("%s runs structured MCP calls
     writeFileSync(mcpScript, MCP_FIXTURE);
     // A server is started once to check it starts for the bots that use it; the starter bot uses none of these.
     for (const starter of (await api("GET", "/api/bots")).bots) await api("PATCH", `/api/bots/${starter.id}`, { mcpServers: [] });
+    if (instanceId === "groq") {
+      scenario = "ordinary";
+      const { bot } = await control(["new-bot", "--name", "Groq allowance"]);
+      await control(["set-model", "--bot", bot.id, "--instance", instanceId, "--model", "fixture-model"]);
+      await api("PATCH", `/api/bots/${bot.id}`, { mcpServers: [] });
+      expect((await control(["send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Hello."])).success).toBe(true);
+      expect((await control(["wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20"])).status).toBe("settled");
+    }
     for (const mode of ["allow", "deny", "cancel", "text", "ordinary", "selected", "scope-empty", ...(instanceId === "openaiCompat" ? ["announced", "bad-args", "bad-args-secret"] : []), "tools-off"]) {
       scenario = mode;
       const artifact = join(fixture.info.dataDir, `${mode}-artifact.txt`);

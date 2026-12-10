@@ -121,6 +121,7 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   write_to_contact: "activity.tool.team.writeToContact",
   cofres: "activity.tool.team.cofres",
   cofre_secret: "activity.tool.team.cofreSecret",
+  kanban: "activity.tool.team.kanban",
   post_to_room: "activity.tool.team.postToRoom",
   post_to_thread: "activity.tool.team.postToThread",
   propose_bot_deletion: "activity.tool.team.proposeBotDeletion",

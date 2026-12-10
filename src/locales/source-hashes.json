@@ -11758,6 +11758,7 @@
       "cofres.project.done": "11a6767d5674c7e45f7e00dc525762275b3a48491ad6045427d2609cc496c516",
       "activity.tool.team.cofres": "5e5190b1b61f96b8b6b02b54b272303de788b58738bd3390d879c48c1f232842",
       "activity.tool.team.cofreSecret": "4c8ed0428f0b22d116103b6ce18f9918b82f31a1db0ff799d955fffb63d481f1",
+      "activity.tool.team.kanban": "b110b07e7d9f4344857a5e6920e31ab62b72b9da43eca71d6f61196c1743f67b",
       "cofreSecrets.title": "d8707d411d997657b1ca20b02711bdef4f5e144ea47c7b4a5307d95150c0b2be",
       "cofreSecrets.kind.login": "9d6322c1f4d9d3f38aed8bfbe0b2bcadf66ad82c008476fa62541fa069138e94",
       "cofreSecrets.kind.card": "be3702e3f1af559a8df03568294283934a2558521fd8895f68eda09e3ce4f8a3",
@@ -41614,6 +41615,7 @@
       "server.cofreSecrets.title": "62c4f108deea8dfce336eaa798cafd136a615679214bce256f151e5ec15369e5",
       "server.cofreSecrets.subtitle": "42bea5506e2044ee1f850beed5ed66637fedc335482b1b17f68b5781a2d4a602",
       "activity.tool.team.cofreSecret": "4c8ed0428f0b22d116103b6ce18f9918b82f31a1db0ff799d955fffb63d481f1",
+      "activity.tool.team.kanban": "b110b07e7d9f4344857a5e6920e31ab62b72b9da43eca71d6f61196c1743f67b",
       "cofreSecrets.title": "d8707d411d997657b1ca20b02711bdef4f5e144ea47c7b4a5307d95150c0b2be",
       "cofreSecrets.kind.login": "9d6322c1f4d9d3f38aed8bfbe0b2bcadf66ad82c008476fa62541fa069138e94",
       "cofreSecrets.kind.card": "be3702e3f1af559a8df03568294283934a2558521fd8895f68eda09e3ce4f8a3",
@@ -41801,7 +41803,14 @@
       "taskBoard.status.ON_HOLD": "ebe7db36e4959b9bef09afbdf45036543a3c30cd186c7754b26984ee245f95b6",
       "taskBoard.status.BLOCKED": "18f2a0947f9d6523991b29b450307f22773f57d65f7efb98d48a167df04d6b1d",
       "taskBoard.status.FAILED": "031a8f0f659df890dfd53c92e45295b0f14c997185bae46e168831e403b273f7",
-      "taskBoard.status.ARCHIVED": "bdb86505f8062d15f152cef71dd4ca89609d5bf8e98771dcd2c9f70d247403da"
+      "taskBoard.status.ARCHIVED": "bdb86505f8062d15f152cef71dd4ca89609d5bf8e98771dcd2c9f70d247403da",
+      "serverError.authenticator.codeWrong": "948a3e41bcdd3b10ba4f69a7a167a9ddce7f55cdf3e3c3a1cb6c7d071e58ca6b",
+      "serverError.authenticator.locked": "ecf6a98e6838c39b67b5e71bacf8c7dbae200030601431b20e6d058300bcfc5e",
+      "serverError.authenticator.expired": "d8e38d5e48c55cfb45946ba5d5980d76e8c452c5e5dea7a0d50af6896f6a6bdb",
+      "serverError.authenticator.notSetUp": "9e5be727b0be972344df5b1af8e60a0163c051b3f5117bd82505fcfd57ef970d",
+      "serverError.authenticator.only": "12fe77d784a05bb4cd5875cebe0d861c12c4f16da966001b4acdc8c6a68b240a",
+      "activity.tool.team.notify": "f4e2b7734cb9eb5a9637e20154677da36116ec60697dd06f270f050e7b27dd89",
+      "activity.tool.team.writeToContact": "33ed6af6c403988ae02764e650697cf2efea8b28065935ad82ade0920c9e5425"
     },
     "zh": {
       "chat.emailDraft.title": "5417d0e2131276d438182dab33f3f1930850f2d439752ec9eaac3d3e7d18cf02",

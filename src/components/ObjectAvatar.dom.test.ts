@@ -43,12 +43,12 @@ describe("an object body", () => {
     expect(avatar.childElementCount).toBe(0);
   });
 
-  it("paints a shape in the bot's custom colour", async () => {
+  it("paints an object in the bot's custom colour", async () => {
     const host = document.createElement("div");
     document.body.append(host);
     const root = createRoot(host);
-    flushSync(() => root.render(createElement(ArkenAvatar, { bodyId: "circle", color: "blue", bodyColor: "#123456", animated: false, size: 64 })));
-    const avatar = host.querySelector<HTMLElement>("[data-object-body='circle']")!;
+    flushSync(() => root.render(createElement(ArkenAvatar, { bodyId: "obj-mug", color: "blue", bodyColor: "#123456", animated: false, size: 64 })));
+    const avatar = host.querySelector<HTMLElement>("[data-object-body='mug']")!;
     await vi.waitFor(() => expect(avatar.innerHTML).toContain('fill="#123456"'));
     flushSync(() => root.unmount());
   });

@@ -53,7 +53,7 @@ const render = (avatars: Array<Partial<ArkenAvatarProps> & { ref?: React.Ref<Ark
 const run = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
 const svgs = () => [...host.querySelectorAll("svg")];
 const bodyOf = (svg: SVGSVGElement) => svg.querySelector(":scope > g > g:nth-child(2)")!;
-const eyeOf = (svg: SVGSVGElement) => svg.querySelector("g[clip-path] path")!;
+const eyeOf = (svg: SVGSVGElement) => svg.querySelector("g[clip-path$=\"-clip)\"] path")!;
 
 function watch() {
   const records: MutationRecord[] = [];
@@ -168,7 +168,7 @@ describe("CursorAvatar at rest and under the pointer", () => {
     act(() => { svg.dispatchEvent(pointer("pointerenter", 150, 118)); });
     expect(moves()).toBe(1);
     run(120);
-    const shift = svg.querySelector("g[clip-path] > g > g")!;
+    const shift = svg.querySelector("g[clip-path$=\"-clip)\"] > g > g")!;
     expect(shift.getAttribute("transform")).toMatch(/^translate\(\d/);
     run(900);
     expect(eyeOf(svg).getAttribute("transform")).toBe(eyeBefore);
@@ -293,7 +293,7 @@ describe("CursorAvatar at rest and under the pointer", () => {
     expect(listening()).toBe(1);
     act(() => { document.dispatchEvent(pointer("pointermove", 420, 118)); });
     run(300);
-    const shift = svg.querySelector("g[clip-path] > g > g")!;
+    const shift = svg.querySelector("g[clip-path$=\"-clip)\"] > g > g")!;
     expect(shift.getAttribute("transform")).toMatch(/^translate\(\d/);
     act(() => { row.dispatchEvent(pointer("pointerleave", 500, 118)); });
     expect(listening()).toBe(0);
