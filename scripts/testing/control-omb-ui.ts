@@ -34,6 +34,11 @@ export const ENABLE_ADVANCED_UI = `(() => {
   window.dispatchEvent(new StorageEvent("storage", { key: "omb-advanced-mode", storageArea: localStorage }));
   return true;
 })()`;
+export const SEND_ON_ENTER = `(() => {
+  localStorage.setItem("omb-send-key", "enter");
+  window.dispatchEvent(new StorageEvent("storage", { key: "omb-send-key", storageArea: localStorage }));
+  return true;
+})()`;
 /** The sidebar's Tools section starts open, and a click on its header closes it. */
 export const OPEN_SIDEBAR_TOOLS = "(() => { document.querySelector('[data-tour=tools] button[aria-expanded=false]')?.click(); return true; })()";
 
@@ -486,6 +491,7 @@ export async function launchUi(
     const env = sessionEnv(session, parentEnv);
     opened = { binary, env };
     await agentBrowser(binary, env, ["open", preview.previewUrl], 120_000);
+    await agentBrowser(binary, env, ["eval", SEND_ON_ENTER], 30_000);
     checkpoint();
     const handle: UiHandle = {
       url: fixture.info.url,

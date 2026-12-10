@@ -27,6 +27,7 @@ vi.mock("./CallView", () => ({ CallButton: () => null }));
 vi.mock("./GroupCallView", () => ({ GroupCallButton: () => null }));
 
 import { Composer } from "./Composer";
+import { setSendKey } from "../lib/send-key";
 
 const scout: Bot = {
   id: "scout", threadId: "scout-thread", name: "Scout", title: "Support agent", description: "",
@@ -45,6 +46,7 @@ let root: Root;
 let container: HTMLDivElement;
 
 beforeEach(() => {
+  setSendKey("enter");
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
   for (const id of drafts) restoreComposerDraft(id, { text: "", attachments: [] });

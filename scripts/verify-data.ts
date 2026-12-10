@@ -10,7 +10,7 @@ import { closeBrowserSession } from "../server/browser-engine.ts";
 import { waitForExit } from "../server/testing/cleanup.ts";
 import { DATA_ROUTES, DATA_TOOL_NAMES, type DataSheet } from "../shared/data-surface.ts";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "./control-omb.ts";
-import { agentBrowser, ensureUiBrowser, sessionEnv, type UiHandle } from "./testing/control-omb-ui.ts";
+import { agentBrowser, ensureUiBrowser, SEND_ON_ENTER, sessionEnv, type UiHandle } from "./testing/control-omb-ui.ts";
 import { mountPreview, parkUntilSignal, type MountedPreview } from "./testing/preview-fixture.ts";
 
 assert(process.argv.slice(2).every((arg) => arg === "--check"), "Usage: node --experimental-strip-types scripts/verify-data.ts [--check]");
@@ -126,6 +126,7 @@ try {
   // The private HOME isolates sessions; one letter fits macOS's socket-path limit.
   handle = { url, previewUrl: preview.previewUrl, binary, chrome, home: dataDir, session: "d", botId: bot.id, logPath };
   await agentBrowser(binary, sessionEnv(handle), ["open", preview.previewUrl], 120_000);
+  await agentBrowser(binary, sessionEnv(handle), ["eval", SEND_ON_ENTER], 30_000);
   const handlePath = join(dataDir, "ui.json");
   writeFileSync(handlePath, JSON.stringify(handle, null, 2) + "\n", { mode: 0o600 });
   const ui = (verb: string, ...args: string[]) => runControlOmb(["ui", verb, "--ui", handlePath, ...args]) as Promise<Record<string, any>>;

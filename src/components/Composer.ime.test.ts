@@ -25,6 +25,7 @@ vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => false }));
 vi.mock("./CallView", () => ({ CallButton: () => null }));
 
 import { Composer } from "./Composer";
+import { setSendKey } from "../lib/send-key";
 
 const bot: Bot = {
   id: "ime-bot", threadId: "ime-thread", name: "Atlas", title: "", description: "",
@@ -40,6 +41,7 @@ describe("Japanese IME in the real composer", () => {
   const onEditLast = vi.fn();
 
   beforeEach(() => {
+    setSendKey("enter");
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
     restoreComposerDraft(draftId, { text: "", attachments: [] });

@@ -33,6 +33,7 @@ vi.mock("./DesktopCapabilities", async () => {
 });
 
 import { Composer } from "./Composer";
+import { setSendKey } from "../lib/send-key";
 
 const bot: Bot = {
   id: "dictation-bot", threadId: "dictation-thread", name: "Fixture", title: "", description: "",
@@ -56,6 +57,7 @@ describe("native dictation in the real composer", () => {
   const hear = (text: string) => flushSync(() => transcript({ text, partial: true }));
 
   beforeEach(() => {
+    setSendKey("enter");
     vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
     vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
     speechStop = vi.fn().mockResolvedValue(undefined);

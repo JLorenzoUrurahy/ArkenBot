@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from "react";
 
 import { SEND_KEYS } from "../../shared/app-settings-ids";
-import { activeLocale } from "./i18n";
 import { isMacPlatform } from "./keyboard-shortcuts";
 import { windowPrefChanged } from "./window-pref-changes";
 
@@ -10,8 +9,8 @@ export const SEND_KEY_KEY = "omb-send-key";
 export { SEND_KEYS };
 export type SendKey = (typeof SEND_KEYS)[number];
 
-export function defaultSendKey(locale: string = activeLocale()): SendKey {
-  return locale === "ja" || locale.startsWith("ja-") ? "mod-enter" : "enter";
+export function defaultSendKey(): SendKey {
+  return "mod-enter";
 }
 
 export function parseSendKey(value: string | null | undefined, fallback: SendKey = defaultSendKey()): SendKey {

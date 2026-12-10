@@ -108,34 +108,29 @@ describe("the local send key choice", () => {
     vi.unstubAllGlobals();
   });
 
-  it("defaults to Enter and ignores malformed values without writing anything", async () => {
+  it("defaults to Ctrl/⌘+Enter, so Enter is a new line, and ignores malformed values without writing anything", async () => {
     const preference = await import("./send-key");
-    expect(preference.useSendKey()).toBe("enter");
-    expect(hook.serverSnapshot!()).toBe("enter");
+    expect(preference.useSendKey()).toBe("mod-enter");
+    expect(hook.serverSnapshot!()).toBe("mod-enter");
     for (const value of ["", "ctrl", "Mod-Enter", "shift", "Shift-Enter", "1"]) {
       local.setItem(preference.SEND_KEY_KEY, value);
-      expect(preference.useSendKey()).toBe("enter");
+      expect(preference.useSendKey()).toBe("mod-enter");
     }
     local.setItem.mockClear();
     preference.useSendKey();
     expect(local.setItem).not.toHaveBeenCalled();
   });
 
-  it("makes Ctrl/⌘+Enter the default in Japanese, and a stored choice still wins", async () => {
+  it("keeps Ctrl/⌘+Enter the default in every language, and a stored choice still wins", async () => {
     const i18n = await import("./i18n");
     const preference = await import("./send-key");
-    expect(preference.defaultSendKey("ja")).toBe("mod-enter");
-    expect(preference.defaultSendKey("ja-jp")).toBe("mod-enter");
-    for (const locale of ["en", "zh", "ko", "jam"]) expect(preference.defaultSendKey(locale)).toBe("enter");
     try {
-      await i18n.loadLocale("ja-JP");
-      expect(preference.useSendKey()).toBe("mod-enter");
-      expect(hook.serverSnapshot!()).toBe("mod-enter");
+      for (const locale of ["en-US", "pt-BR", "ja-JP"]) {
+        await i18n.loadLocale(locale);
+        expect(preference.useSendKey()).toBe("mod-enter");
+      }
       expect(preference.parseSendKey("bogus")).toBe("mod-enter");
       local.setItem(preference.SEND_KEY_KEY, "enter");
-      expect(preference.useSendKey()).toBe("enter");
-      local.removeItem(preference.SEND_KEY_KEY);
-      i18n.setLocale("en-US");
       expect(preference.useSendKey()).toBe("enter");
     } finally {
       i18n.setLocale("en-US");
@@ -192,7 +187,7 @@ describe("the local send key choice", () => {
     local.clear();
     storageEvent(null);
     expect(listener).toHaveBeenCalledTimes(2);
-    expect(hook.snapshot!()).toBe("enter");
+    expect(hook.snapshot!()).toBe("mod-enter");
     unsubscribe();
     storageEvent(null);
     expect(listener).toHaveBeenCalledTimes(2);
@@ -208,7 +203,7 @@ describe("the local send key choice", () => {
       if (failure === "read") local.getItem.mockImplementation(() => { throw new Error("blocked"); });
     }
     const preference = await import("./send-key");
-    expect(preference.useSendKey()).toBe("enter");
+    expect(preference.useSendKey()).toBe("mod-enter");
     for (const mode of [...SEND_KEYS, "enter"] as const) {
       preference.setSendKey(mode);
       expect(preference.useSendKey()).toBe(mode);

@@ -32,6 +32,7 @@ vi.mock("@/lib/use-slash-skills", () => ({
 vi.mock("./CallView", () => ({ CallButton: () => null }));
 
 import { Composer } from "./Composer";
+import { setSendKey } from "../lib/send-key";
 
 const bot: Bot = {
   id: "slash-bot", threadId: "slash-thread", name: "Atlas", title: "", description: "",
@@ -46,6 +47,7 @@ describe("the / menu in the composer", () => {
   let container: HTMLDivElement;
 
   beforeEach(() => {
+    setSendKey("enter");
     dispatch.mockClear();
     announceArchiveNotice.mockClear();
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({})));
