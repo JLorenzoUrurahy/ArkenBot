@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { hostTimeout } from "../../testing/host-timeout.ts";
+import type { HealthReport } from "./health.ts";
 import type { CdpPage } from "./page.ts";
 import { PICTURE_LIMITS, pictureScale, Screencast, type ScreencastFrame } from "./screencast.ts";
 import { FixtureServer } from "./testing/fixtures.ts";
@@ -39,6 +40,20 @@ suite("S4 pages, tabs and page state on real Chrome", () => {
   let limited: RunningChrome;
   let retina: RunningChrome;
   let fitted: RunningChrome;
+
+  // A refused connection takes Windows about two seconds to report, so a fixed short wait reads too early.
+  async function healthOnceFailed(count: number): Promise<HealthReport> {
+    const seen: HealthReport = { failedRequests: [], log: [], humanChecks: [], dropped: { failedRequests: 0, log: 0 } };
+    const deadline = Date.now() + 10_000;
+    do {
+      await page.waitFor({ ms: 250 });
+      const next = page.takeHealth();
+      seen.failedRequests.push(...next.failedRequests);
+      seen.log.push(...next.log);
+      seen.humanChecks.push(...next.humanChecks);
+    } while (seen.failedRequests.length < count && Date.now() < deadline);
+    return seen;
+  }
 
   beforeAll(async () => {
     fx = await FixtureServer.start();
@@ -264,8 +279,7 @@ suite("S4 pages, tabs and page state on real Chrome", () => {
     </script>`);
     await page.evaluate(`globalThis.__seen = []; addEventListener("error", (e) => __seen.push(e.message)); addEventListener("unhandledrejection", (e) => __seen.push("rejection"));`);
     await inPageWorld(() => page.evaluate(`setTimeout(() => { throw new Error("thrown after the listener") }, 0)`, { world: "page" }));
-    await page.waitFor({ ms: 500 });
-    const health = page.takeHealth();
+    const health = await healthOnceFailed(3);
     expect(health.failedRequests).toEqual(expect.arrayContaining([
       expect.objectContaining({ url: fx.url("/missing.js"), resourceType: "Script", status: 404, firstParty: true }),
       expect.objectContaining({ url: fx.url("/api/broken"), resourceType: "Fetch", status: 500, method: "GET" }),
