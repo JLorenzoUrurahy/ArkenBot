@@ -1,0 +1,31 @@
+{
+  "id": "openarkenbot-docs",
+  "name": "OpenArkenBot Docs",
+  "version": "0.1.0",
+  "description": "Answer how OpenArkenBot itself is configured, from this install's files and the app's own docs.",
+  "defaultEnabled": true,
+  "triggerTerms": [
+    "openarkenbot",
+    "open arkenbot",
+    "arkenbot settings",
+    "arkenbot config",
+    "arkenbot 设置",
+    "arkenbot 配置",
+    "omb settings",
+    "omb config",
+    "approval level",
+    "bot's routines",
+    "bot routines",
+    "bot's memory",
+    "bot memory",
+    "multi-device",
+    "multiple devices",
+    "more than one device",
+    "between devices",
+    "bots on my second computer",
+    "bots on my other computer",
+    "bots on more than one computer",
+    "bots on my phone"
+  ],
+  "requiredCapabilities": []
+}
