@@ -128,13 +128,21 @@ async function scenario(test: (f: any) => Promise<void>, options: { env?: Record
   const restart = async (signal: NodeJS.Signals, extraEnv: Record<string, string> = {}) => {
     await waitForExit(server, { signal });
     const env = { ...verificationServerEnvironment(parentEnv, dataDir, Number(new URL(url).port)), ...extraEnv };
-    const log = openSync(session.info.logPath, "a", 0o600);
-    server = spawn(process.execPath, verificationServerArgs(env), { cwd: ROOT, env, stdio: ["ignore", log, log] });
+    const start = () => {
+      const log = openSync(session.info.logPath, "a", 0o600);
+      server = spawn(process.execPath, verificationServerArgs(env), { cwd: ROOT, env, stdio: ["ignore", log, log] });
+      closeSync(log);
+    };
+    start();
     restarted = true;
-    closeSync(log);
-    await expect.poll(async () => {
+    const healthy = async () => {
       try { return (await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 30_000 }).toBe(true);
+    };
+    for (const end = Date.now() + hostTimeout(30_000); !(await healthy());) {
+      if (Date.now() > end) throw new Error(`the restarted server never answered /api/health:\n${readFileSync(session.info.logPath, "utf8").slice(-4_000)}`);
+      if (server.exitCode !== null) start();
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
   };
   try {
     // The launcher's environment is hermetic: a loopback backend the server must reach is given on a restart.
