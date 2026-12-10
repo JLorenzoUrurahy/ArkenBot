@@ -15,6 +15,7 @@ import {
   type UsageRow,
   type UsageSplitBy,
 } from "../usage-ledger.ts";
+import { profilePrompts } from "../prompt-profile.ts";
 import { insightReadRange, summarizeInsights, validTimeZone } from "../usage-insights.ts";
 import { DETAIL_MAX, ERROR_MAX } from "../usage-trace/detail.ts";
 import type { ToolReceipt, TraceRecorder } from "../usage-trace/recorder.ts";
@@ -85,6 +86,15 @@ export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
       const found = await traces.detail(id, around === null ? null : Number(around), deps.canSee(auth));
       res.setHeader("cache-control", "no-store");
       return found ? json(res, 200, found) : json(res, 404, { error: "no such trace" });
+    }
+    if (method === "GET" && path === "/api/usage/prompt-profile") {
+      const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
+      if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
+      const botId = url.searchParams.get("botId");
+      await flushUsageLedger(deps.dataDir);
+      const rows = readUsage(deps.dataDir, range).map(deps.rowFor(auth)).filter((row) => botId === null || row.botId === botId);
+      res.setHeader("cache-control", "no-store");
+      return json(res, 200, profilePrompts(rows, { top: 30 }));
     }
     if (method === "GET" && path === "/api/usage/insights") {
       const from = url.searchParams.get("from");

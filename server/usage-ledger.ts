@@ -30,7 +30,7 @@ export interface UsageRow {
   input: number;
   output: number;
   cachedInput?: number;
-  promptBytes?: { stable: number; volatile: number };
+  promptBytes?: PromptBytes;
   costUsd: number | null;
   costSource?: CostSource;
   trigger: UsageTrigger;
@@ -92,13 +92,40 @@ const clean = (value: unknown): number =>
 const finiteOrNull = (value: unknown): number | null =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 
-const promptBytesOf = (value: unknown): { stable: number; volatile: number } | null => {
+/** The system prompt a turn was dispatched with, in bytes: its two halves and, on rows booked since sections were
+ * recorded, each non-empty section by id. Measured locally from the text sent, never from the provider. */
+export interface PromptBytes {
+  stable: number;
+  volatile: number;
+  sections?: Record<string, number>;
+}
+
+const SECTION_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const MAX_SECTIONS = 80;
+
+function sectionBytesOf(value: unknown): Record<string, number> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const kept: Record<string, number> = {};
+  for (const [id, bytes] of Object.entries(value).slice(0, MAX_SECTIONS)) {
+    if (SECTION_ID.test(id) && typeof bytes === "number" && Number.isFinite(bytes) && bytes > 0) kept[id] = Math.trunc(bytes);
+  }
+  return Object.keys(kept).length ? kept : undefined;
+}
+
+const promptBytesOf = (value: unknown): PromptBytes | null => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-  const record = value as { stable?: unknown; volatile?: unknown };
-  return typeof record.stable === "number" && typeof record.volatile === "number"
-    ? { stable: clean(record.stable), volatile: clean(record.volatile) }
-    : null;
+  const record = value as { stable?: unknown; volatile?: unknown; sections?: unknown };
+  if (typeof record.stable !== "number" || typeof record.volatile !== "number") return null;
+  const sections = sectionBytesOf(record.sections);
+  return { stable: clean(record.stable), volatile: clean(record.volatile), ...(sections ? { sections } : {}) };
 };
+
+/** One turn's prompt bytes from the sections it was built from. */
+export function promptBytesFor(prompt: { stable: string; volatile: string; sections: ReadonlyArray<{ id: string; bytes: number }> }): PromptBytes {
+  const sections: Record<string, number> = {};
+  for (const { id, bytes } of prompt.sections) if (bytes > 0) sections[id] = (sections[id] ?? 0) + bytes;
+  return { stable: Buffer.byteLength(prompt.stable), volatile: Buffer.byteLength(prompt.volatile), sections };
+}
 
 export function monthKey(at: Date): string {
   return `${at.getUTCFullYear()}-${String(at.getUTCMonth() + 1).padStart(2, "0")}`;

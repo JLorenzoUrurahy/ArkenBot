@@ -3,6 +3,7 @@ import type { ServerResponse } from "node:http";
 import type { json as sendJson } from "../harness/http.ts";
 import { blockingCap, capStates, dayKey, effectiveCaps, type CapState, type UsageCapsConfig } from "../usage-caps.ts";
 import { flushUsageLedger, parseUsageRange, readLatestUsage, readUsage, summarizeUsage, type UsageRow } from "../usage-ledger.ts";
+import { profilePrompts } from "../prompt-profile.ts";
 import { PASS } from "./table.ts";
 import { notBilledShare } from "./usage.ts";
 
@@ -42,6 +43,13 @@ function capStatus(cap: CapState) {
 function capHeadroom(cap: CapState) {
   const { used, limit, percent, warn } = cap;
   return { ...capStatus(cap), used, remaining: Math.max(0, limit - used), percent, warn };
+}
+
+function promptProfileLine(rows: readonly UsageRow[]) {
+  const { sectionedTurns, averageSystemBytes, estimatedSystemTokens, sections } = profilePrompts(rows, { top: 8 });
+  if (!sectionedTurns) return null;
+  return { turns: sectionedTurns, averageBytes: averageSystemBytes, estimatedTokens: estimatedSystemTokens,
+    largest: sections.map(({ id, averageBytes, share }) => ({ section: id, averageBytes, share: Math.round(share * 100) / 100 })) };
 }
 
 export function createBotUsageRoute(deps: BotUsageDeps) {
@@ -84,8 +92,9 @@ export function createBotUsageRoute(deps: BotUsageDeps) {
       period, thread: thread ?? "visible", timeZone: "UTC",
       totals: { turns, input, output, cachedInput, barTokens, costUsd, unpricedTurns: unpriced, notBilled: notBilledShare(rows, deps.onPlan) },
       context: latest ? { contextTokens: latest.contextTokens, contextWindow: latest.contextWindow } : null,
+      prompt: promptProfileLine(rows),
       caps, capsComplete: exactCaps || states.length === 0, stops: caps.length ? effectiveCaps(config, deps.env).stops : null,
-      note: "Usage covers settled turns visible to this conversation. Dollar amounts are estimates; unpriced turns have no cost estimate. When exact headroom is unavailable, only the cap that would refuse work is shown.",
+      note: "Usage covers settled turns visible to this conversation. prompt is this bot's system prompt by section, measured in bytes when sent; tokens there are bytes / 4. Dollar amounts are estimates; unpriced turns have no cost estimate. When exact headroom is unavailable, only the cap that would refuse work is shown.",
     }) });
   };
 }
