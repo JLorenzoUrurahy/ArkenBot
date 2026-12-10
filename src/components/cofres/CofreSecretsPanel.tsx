@@ -10,6 +10,7 @@ import { relativeTime } from "@/lib/memory";
 import type { LocaleKey } from "@/locales";
 import { api } from "@/state/api";
 import { problemText } from "./problem-text";
+import { Select } from "../Select";
 
 const field = "min-w-0 rounded-lg bg-inset px-3 py-2 text-[13px] text-ink outline-none focus:ring-1 focus:ring-accent";
 const KINDS: Record<SecretKind, LocaleKey> = { login: "cofreSecrets.kind.login", card: "cofreSecrets.kind.card", note: "cofreSecrets.kind.note", key: "cofreSecrets.kind.key" };
@@ -151,9 +152,9 @@ export function CofreSecretsPanel() {
           <h3 className="text-[13px] font-medium text-ink">{t("cofreSecrets.add")}</h3>
           <div className="flex gap-2">
             <input className={`${field} flex-1`} aria-label={t("cofreSecrets.name")} placeholder={t("cofreSecrets.name")} value={item.name} onChange={(event) => setItem({ ...item, name: event.target.value })} />
-            <select className={field} aria-label={t("cofreSecrets.kind")} value={item.kind} onChange={(event) => setItem({ ...item, kind: event.target.value as SecretKind })}>
+            <Select aria-label={t("cofreSecrets.kind")} value={item.kind} onChange={(event) => setItem({ ...item, kind: event.target.value as SecretKind })}>
               {(Object.keys(KINDS) as SecretKind[]).map((kind) => <option key={kind} value={kind}>{t(KINDS[kind])}</option>)}
-            </select>
+            </Select>
           </div>
           <input className={field} autoComplete="off" aria-label={t("cofreSecrets.username")} placeholder={t("cofreSecrets.username")} value={item.username} onChange={(event) => setItem({ ...item, username: event.target.value })} />
           <input className={field} type="password" autoComplete="new-password" aria-label={t("cofreSecrets.secret")} placeholder={t("cofreSecrets.secret")} value={item.secret} onChange={(event) => setItem({ ...item, secret: event.target.value })} />
@@ -168,9 +169,9 @@ export function CofreSecretsPanel() {
           <h2 className="mb-2 text-[15px] font-semibold text-ink">{t("cofreSecrets.settings")}</h2>
           <label className="flex items-center gap-2 text-[13px] text-ink">
             {t("cofreSecrets.lockAfter")}
-            <select className={field} value={state.lockMinutes} onChange={(event) => void run(() => post(SECRETS_SETTINGS_ROUTE, { lockMinutes: Number(event.target.value) }))}>
+            <Select value={state.lockMinutes} onChange={(event) => void run(() => post(SECRETS_SETTINGS_ROUTE, { lockMinutes: Number(event.target.value) }))}>
               {LOCK_MINUTES.map((minutes) => <option key={minutes} value={minutes}>{t("cofreSecrets.minutes", { count: minutes })}</option>)}
-            </select>
+            </Select>
           </label>
           <form className="mt-3 flex flex-col gap-2" onSubmit={(event) => submit(event, () => withRecovery(SECRETS_PASSWORD_ROUTE, { password }))}>
             <h3 className="text-[13px] font-medium text-ink">{t("cofreSecrets.changePassword")}</h3>

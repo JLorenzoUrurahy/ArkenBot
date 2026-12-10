@@ -4,6 +4,7 @@ import { DIGESTOR_ROUTE, DIGESTOR_SOURCES, type DigestorSettings, type DigestorS
 import { t } from "@/lib/i18n";
 import { api } from "@/state/api";
 import { problemText } from "./problem-text";
+import { Select } from "../Select";
 
 const field = "min-w-0 rounded-lg bg-inset px-3 py-2 text-[13px] text-ink outline-none focus:ring-1 focus:ring-accent";
 const label = "flex flex-col gap-1 text-[13px] text-ink-secondary";
@@ -39,15 +40,15 @@ export function DigestorPanel() {
       </label>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className={label}>{t("digestor.frequency")}
-          <select className={field} value={draft.frequency} onChange={(event) => set({ frequency: event.target.value as DigestorSettings["frequency"] })}>
+          <Select className="w-full" value={draft.frequency} onChange={(event) => set({ frequency: event.target.value as DigestorSettings["frequency"] })}>
             {(["daily", "weekdays", "weekly"] as const).map((one) => <option key={one} value={one}>{t(FREQUENCY_KEY[one])}</option>)}
-          </select>
+          </Select>
         </label>
         {draft.frequency === "weekly" && (
           <label className={label}>{t("digestor.weekday")}
-            <select className={field} value={draft.weekday} onChange={(event) => set({ weekday: Number(event.target.value) })}>
+            <Select className="w-full" value={draft.weekday} onChange={(event) => set({ weekday: Number(event.target.value) })}>
               {[0, 1, 2, 3, 4, 5, 6].map((day) => <option key={day} value={day}>{WEEKDAY(day)}</option>)}
-            </select>
+            </Select>
           </label>
         )}
         <label className={label}>{t("digestor.at")}

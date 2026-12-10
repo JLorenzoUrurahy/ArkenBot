@@ -5,6 +5,7 @@ import { COFRES_ORGANIZER_ROUTE, type Organizer, type ProjectStatus } from "../.
 import { t } from "@/lib/i18n";
 import { api } from "@/state/api";
 import { problemText } from "./problem-text";
+import { Select } from "../Select";
 
 const field = "min-w-0 rounded-lg bg-inset px-3 py-2 text-[13px] text-ink outline-none focus:ring-1 focus:ring-accent";
 const STATUS_KEY = { active: "cofres.project.active", paused: "cofres.project.paused", done: "cofres.project.done" } as const;
@@ -80,10 +81,10 @@ export function CofresOrganizer({ onOpen }: { onOpen: (path: string) => void }) 
           <input className={field} aria-label={t("cofres.todo.title")} placeholder={t("cofres.todo.title")} value={todo.title} onChange={(event) => setTodo({ ...todo, title: event.target.value })} />
           <div className="flex gap-2">
             <input className={`${field} flex-1`} type="date" aria-label={t("cofres.todo.due")} value={todo.due} onChange={(event) => setTodo({ ...todo, due: event.target.value })} />
-            <select className={`${field} flex-1`} aria-label={t("cofres.todo.project")} value={todo.projectId} onChange={(event) => setTodo({ ...todo, projectId: event.target.value })}>
+            <Select className="flex-1" aria-label={t("cofres.todo.project")} value={todo.projectId} onChange={(event) => setTodo({ ...todo, projectId: event.target.value })}>
               <option value="">{t("cofres.todo.noProject")}</option>
               {data.projects.filter((one) => one.status !== "done").map((one) => <option key={one.id} value={one.id}>{one.name}</option>)}
-            </select>
+            </Select>
           </div>
           <input className={field} aria-label={t("cofres.link")} placeholder={t("cofres.link")} value={todo.link} onChange={(event) => setTodo({ ...todo, link: event.target.value })} />
           <button type="submit" className="ui-button ui-button-primary self-start" disabled={!todo.title.trim()}>{t("common.add")}</button>
@@ -119,9 +120,9 @@ export function CofresOrganizer({ onOpen }: { onOpen: (path: string) => void }) 
                 <span className="block truncate text-[13px] text-ink">{one.name}</span>
                 <span className="block text-[12px] text-ink-secondary">{t("cofres.project.todos", { count: data.todos.filter((todo) => todo.projectId === one.id && !todo.done).length })}</span>
               </span>
-              <select className={field} aria-label={t("cofres.project.status")} value={one.status} onChange={(event) => void change({ action: "update", kind: "project", id: one.id, status: event.target.value as ProjectStatus })}>
+              <Select size="sm" aria-label={t("cofres.project.status")} value={one.status} onChange={(event) => void change({ action: "update", kind: "project", id: one.id, status: event.target.value as ProjectStatus })}>
                 {(["active", "paused", "done"] as const).map((status) => <option key={status} value={status}>{t(STATUS_KEY[status])}</option>)}
-              </select>
+              </Select>
               {linkButton(one.link)}
               {remove("project", one.id)}
             </li>
