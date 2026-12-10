@@ -54,7 +54,7 @@ const clickByText = (selector: string, text: string) =>
     expect(room).toMatchObject({ defaultResponder: { kind: "member", botId: otto.id }, setupCompletedAt: expect.any(Number) });
 
     await page.send("Input.insertText", { text: "What should we plan first?" });
-    for (const type of ["keyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    for (const type of ["keyDown", "keyUp"]) await page.send("Input.dispatchKeyEvent", { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, modifiers: 2 });
     await page.until("/hello from fake claude/.test(document.querySelector('[role=log]')?.textContent ?? '')", 60_000);
     expect(await page.evaluate("document.querySelector('[role=log]').textContent.includes('What should we plan first?')")).toBe(true);
   } finally {
