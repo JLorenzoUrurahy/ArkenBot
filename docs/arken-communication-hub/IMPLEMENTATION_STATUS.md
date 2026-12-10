@@ -47,8 +47,10 @@ plan below only builds what is missing.
 
 ## Baseline tests
 
-The full server and shared suite was run once before any change on this branch, with
-`npx vitest run server shared`. The result is recorded below when the run finishes.
+The full server and shared suite (`npx vitest run server shared`) did not finish in this
+container: it was stopped after 50 minutes. CI's 8 Linux and 8 Windows shards are the
+reference for the full suite. Locally, `server/phone-relay.test.ts` has 2 tests that time out
+with and without this branch's changes; they are not caused by this work.
 
 ## Decisions
 
