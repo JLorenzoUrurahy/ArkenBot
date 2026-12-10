@@ -223,6 +223,8 @@
   "server.channels.noBot": "There is no bot to answer yet.",
   "server.channels.replyFailed": "The bot could not finish its answer. Try again.",
   "server.channels.wrote": "{name} wrote on {channel}",
+  "server.channels.voice.unheard": "I could not hear that voice message. Please send it again or write it.",
+  "server.channels.voice.noTranscriber": "I cannot listen to voice messages yet: add a Groq or OpenAI key in Settings, or write instead.",
   "server.cofres.firstVault": "Main",
   "server.cofres.notes": "Notes",
   "server.cofres.files": "Files",

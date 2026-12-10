@@ -235,6 +235,8 @@
   "server.channels.noBot": "Ainda não há um bot para responder.",
   "server.channels.replyFailed": "O bot não conseguiu terminar a resposta. Tente de novo.",
   "server.channels.wrote": "{name} escreveu no {channel}",
+  "server.channels.voice.unheard": "Não consegui ouvir esse áudio. Mande de novo ou escreva, por favor.",
+  "server.channels.voice.noTranscriber": "Ainda não consigo ouvir áudios: adicione uma chave Groq ou OpenAI em Configurações, ou escreva.",
   "server.cofres.firstVault": "Principal",
   "server.cofres.notes": "Notas",
   "server.cofres.files": "Arquivos",

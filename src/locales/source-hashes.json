@@ -4781,7 +4781,9 @@
       "server.taskBoard.blocked": "055500367ae7313cb1a89e232e72db98a56166f2dd12d579647a72167a111b26",
       "server.taskBoard.ended": "fbd161a1c3351ca5d4abed9c2adb8cf93d140b4b3b76a93a0e6edb797d2c068e",
       "server.taskBoard.assigned": "1e20341cf8d4871f18db2539979a46c803eac887f9e7e9373f004044c69f3d51",
-      "server.taskBoard.overdue": "4188b149c1841c381ac6b76f469f419660c1004b48903cb46b68531b125ebbce"
+      "server.taskBoard.overdue": "4188b149c1841c381ac6b76f469f419660c1004b48903cb46b68531b125ebbce",
+      "server.channels.voice.unheard": "9b3a2d4e6aa83900601d946f9b88183ac2c0717157242c05f15ee30c4e0b56a7",
+      "server.channels.voice.noTranscriber": "19ddcdb4485784b53acd82f09ad89134b3fdf32f43d2f9400be8fbdc88e4e780"
     },
     "es": {
       "chat.emailDraft.title": "5417d0e2131276d438182dab33f3f1930850f2d439752ec9eaac3d3e7d18cf02",
@@ -41810,7 +41812,9 @@
       "serverError.authenticator.notSetUp": "9e5be727b0be972344df5b1af8e60a0163c051b3f5117bd82505fcfd57ef970d",
       "serverError.authenticator.only": "12fe77d784a05bb4cd5875cebe0d861c12c4f16da966001b4acdc8c6a68b240a",
       "activity.tool.team.notify": "f4e2b7734cb9eb5a9637e20154677da36116ec60697dd06f270f050e7b27dd89",
-      "activity.tool.team.writeToContact": "33ed6af6c403988ae02764e650697cf2efea8b28065935ad82ade0920c9e5425"
+      "activity.tool.team.writeToContact": "33ed6af6c403988ae02764e650697cf2efea8b28065935ad82ade0920c9e5425",
+      "server.channels.voice.unheard": "9b3a2d4e6aa83900601d946f9b88183ac2c0717157242c05f15ee30c4e0b56a7",
+      "server.channels.voice.noTranscriber": "19ddcdb4485784b53acd82f09ad89134b3fdf32f43d2f9400be8fbdc88e4e780"
     },
     "zh": {
       "chat.emailDraft.title": "5417d0e2131276d438182dab33f3f1930850f2d439752ec9eaac3d3e7d18cf02",

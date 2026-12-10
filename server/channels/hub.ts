@@ -124,6 +124,8 @@ export interface HubDeps {
   log?: (line: string) => void;
   /** Hands a message that came in to the main bot. */
   inbound?: (message: InboundMessage) => Promise<void>;
+  /** Transcribes a voice note, or null when no speech key is set up (or only one the main bot may not use). */
+  transcriber?: () => ((audio: Buffer, mimetype: string) => Promise<string>) | null;
   /** This server's address on the internet, where Evolution can post incoming WhatsApp messages. */
   publicUrl?: () => string | null;
   /** Milliseconds between polls after Telegram failed; tests make it short. */
@@ -807,9 +809,29 @@ export class ChannelsHub {
       const owner = Boolean(ownerNumber && sameNumber(ownerNumber, message.number));
       const contact = owner ? null : this.data.contacts.find((one) => one.whatsapp && sameNumber(one.whatsapp, message.number)) ?? null;
       const address = owner ? ownerNumber! : contact?.whatsapp ?? message.number;
-      await this.receiveChat("whatsapp", address, message.name, message.text, owner, contact, (text) => api.send(address, text));
+      const answer = (text: string) => api.send(address, text);
+      const text = "text" in message ? message.text : owner || contact ? await this.hear(api, message.voiceId, owner) : { line: "server.channels.voice.unheard" as const };
+      if (typeof text !== "string" && (owner || contact)) {
+        await answer(serverLine(this.deps.language?.(), text.line)).catch(() => undefined);
+        continue;
+      }
+      await this.receiveChat("whatsapp", address, message.name, typeof text === "string" ? text : "🎤", owner, contact, answer);
     }
     return true;
+  }
+
+  /** A voice note's words, marked as heard; or the line telling the sender why it was not. */
+  private async hear(api: EvolutionApi, voiceId: string, owner: boolean): Promise<string | { line: "server.channels.voice.unheard" | "server.channels.voice.noTranscriber" }> {
+    const transcribe = this.deps.transcriber?.() ?? null;
+    if (!transcribe) return { line: owner ? "server.channels.voice.noTranscriber" : "server.channels.voice.unheard" };
+    try {
+      const { audio, mimetype } = await api.media(voiceId);
+      const words = await transcribe(audio, mimetype);
+      return words ? `[voice message, transcribed] ${words}` : { line: "server.channels.voice.unheard" };
+    } catch (error) {
+      this.log(`[channels] a WhatsApp voice note could not be transcribed: ${error instanceof Error ? error.message : String(error)}`);
+      return { line: "server.channels.voice.unheard" };
+    }
   }
 
   /** The line to answer a /start with, or null when its code is unknown or expired. */

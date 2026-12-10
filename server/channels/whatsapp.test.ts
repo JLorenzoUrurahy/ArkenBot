@@ -17,6 +17,7 @@ function fakeEvolution(state = "open") {
     if ((init?.headers as Record<string, string>)?.apikey !== "evo-key") return new Response(JSON.stringify({ response: { message: "Unauthorized" } }), { status: 401 });
     if (!pathname.endsWith("/arken")) return new Response(JSON.stringify({ response: { message: ["instance does not exist"] } }), { status: 404 });
     if (pathname.startsWith("/instance/connectionState/")) return Response.json({ instance: { instanceName: "arken", state } });
+    if (pathname.startsWith("/chat/getBase64FromMediaMessage/")) return Response.json({ base64: Buffer.from("OGG-BYTES").toString("base64"), mimetype: "audio/ogg; codecs=opus" });
     return Response.json({ ok: true });
   }) as typeof fetch;
   return { calls, fetchImpl };
@@ -27,11 +28,14 @@ afterEach(() => {
   for (const hub of hubs.splice(0)) hub.close();
 });
 
-function fixture(publicUrl: string | null = "https://arken.example.com") {
+type Transcriber = (audio: Buffer, mimetype: string) => Promise<string>;
+
+function fixture(publicUrl: string | null = "https://arken.example.com", transcriber: Transcriber | null = null) {
   const dataDir = mkdtempSync(join(tmpdir(), "whatsapp-"));
   const evolution = fakeEvolution();
   const inbound: InboundMessage[] = [];
-  const hub = new ChannelsHub({ dataDir, log: () => {}, fetchImpl: evolution.fetchImpl, publicUrl: () => publicUrl, pushNotice: () => {}, inbound: async (message) => void inbound.push(message) });
+  const hub = new ChannelsHub({ dataDir, log: () => {}, fetchImpl: evolution.fetchImpl, publicUrl: () => publicUrl, pushNotice: () => {}, inbound: async (message) => void inbound.push(message),
+    transcriber: () => transcriber });
   hubs.push(hub);
   return { dataDir, evolution, inbound, hub };
 }
@@ -39,6 +43,10 @@ function fixture(publicUrl: string | null = "https://arken.example.com") {
 const upsert = (jid: string, text: string, extra: Record<string, unknown> = {}) => ({
   event: "messages.upsert", instance: "arken",
   data: { key: { remoteJid: jid, fromMe: false, id: "M1", ...extra }, pushName: "Joao", message: { conversation: text } },
+});
+const voiceNote = (jid: string) => ({
+  event: "messages.upsert", instance: "arken",
+  data: { key: { remoteJid: jid, fromMe: false, id: "VOICE1" }, pushName: "Joao", message: { audioMessage: { mimetype: "audio/ogg; codecs=opus", ptt: true, seconds: 4 } } },
 });
 const secretOf = (f: ReturnType<typeof fixture>) => {
   const hook = f.evolution.calls.find((call) => call.path === "/webhook/set/arken")!.body.webhook as { url: string };
@@ -90,6 +98,39 @@ describe("WhatsApp through Evolution", () => {
     expect(() => f.hub.saveContact({ name: "Bia", whatsapp: "123" })).toThrow("8 to 15 digits");
   });
 
+  it("transcribes a voice note from the person or a contact and hands the words to the main bot", async () => {
+    const heard: { audio: string; mimetype: string }[] = [];
+    const f = fixture(undefined, async (audio, mimetype) => { heard.push({ audio: audio.toString(), mimetype }); return "Marca a reunião às três."; });
+    await f.hub.setWhatsApp({ serverUrl: "https://evo.example.com", apiKey: "evo-key", instance: "arken", ownerNumber: "5511988887777" });
+    f.hub.saveContact({ name: "Ana", whatsapp: "+55 21 97777-6666", canCommand: true });
+    await f.hub.receiveWhatsApp(secretOf(f), voiceNote("5511988887777@s.whatsapp.net"));
+    await f.hub.receiveWhatsApp(secretOf(f), voiceNote("5521977776666@s.whatsapp.net"));
+    expect(f.evolution.calls.filter((call) => call.path === "/chat/getBase64FromMediaMessage/arken").map((call) => call.body))
+      .toEqual([{ message: { key: { id: "VOICE1" } }, convertToMp4: false }, { message: { key: { id: "VOICE1" } }, convertToMp4: false }]);
+    expect(heard).toEqual([{ audio: "OGG-BYTES", mimetype: "audio/ogg; codecs=opus" }, { audio: "OGG-BYTES", mimetype: "audio/ogg; codecs=opus" }]);
+    expect(f.inbound.map((message) => [message.key, message.text])).toEqual([
+      ["whatsapp:5511988887777", "[voice message, transcribed] Marca a reunião às três."],
+      ["whatsapp:5521977776666", "[voice message, transcribed] Marca a reunião às três."],
+    ]);
+  });
+
+  it("tells the sender a voice note was not heard, and never fetches a stranger's", async () => {
+    const none = fixture();
+    await none.hub.setWhatsApp({ serverUrl: "https://evo.example.com", apiKey: "evo-key", instance: "arken", ownerNumber: "5511988887777" });
+    await none.hub.receiveWhatsApp(secretOf(none), voiceNote("5511988887777@s.whatsapp.net"));
+    expect(none.evolution.calls.at(-1)!.body.text).toContain("add a Groq or OpenAI key");
+    await none.hub.receiveWhatsApp(secretOf(none), voiceNote("5521977776666@s.whatsapp.net"));
+    expect(none.evolution.calls.at(-1)!.body.text).toContain("only answers people its owner has linked");
+    expect(none.evolution.calls.some((call) => call.path.startsWith("/chat/"))).toBe(false);
+    expect(none.inbound).toEqual([]);
+
+    const failing = fixture(undefined, async () => { throw new Error("Groq refused the transcription request (429)."); });
+    await failing.hub.setWhatsApp({ serverUrl: "https://evo.example.com", apiKey: "evo-key", instance: "arken", ownerNumber: "5511988887777" });
+    await failing.hub.receiveWhatsApp(secretOf(failing), voiceNote("5511988887777@s.whatsapp.net"));
+    expect(failing.evolution.calls.at(-1)).toEqual({ path: "/message/sendText/arken", body: { number: "5511988887777", text: "I could not hear that voice message. Please send it again or write it." } });
+    expect(failing.inbound).toEqual([]);
+  });
+
   it("forgets everything WhatsApp with Remove", async () => {
     const f = fixture();
     await f.hub.setWhatsApp({ serverUrl: "https://evo.example.com", apiKey: "evo-key", instance: "arken", ownerNumber: "5511988887777" });
@@ -108,6 +149,7 @@ describe("reading Evolution's deliveries", () => {
     expect(readWebhook(upsert("120363000000000000@g.us", "oi"), "arken")).toEqual([]);
     expect(readWebhook(upsert("5511988887777@s.whatsapp.net", "oi"), "other")).toEqual([]);
     expect(readWebhook({ ...upsert("5511988887777@s.whatsapp.net", ""), event: "MESSAGES_UPSERT" }, "arken")).toEqual([]);
+    expect(readWebhook(voiceNote("5511988887777@s.whatsapp.net"), "arken")).toEqual([{ number: "5511988887777", name: "Joao", voiceId: "VOICE1" }]);
   });
 
   it("matches Brazilian mobiles with and without the ninth digit, and cleans what people type", () => {

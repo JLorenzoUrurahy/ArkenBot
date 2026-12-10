@@ -81,3 +81,29 @@ async function transcribe(api: string, key: string, model: string, name: string,
   if (segments.length) return segments;
   return typeof body?.text === "string" && body.text.trim() ? [{ w: body.text.trim(), s: 0, e: 0 }] : [];
 }
+
+/** Plain text of one short recording, such as a voice note, with the person's Groq key, else their OpenAI key. */
+export function recordingTranscriber(keys: SpeechKeys, options: { groq: boolean }, fetchImpl: typeof fetch = fetch): ((audio: Buffer, mimetype: string) => Promise<string>) | null {
+  const own = (value: string | undefined) => value?.trim() || undefined;
+  const groq = options.groq ? own(keys.groq?.key) : undefined;
+  const openai = own(keys.openai?.key);
+  const provider = groq ? { api: own(keys.groq?.url) ?? GROQ_API, key: groq, model: GROQ_MODEL, name: "Groq" }
+    : openai ? { api: OPENAI_API, key: openai, model: OPENAI_MODEL, name: "OpenAI" } : null;
+  if (!provider) return null;
+  return async (audio, mimetype) => {
+    const type = mimetype.split(";")[0]!.trim() || "audio/ogg";
+    const form = new FormData();
+    form.append("file", new Blob([new Uint8Array(audio)], { type }), `voice.${type.split("/")[1]?.replace("mpeg", "mp3") || "ogg"}`);
+    form.append("model", provider.model);
+    form.append("response_format", "json");
+    const response = await fetchImpl(`${provider.api.replace(/\/+$/, "")}/audio/transcriptions`, {
+      method: "POST", redirect: "error", headers: { authorization: `Bearer ${provider.key}` }, body: form, signal: AbortSignal.timeout(90_000),
+    });
+    const body = await response.json().catch(() => null) as { text?: unknown; error?: { message?: unknown } } | null;
+    if (!response.ok) {
+      const said = typeof body?.error?.message === "string" ? ` ${body.error.message.slice(0, 200)}` : "";
+      throw new SpeechRefusal(`${provider.name} refused the transcription request with the key in Settings (${response.status}).${said}`);
+    }
+    return typeof body?.text === "string" ? body.text.trim() : "";
+  };
+}

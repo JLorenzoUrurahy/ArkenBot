@@ -100,6 +100,8 @@
   "server.channels.noBot": "Noch kann kein Bot antworten.",
   "server.channels.replyFailed": "Der Bot konnte seine Antwort nicht beenden. Versuch es noch einmal.",
   "server.channels.wrote": "{name} hat auf {channel} geschrieben",
+  "server.channels.voice.unheard": "Ich konnte diese Sprachnachricht nicht hören. Bitte sende sie noch einmal oder schreib sie.",
+  "server.channels.voice.noTranscriber": "Ich kann Sprachnachrichten noch nicht hören: Füge in den Einstellungen einen Groq- oder OpenAI-Schlüssel hinzu, oder schreib stattdessen.",
   "server.cofres.firstVault": "Haupt",
   "server.cofres.notes": "Notizen",
   "server.cofres.files": "Dateien",

@@ -1,6 +1,7 @@
 // Evolution API v2 (https://doc.evolution-api.com/v2): an instance's apikey header authorizes every call. Incoming
 // messages arrive at the webhook set with /webhook/set as "messages.upsert" events. WhatsApp may name a sender by a
 // linked-device id (…@lid) instead of a number; Evolution 2.3 then gives the number in key.senderPn or key.remoteJidAlt.
+// A voice note arrives as message.audioMessage without its bytes; /chat/getBase64FromMediaMessage returns them by key.id.
 export const DEFAULT_MANAGER_URL = "https://evo.hatidefense.com/manager/login";
 
 export class EvolutionError extends Error {
@@ -11,11 +12,11 @@ export class EvolutionError extends Error {
   }
 }
 
-export interface WhatsAppText {
-  number: string;
-  name: string;
-  text: string;
-}
+/** A message the main bot can read: its text, or the id of a voice note to fetch and transcribe. */
+export type WhatsAppMessage = { number: string; name: string } & ({ text: string } | { voiceId: string });
+
+/** WhatsApp's own limit for a voice note is 16 MB; transcription APIs take up to 25 MB. */
+export const VOICE_NOTE_MAX_BYTES = 16 * 1024 * 1024;
 
 type Fetch = typeof fetch;
 
@@ -89,25 +90,38 @@ export class EvolutionApi {
   async send(number: string, text: string): Promise<void> {
     await this.call("POST", "/message/sendText", { number, text });
   }
+
+  async media(messageId: string): Promise<{ audio: Buffer; mimetype: string }> {
+    const answer = (await this.call("POST", "/chat/getBase64FromMediaMessage", { message: { key: { id: messageId } }, convertToMp4: false })) as { base64?: unknown; mimetype?: unknown } | null;
+    if (typeof answer?.base64 !== "string" || !answer.base64) throw new EvolutionError("Evolution returned no audio for that voice note.", 502);
+    const audio = Buffer.from(answer.base64, "base64");
+    if (audio.length > VOICE_NOTE_MAX_BYTES) throw new EvolutionError("That voice note is too long to transcribe.", 413);
+    return { audio, mimetype: typeof answer.mimetype === "string" ? answer.mimetype : "audio/ogg" };
+  }
 }
 
-/** The text messages in one webhook delivery: private chats only, never the instance's own messages. */
-export function readWebhook(body: unknown, instance: string): WhatsAppText[] {
+/** The text and voice messages in one webhook delivery: private chats only, never the instance's own messages. */
+export function readWebhook(body: unknown, instance: string): WhatsAppMessage[] {
   if (!body || typeof body !== "object") return [];
   const event = body as { event?: unknown; instance?: unknown; data?: unknown };
   if (String(event.event).toLowerCase().replace("_", ".") !== "messages.upsert" || event.instance !== instance) return [];
   const items = Array.isArray(event.data) ? event.data : [event.data];
-  const texts: WhatsAppText[] = [];
+  const texts: WhatsAppMessage[] = [];
   for (const item of items as Array<Record<string, unknown> | null>) {
-    const key = item?.key as { remoteJid?: unknown; remoteJidAlt?: unknown; senderPn?: unknown; fromMe?: unknown } | undefined;
+    const key = item?.key as { id?: unknown; remoteJid?: unknown; remoteJidAlt?: unknown; senderPn?: unknown; fromMe?: unknown } | undefined;
     if (!key || key.fromMe === true || typeof key.remoteJid !== "string") continue;
     const jid = key.remoteJid.endsWith("@lid") ? String(key.senderPn ?? key.remoteJidAlt ?? "") : key.remoteJid;
     if (!jid.endsWith("@s.whatsapp.net")) continue;
     const number = cleanNumber(jid.split("@")[0]!.split(":")[0]!);
-    const message = item?.message as { conversation?: unknown; extendedTextMessage?: { text?: unknown } } | undefined;
-    const text = typeof message?.conversation === "string" ? message.conversation : message?.extendedTextMessage?.text;
-    if (!number || typeof text !== "string" || !text.trim()) continue;
+    const message = item?.message as { conversation?: unknown; extendedTextMessage?: { text?: unknown }; audioMessage?: unknown } | undefined;
+    if (!number) continue;
     const name = typeof item?.pushName === "string" && item.pushName.trim() ? item.pushName.trim().slice(0, 80) : number;
+    if (message?.audioMessage && typeof key.id === "string" && key.id) {
+      texts.push({ number, name, voiceId: key.id });
+      continue;
+    }
+    const text = typeof message?.conversation === "string" ? message.conversation : message?.extendedTextMessage?.text;
+    if (typeof text !== "string" || !text.trim()) continue;
     texts.push({ number, name, text: text.trim() });
   }
   return texts;

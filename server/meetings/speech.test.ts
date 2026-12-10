@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { GROQ_API, OPENAI_API, RELAY_ROTATE_MS, speechSource, SpeechRefusal } from "./speech.ts";
+import { GROQ_API, OPENAI_API, recordingTranscriber, RELAY_ROTATE_MS, speechSource, SpeechRefusal } from "./speech.ts";
 
 const CLOUD = { OMB_CLOUD_VOICE_URL: "https://admin.example.test/api/cloud/services/voice/v1", OMB_CLOUD_VOICE_TOKEN: "omb_voice_relay_token" };
 const ALL_KEYS = { tts: { key: "sk_eleven" }, groq: { key: "gsk_groq" }, openai: { key: "sk-openai" } };
@@ -60,5 +60,36 @@ describe("which speech-to-text a meeting uses", () => {
       (async () => Response.json({ error: { message: "Invalid API Key" } }, { status: 401 })) as unknown as typeof fetch, {});
     if (refused.kind !== "chunks") throw new Error("expected chunks");
     await expect(refused.transcribe(Buffer.from("x"))).rejects.toThrow("Groq refused the transcription request with the key in Settings (401). Invalid API Key");
+  });
+});
+
+describe("transcribing one recording, such as a WhatsApp voice note", () => {
+  it("uses Groq, or OpenAI where Groq is not allowed or has no key, and nothing without a key", () => {
+    expect(recordingTranscriber({}, { groq: true })).toBeNull();
+    expect(recordingTranscriber({ groq: ALL_KEYS.groq }, { groq: false })).toBeNull();
+    expect(recordingTranscriber({ tts: ALL_KEYS.tts }, { groq: true })).toBeNull();
+  });
+
+  it("sends the audio with its type and returns the plain text, to Groq first and to OpenAI for a confidential bot", async () => {
+    const calls: Array<{ url: string; auth: string | null; form: FormData }> = [];
+    const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({ url: String(url), auth: new Headers(init?.headers).get("authorization"), form: init!.body as FormData });
+      return Response.json({ text: " Marca a reunião às três. " });
+    }) as unknown as typeof fetch;
+    const audio = Buffer.from("OGG-BYTES");
+    expect(await recordingTranscriber(ALL_KEYS, { groq: true }, fetchImpl)!(audio, "audio/ogg; codecs=opus")).toBe("Marca a reunião às três.");
+    expect(await recordingTranscriber(ALL_KEYS, { groq: false }, fetchImpl)!(audio, "audio/mpeg")).toBe("Marca a reunião às três.");
+    expect(calls.map((call) => [call.url, call.auth, call.form.get("model"), (call.form.get("file") as File).name, (call.form.get("file") as File).type]))
+      .toEqual([
+        [`${GROQ_API}/audio/transcriptions`, "Bearer gsk_groq", "whisper-large-v3-turbo", "voice.ogg", "audio/ogg"],
+        [`${OPENAI_API}/audio/transcriptions`, "Bearer sk-openai", "whisper-1", "voice.mp3", "audio/mpeg"],
+      ]);
+    expect(Buffer.from(await (calls[0]!.form.get("file") as File).arrayBuffer()).toString()).toBe("OGG-BYTES");
+  });
+
+  it("says which provider refused, and why", async () => {
+    const refusing = (async () => Response.json({ error: { message: "Rate limit reached" } }, { status: 429 })) as unknown as typeof fetch;
+    await expect(recordingTranscriber({ groq: ALL_KEYS.groq }, { groq: true }, refusing)!(Buffer.from("x"), "audio/ogg"))
+      .rejects.toThrow(new SpeechRefusal("Groq refused the transcription request with the key in Settings (429). Rate limit reached"));
   });
 });
