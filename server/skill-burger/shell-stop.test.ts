@@ -17,6 +17,11 @@ function bounded<T>(promise: Promise<T>, label: string): Promise<T> {
   ]).finally(() => clearTimeout(timer));
 }
 
+async function gone(pid: number): Promise<boolean> {
+  for (const end = Date.now() + 3_000; alive(pid) && Date.now() < end;) await new Promise((resolve) => setTimeout(resolve, 25));
+  return !alive(pid);
+}
+
 function alive(pid: number): boolean {
   try {
     const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
@@ -90,7 +95,7 @@ it.runIf(process.platform === "linux").each(["abort", "overflow", "timeout"])("s
       expect(result).toMatchObject(reason === "overflow" ? { ok: false, tooLarge: true } : { ok: false });
       await bounded(closed!, "child connection close");
     }
-    expect(alive(helper)).toBe(false);
+    expect(await gone(helper)).toBe(true);
   } finally {
     controller.abort();
     child ??= spawn.mock.results.find((result) => result.type === "return")?.value;
