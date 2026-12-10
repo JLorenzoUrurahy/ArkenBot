@@ -22,9 +22,12 @@ export function engineName(engine: string): string {
   return names.get(engine) ?? (engine.charAt(0).toUpperCase() + engine.slice(1));
 }
 
+const sameEngines = (a: EngineLimit[], b: EngineLimit[]) => a.length === b.length && JSON.stringify(a) === JSON.stringify(b);
+
 /** A server that predates limit resets answers without engines: that reads as none. */
 export function rememberLimits(next: Partial<EngineLimitsReport> | null | undefined): void {
-  report = { checkedAt: next?.checkedAt ?? 0, engines: Array.isArray(next?.engines) ? next.engines : [] };
+  const engines = Array.isArray(next?.engines) ? next.engines : [];
+  report = { checkedAt: next?.checkedAt ?? 0, engines: report && sameEngines(report.engines, engines) ? report.engines : engines };
   for (const limit of report.engines) names.set(limit.engine, limit.name);
   for (const listener of listeners) listener(report);
 }

@@ -97,11 +97,16 @@ it("a Groq bot lists its tools within the free minute, finds the rest by search,
 
     spentFor = "1m35s";
     const asked = requests.length;
-    const moved = await send("Say hello.");
+    const texts = (messages: any[]) => messages.map((message) => message.text ?? message.tool?.name ?? "");
+    // The refused turn settles first; the backup takes the message over once it has.
+    let moved = await send("Say hello.");
+    for (const deadline = Date.now() + 30_000; !texts(moved.messages).includes("hello from fake claude") && Date.now() < deadline;) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      moved = await control(["wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "60"]);
+    }
     evidence.push({ moved: moved.messages, model: await model() });
     expect(requests.length).toBe(asked + 1);
-    const texts = (messages: any[]) => messages.map((message) => message.text ?? message.tool?.name ?? "");
-    expect(texts(moved.messages).some((text) => text.includes("after hitting the usage limit"))).toBe(true);
+    expect(texts(moved.messages).some((text) => text.includes("after hitting the usage limit")), JSON.stringify(texts(moved.messages))).toBe(true);
     expect(texts(moved.messages)).toContain("hello from fake claude");
     expect((await model()).instanceId).toBe("groq");
     expect((await api("GET", "/api/groq-allowance")).models[0]).toMatchObject({ heldBy: "TPD", heldUntil: expect.any(Number), tokens: { limit: 200000, used: 199500, limitKnown: true } });
