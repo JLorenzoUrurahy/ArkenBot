@@ -51,7 +51,7 @@ export const GroqDriver: ProviderDriver<GroqConfig> = {
   decodeConfig,
   defaultConfig: () => decodeConfig({}),
   async create(input) {
-    const { config } = input;
+    const config = decodeConfig(input.config);
       // A custom host must bring its own credential; the workspace key goes only to its configured endpoint.
     const apiKey = (input.environment.GROQ_API_KEY ??
       (config.url === DEFAULT_URL ? process.env.GROQ_API_KEY : undefined) ?? "").trim();

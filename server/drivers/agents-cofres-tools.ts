@@ -26,7 +26,7 @@ export async function callCofresTool(name: string, args: Json, context: ToolCall
 export const COFRES_TOOL_DEFINITIONS = [
   {
     name: "cofres",
-    description: "The person's Cofres: Obsidian-style Markdown vaults and files (paths like Main/Notes/Plan.md; list without path shows the vaults), and their reminders, to-dos and projects. Files: list, read, write (mode), mkdir, move or copy (to; renames too), delete (30-day trash), search (query). Organizer: agenda lists all; add, update or remove a kind, by id, with fields {title or name, notes, at (ISO time with offset), due (YYYY-MM-DD), done, status, projectId, link (a Cofres path)}. A reminder reaches the person at its time. Main bot only: digest sends the person content (path: a title) within their quiet hours and daily limit; digest_settings reads the Digestor's settings.",
+    description: "The person's Cofres: Markdown vaults (paths like Main/Notes/Plan.md; list without path shows the vaults), and their reminders, to-dos and projects (agenda lists them). write takes mode, move and copy take to, search takes query; delete keeps 30 days in trash. add, update and remove take kind, id and fields {title or name, notes, at (ISO with offset), due (YYYY-MM-DD), done, status, projectId, link}. digest (path: a title) is for the main bot only.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

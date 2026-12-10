@@ -12729,6 +12729,7 @@
   "server.cofreSecrets.title": "Usar um item do Cofre Secrets?",
   "server.cofreSecrets.subtitle": "{bot} quer usar \"{item}\" para: {reason}",
   "activity.tool.team.cofreSecret": "Cofre Secrets",
+  "activity.tool.team.kanban": "Kanban",
   "cofreSecrets.title": "Secrets",
   "cofreSecrets.kind.login": "Login",
   "cofreSecrets.kind.card": "Cartão",

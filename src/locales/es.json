@@ -6973,6 +6973,7 @@
   "cofres.project.done": "Hecho",
   "activity.tool.team.cofres": "Cofres",
   "activity.tool.team.cofreSecret": "Cofre Secrets",
+  "activity.tool.team.kanban": "Kanban",
   "cofreSecrets.title": "Secrets",
   "cofreSecrets.kind.login": "Inicio de sesión",
   "cofreSecrets.kind.card": "Tarjeta",

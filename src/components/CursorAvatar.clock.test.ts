@@ -63,7 +63,7 @@ afterEach(() => {
 const render = (avatars: Array<Partial<ArkenAvatarProps> & { ref?: React.Ref<ArkenAvatarHandle> }>) =>
   act(() => root.render(avatars.map((props, key) => createElement(ArkenAvatar, { key, color: "green", ...props }))));
 const run = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
-const eyePaths = () => [...host.querySelectorAll("svg")].map((svg) => svg.querySelector("g[clip-path] path")!.getAttribute("d"));
+const eyePaths = () => [...host.querySelectorAll("svg")].map((svg) => svg.querySelector("g[clip-path$=\"-clip)\"] path")!.getAttribute("d"));
 const toPath = (ring: Array<[number, number]>) => "M" + ring.map((p) => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + "Z";
 
 describe("CursorAvatar on the shared clock", () => {
@@ -99,7 +99,7 @@ describe("CursorAvatar on the shared clock", () => {
   it("redraws a still mascot when its look changes", () => {
     render([{ state: "idle", animated: false, size: 24, turn: 0 }]);
     run(100);
-    const eye = () => host.querySelector("g[clip-path] path")!.getAttribute("transform");
+    const eye = () => host.querySelector("g[clip-path$=\"-clip)\"] path")!.getAttribute("transform");
     const before = eye();
     render([{ state: "idle", animated: false, size: 24, turn: 40 }]);
     run(100);
