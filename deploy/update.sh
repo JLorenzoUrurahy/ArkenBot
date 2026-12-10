@@ -447,6 +447,9 @@ services:
       OMB_SIGNIN_MEMBER_EMAILS:
       OMB_SIGNIN_SMTP_URL:
       OMB_SIGNIN_SMTP_FROM:
+      # Or send them through Resend (docs/self-hosting.md): its API key, and the sender address.
+      OMB_SIGNIN_RESEND_KEY:
+      OMB_SIGNIN_MAIL_FROM:
       # "1": phones pair by QR through ArkenBot Relay. Sign in once: docker compose exec omb openarkenbot login --relay
       OMB_PHONE_RELAY:
       # The licence, when .env sets it. A license.key in the data folder is read first, and again while the server runs.

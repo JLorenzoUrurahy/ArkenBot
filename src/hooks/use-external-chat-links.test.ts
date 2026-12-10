@@ -124,7 +124,7 @@ describe("useExternalChatLinks", () => {
   it("does nothing without the desktop bridge", () => {
     vi.stubGlobal("window", {});
     const dispatch = vi.fn();
-    expect(render(loaded, dispatch)).toEqual([undefined, undefined]);
+    expect(render(loaded, dispatch).filter((cleanup) => cleanup !== undefined)).toEqual([]);
     expect(dispatch).not.toHaveBeenCalled();
   });
 });

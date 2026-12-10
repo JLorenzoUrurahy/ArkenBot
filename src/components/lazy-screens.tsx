@@ -109,7 +109,7 @@ export const ShareTemplateDialog = lazyScreen("ShareTemplateDialog", async () =>
 export const ImportDialog = lazyScreen("ImportDialog", async () => (await import("./ImportDialog")).ImportDialog);
 export const GrokMoveDialog = lazyScreen("GrokMoveDialog", async () => (await import("./GrokMoveDialog")).GrokMoveDialog);
 export const TeamLibraryPanel = lazyScreen("TeamLibraryPanel", async () => (await import("./TeamLibraryPanel")).TeamLibraryPanel);
-// Only a Team Cloud has the first, and only an admin the second, so no page fetches them ahead.
+// Pages only a Team Cloud, an admin or the ARKEN owner has, so no page fetches them ahead.
 export const TeamFilesPage = lazyScreen("TeamFilesPage", async () => (await import("./team-files/TeamFilesPage")).TeamFilesPage);
 export const CofresPage = lazyScreen("CofresPage", async () => (await import("./cofres/CofresPage")).CofresPage);
 export const PainelPage = lazyScreen("PainelPage", async () => (await import("./painel/PainelPage")).PainelPage);
