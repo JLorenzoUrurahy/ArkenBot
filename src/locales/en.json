@@ -12926,5 +12926,17 @@
   "taskBoard.status.ON_HOLD": "On hold",
   "taskBoard.status.BLOCKED": "Blocked",
   "taskBoard.status.FAILED": "Failed",
-  "taskBoard.status.ARCHIVED": "Archived"
+  "taskBoard.status.ARCHIVED": "Archived",
+  "message.appName": "ARKEN Message",
+  "message.search": "Search conversations",
+  "message.empty": "No conversations yet. Create a bot in the full app to start talking.",
+  "message.noMatch": "No conversation matches.",
+  "message.loading": "Loading conversations…",
+  "message.back": "Back to conversations",
+  "message.room": "Room",
+  "message.bot": "Bot",
+  "message.status.needsYou": "Needs you",
+  "message.status.working": "Working…",
+  "message.status.unread": "New message",
+  "message.enableNotifications": "Turn on notifications"
 }

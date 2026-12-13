@@ -18,14 +18,17 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 const workers = Number(process.env.OMB_VITEST_WORKERS) || 1;
 const page = (file: string) => fileURLToPath(new URL(file, import.meta.url));
 
-/** The window's rail of places loads /rail: rail.html, its own small page, in development as from the server. */
-function railPage(): Plugin {
+/** Pages with an entry of their own, at the address the server gives them: the desktop window's rail of places, and the
+ * phone messenger. The development and preview servers answer those addresses the same way. */
+function ownPages(): Plugin {
   const rewrite: Connect.NextHandleFunction = (req, _res, next) => {
-    if (req.url === "/rail" || req.url?.startsWith("/rail?")) req.url = `/rail.html${req.url.slice("/rail".length)}`;
+    for (const name of ["rail", "message"]) {
+      if (req.url === `/${name}` || req.url?.startsWith(`/${name}?`)) req.url = `/${name}.html${req.url.slice(name.length + 1)}`;
+    }
     next();
   };
   return {
-    name: "rail-page",
+    name: "own-pages",
     configureServer: (server) => void server.middlewares.use(rewrite),
     configurePreviewServer: (server) => void server.middlewares.use(rewrite),
   };
@@ -45,10 +48,10 @@ const include = [
 ];
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), railPage()],
+  plugins: [react(), tailwindcss(), ownPages()],
   build: {
     rollupOptions: {
-      input: { index: page("./index.html"), rail: page("./rail.html") },
+      input: { index: page("./index.html"), rail: page("./rail.html"), message: page("./message.html") },
       output: {
         manualChunks(id) {
           if (/[\\/]src[\\/]locales[\\/]en\.json$/.test(id)) return "locale-en";

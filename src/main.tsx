@@ -21,6 +21,7 @@ import { endedBeforeReload, forgetEndedSession } from "./lib/session-ended";
 import { signInGateShown } from "./lib/sign-in-gate";
 import { startDesktopLaunchMarks } from "./lib/launch-marks";
 import { serverFetch } from "./lib/relay-server";
+import { MESSENGER_PAGE, keepMessengerAfterPairing, messengerTitle } from "./message/messenger-page";
 import "./styles.css";
 
 // Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
@@ -34,7 +35,7 @@ const pageLanguage = loadPageLanguage();
 
 // The app is its own chunk, so these pages don't parse it. Everywhere else its fetch starts now, alongside the session
 // read, instead of after it. A failed fetch renders as a throw, so PageBoundary offers a reload.
-const PAGES_WITHOUT_THE_APP = new Set(["/home", "/pair", "/desktop-viewer", "/local-app"]);
+const PAGES_WITHOUT_THE_APP = new Set(["/home", "/pair", "/desktop-viewer", "/local-app", MESSENGER_PAGE]);
 const loadApp = () => import("./App").catch((error: unknown) => ({ default: (): never => { throw error; } }));
 const appPage = PAGES_WITHOUT_THE_APP.has(location.pathname) ? null : loadApp();
 if (appPage) startDesktopLaunchMarks();
@@ -58,6 +59,7 @@ async function chooseRoot(): Promise<React.ReactNode> {
   const session = await readSessionState();
   if (session.kind === "unauthenticated") {
     await pageLanguage;
+    if (location.pathname === MESSENGER_PAGE) keepMessengerAfterPairing();
     if (session.error === TEAM_LEFT_REFUSAL) {
       signInGateShown("team_left");
       return <TeamLeftPage team={await teamName()} />;
@@ -82,13 +84,18 @@ async function chooseRoot(): Promise<React.ReactNode> {
     await pageLanguage;
     return <LocalAppWindow id={new URLSearchParams(location.search).get("id") ?? ""} />;
   }
+  if (location.pathname === MESSENGER_PAGE) {
+    const { MessageApp } = await import("./message/MessageApp");
+    void loadTheme();
+    return <MessageApp />;
+  }
   const { default: App } = await (appPage ?? loadApp());
   void loadTheme();
   return <App />;
 }
 
 // The window is named before the brand file is asked for: the answer only ever renames it.
-document.title = productName();
+document.title = location.pathname === MESSENGER_PAGE ? messengerTitle() : productName();
 void Promise.all([bootstrapBrand(), chooseRoot(), pageLanguage]).then(([, root]) => {
   createRoot(document.getElementById("root")!).render(<StrictMode><PageBoundary>{root}</PageBoundary></StrictMode>);
 });
