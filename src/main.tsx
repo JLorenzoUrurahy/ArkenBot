@@ -95,7 +95,8 @@ async function chooseRoot(): Promise<React.ReactNode> {
 }
 
 // The window is named before the brand file is asked for: the answer only ever renames it.
-document.title = location.pathname === MESSENGER_PAGE ? messengerTitle() : productName();
+document.title = productName();
+if (location.pathname === MESSENGER_PAGE) document.title = messengerTitle();
 void Promise.all([bootstrapBrand(), chooseRoot(), pageLanguage]).then(([, root]) => {
   createRoot(document.getElementById("root")!).render(<StrictMode><PageBoundary>{root}</PageBoundary></StrictMode>);
 });
