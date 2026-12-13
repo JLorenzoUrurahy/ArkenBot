@@ -18,7 +18,8 @@ import { enableWebPush, webPushOn, webPushSupport } from "@/lib/web-push";
 import { PairPage } from "@/pair/PairPage";
 import { closeInbox, inboxVersion, openInbox, useInboxLoader, useInboxPanel, useInboxReady } from "@/state/inbox";
 import { newChatBot } from "@/state/new-chat";
-import { openBot, StoreProvider, useStore } from "@/state/store";
+import { openBot, StoreProvider } from "@/state/store";
+import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useTeamChats } from "@/state/team-chats";
 import type { Conversation } from "./conversations";
 import { MessageList } from "./MessageList";
@@ -32,31 +33,42 @@ function usePushOffer(): { offered: boolean; enable: () => void } {
   return { offered: !on && webPushSupport() === "ready", enable: () => void enableWebPush().then(setOn, () => setOn(false)) };
 }
 
+function ExternalChatLinks() {
+  useExternalChatLinks(useStoreSelector((state) => state), useStoreDispatch());
+  return null;
+}
+
 function MessageShell() {
-  const { state, dispatch } = useStore();
+  const dispatch = useStoreDispatch();
+  const config = useStoreSelector((state) => state.config);
+  const bots = useStoreSelector((state) => state.bots);
+  const groups = useStoreSelector((state) => state.groups);
+  const hydrated = useStoreSelector((state) => state.hydrated === true);
+  const connected = useStoreSelector((state) => state.connected);
+  const selectedId = useStoreSelector((state) => state.selectedId);
+  const newChat = useStoreSelector((state) => state.newChat);
   const showThreads = useShowThreads();
-  useTeamChats(state.config);
-  useInboxLoader(inboxVersion(state.bots) ?? "");
-  useExternalChatLinks(state, dispatch);
-  useWebPushRefresh(state.hydrated === true);
-  usePageLanguage(effectiveLanguage(useLanguageChoice(), state.config?.language), true);
-  useEffect(() => { document.title = messengerTitle(); }, [state.hydrated]);
+  useTeamChats(config);
+  useInboxLoader(inboxVersion(bots) ?? "");
+  useWebPushRefresh(hydrated);
+  usePageLanguage(effectiveLanguage(useLanguageChoice(), config?.language), true);
+  useEffect(() => { document.title = messengerTitle(); }, [hydrated]);
   const inbox = useInboxPanel();
   const inboxReady = useInboxReady();
   const inboxShown = inbox.open && inboxReady;
   const push = usePushOffer();
 
-  const group = state.groups.find((candidate) => candidate.id === state.selectedId);
-  const bot = group ? undefined : state.bots.find((candidate) => candidate.id === state.selectedId);
-  const shownKey = `${state.selectedId ?? ""}:${(group ?? bot)?.threadId ?? ""}`;
+  const group = groups.find((candidate) => candidate.id === selectedId);
+  const bot = group ? undefined : bots.find((candidate) => candidate.id === selectedId);
+  const shownKey = `${selectedId ?? ""}:${(group ?? bot)?.threadId ?? ""}`;
   const [chatOpen, setChatOpen] = useState(false);
   // Whatever opens a conversation from elsewhere (the inbox, a notification, a link) brings it on screen.
   const lastShown = useRef<string | null>(null);
   useEffect(() => {
-    if (!state.hydrated) return;
+    if (!hydrated) return;
     if (lastShown.current !== null && lastShown.current !== shownKey) { setChatOpen(true); closeInbox(); }
     lastShown.current = shownKey;
-  }, [state.hydrated, shownKey]);
+  }, [hydrated, shownKey]);
 
   usePhoneBack(true, inboxShown || chatOpen ? 1 : 0, () => (inboxShown ? closeInbox() : setChatOpen(false)));
 
@@ -65,11 +77,12 @@ function MessageShell() {
     else dispatch({ type: "select", id: row.id });
     setChatOpen(true);
   };
-  const chatBot = bot && newChatBot(bot, state.newChat);
+  const chatBot = bot && newChatBot(bot, newChat);
   const chat = chatOpen && (group || chatBot);
 
   return <div data-look="app" data-messenger className="mx-auto flex h-full w-full max-w-[480px] flex-col bg-app text-ink">
-    <LiveConnectionStrip connected={state.connected} hydrated={state.hydrated === true} />
+    <ExternalChatLinks />
+    <LiveConnectionStrip connected={connected} hydrated={hydrated} />
     {chat ? <div className="relative flex min-h-0 flex-1">
       <button type="button" data-messenger-back aria-label={t("message.back")} onClick={() => setChatOpen(false)}
         className="absolute start-3 top-3 z-30 flex size-9 items-center justify-center rounded-full border border-hairline bg-card text-ink">
@@ -82,7 +95,7 @@ function MessageShell() {
         {push.offered && <button type="button" data-messenger-push onClick={push.enable} className={ROUND_BUTTON} aria-label={t("message.enableNotifications")} title={t("message.enableNotifications")}><Bell size={20} aria-hidden="true" /></button>}
         <button type="button" data-messenger-inbox onClick={() => openInbox()} className={ROUND_BUTTON} aria-label={t("inbox.panel.title")} title={t("inbox.panel.title")}><Inbox size={20} aria-hidden="true" /></button>
       </header>
-      {state.hydrated ? <MessageList bots={state.bots} groups={state.groups} onOpen={open} /> : <p role="status" className="px-6 py-10 text-center text-[14px] text-ink-secondary">{t("message.loading")}</p>}
+      {hydrated ? <MessageList bots={bots} groups={groups} onOpen={open} /> : <p role="status" className="px-6 py-10 text-center text-[14px] text-ink-secondary">{t("message.loading")}</p>}
     </>}
     {inboxShown && <InboxPanel />}
   </div>;
