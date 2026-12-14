@@ -1,6 +1,7 @@
 import { api } from "@/state/api";
 import { WEB_PUSH_ROUTE, WEB_PUSH_WORKER_PATH, type WebPushAnswer, type WebPushSubscribeBody } from "../../shared/web-push";
 import { finishedNotificationsEnabled, reportNotificationsEnabled } from "./notification-preferences";
+import { MESSENGER_PAGE, onMessengerPage } from "@/message/messenger-page";
 
 /** `needs-install`: an iPhone or iPad gives a site push only once it is on the Home Screen. */
 export type WebPushSupport = "ready" | "needs-install" | "unsupported";
@@ -29,9 +30,17 @@ function subscribeBody(subscription: PushSubscription): WebPushSubscribeBody | n
   return { endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth }, finished: finishedNotificationsEnabled(), reports: reportNotificationsEnabled() };
 }
 
+/** The installed app this page is: the full app or the messenger, each with its own registration and alerts. */
+const pushScope = () => (onMessengerPage() ? MESSENGER_PAGE : "/");
+
+async function ownRegistration(): Promise<ServiceWorkerRegistration | undefined> {
+  const scope = new URL(pushScope(), location.origin).href;
+  const registration = await navigator.serviceWorker.getRegistration(scope);
+  return registration?.scope === scope ? registration : undefined;
+}
+
 async function currentSubscription(): Promise<PushSubscription | null> {
-  const registration = await navigator.serviceWorker.getRegistration(WEB_PUSH_WORKER_PATH);
-  return (await registration?.pushManager.getSubscription()) ?? null;
+  return (await (await ownRegistration())?.pushManager.getSubscription()) ?? null;
 }
 
 /** Whether this browser gets closed-app alerts from this server now. */
@@ -66,7 +75,7 @@ export async function enableWebPush(): Promise<boolean> {
   if (webPushSupport() !== "ready") return false;
   const permission = Notification.permission === "default" ? await Notification.requestPermission() : Notification.permission;
   if (permission !== "granted") return false;
-  const registration = await navigator.serviceWorker.register(WEB_PUSH_WORKER_PATH, { scope: "/" });
+  const registration = await navigator.serviceWorker.register(WEB_PUSH_WORKER_PATH, { scope: pushScope() });
   await navigator.serviceWorker.ready;
   return register(registration);
 }
@@ -80,6 +89,6 @@ export async function disableWebPush(): Promise<void> {
 /** Sends the server this browser's subscription again: after signing in anew, or when one of its switches changed. */
 export async function refreshWebPush(): Promise<void> {
   if (webPushSupport() !== "ready" || Notification.permission !== "granted") return;
-  const registration = await navigator.serviceWorker.getRegistration(WEB_PUSH_WORKER_PATH);
+  const registration = await ownRegistration();
   if (registration && (await registration.pushManager.getSubscription())) await register(registration);
 }

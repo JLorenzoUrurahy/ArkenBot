@@ -12515,5 +12515,7 @@
   "server.github.card.connectInApps": "Connetti GitHub da questa scheda nell'app sul tuo computer, oppure in App.",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "Bacheca attività"
+  "sidebar.nav.taskBoard": "Bacheca attività",
+  "sidebar.nav.flows": "Flussi",
+  "sidebar.nav.mission": "Mission Control"
 }

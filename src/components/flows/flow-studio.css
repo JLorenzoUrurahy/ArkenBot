@@ -1,0 +1,26 @@
+[data-flow-canvas] {
+  --xy-background-color: var(--color-app);
+  --xy-background-pattern-color: var(--color-hairline);
+  --xy-edge-stroke: var(--color-ink-tertiary);
+  --xy-edge-stroke-selected: var(--color-accent);
+  --xy-connectionline-stroke: var(--color-accent);
+  --xy-edge-label-background-color: var(--color-app);
+  --xy-edge-label-color: var(--color-ink-secondary);
+  --xy-handle-background-color: var(--color-ink-secondary);
+  --xy-handle-border-color: var(--color-card);
+  --xy-controls-button-background-color: var(--color-card);
+  --xy-controls-button-background-color-hover: var(--color-raised);
+  --xy-controls-button-color: var(--color-ink);
+  --xy-controls-button-color-hover: var(--color-ink);
+  --xy-controls-button-border-color: var(--color-hairline);
+  --xy-selection-background-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --xy-selection-border: 1px dotted var(--color-accent);
+  --xy-attribution-background-color: transparent;
+}
+
+[data-flow-canvas] .react-flow__node-step {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}

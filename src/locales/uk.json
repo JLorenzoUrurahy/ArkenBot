@@ -4614,5 +4614,7 @@
   "publishedApps.access.owner": "Лише ви",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "Дошка завдань"
+  "sidebar.nav.taskBoard": "Дошка завдань",
+  "sidebar.nav.flows": "Потоки",
+  "sidebar.nav.mission": "Mission Control"
 }

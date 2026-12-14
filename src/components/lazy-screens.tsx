@@ -114,6 +114,8 @@ export const TeamFilesPage = lazyScreen("TeamFilesPage", async () => (await impo
 export const CofresPage = lazyScreen("CofresPage", async () => (await import("./cofres/CofresPage")).CofresPage);
 export const PainelPage = lazyScreen("PainelPage", async () => (await import("./painel/PainelPage")).PainelPage);
 export const TaskBoardPage = lazyScreen("TaskBoardPage", async () => (await import("./task-board/TaskBoardPage")).TaskBoardPage);
+export const FlowStudioPage = lazyScreen("FlowStudioPage", async () => (await import("./flows/FlowStudioPage")).FlowStudioPage);
+export const MissionControlPage = lazyScreen("MissionControlPage", async () => (await import("./mission/MissionControlPage")).MissionControlPage);
 
 // Most opened first: a Cloud page fetches these in this order.
 const SCREENS = [

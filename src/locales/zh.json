@@ -12430,5 +12430,7 @@
   "server.github.card.connectInApps": "请在电脑上的应用中通过此卡片连接 GitHub，或在“应用”中连接。",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "任务看板"
+  "sidebar.nav.taskBoard": "任务看板",
+  "sidebar.nav.flows": "流程",
+  "sidebar.nav.mission": "Mission Control"
 }

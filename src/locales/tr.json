@@ -6429,5 +6429,7 @@
   "publishedApps.access.owner": "Yalnızca sen",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "Görev panosu"
+  "sidebar.nav.taskBoard": "Görev panosu",
+  "sidebar.nav.flows": "Akışlar",
+  "sidebar.nav.mission": "Mission Control"
 }

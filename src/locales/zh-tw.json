@@ -12544,5 +12544,7 @@
   "publishedApps.access.owner": "僅限你自己",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "任務看板"
+  "sidebar.nav.taskBoard": "任務看板",
+  "sidebar.nav.flows": "流程",
+  "sidebar.nav.mission": "Mission Control"
 }

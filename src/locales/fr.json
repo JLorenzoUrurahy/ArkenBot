@@ -4346,5 +4346,7 @@
   "publishedApps.access.owner": "Vous seul",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "Tableau des tâches"
+  "sidebar.nav.taskBoard": "Tableau des tâches",
+  "sidebar.nav.flows": "Flux",
+  "sidebar.nav.mission": "Mission Control"
 }

@@ -28,15 +28,20 @@ self.addEventListener("notificationclick", (event) => {
   const { botId = "", threadId = "" } = event.notification.data ?? {};
   event.waitUntil(
     (async () => {
+      // Each installed app registers this worker for its own address ("/" or "/message"), and a click goes back to it.
+      const appPath = new URL(self.registration.scope).pathname;
       const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      const page = pages.find((candidate) => new URL(candidate.url).origin === self.location.origin);
+      const page = pages.find((candidate) => {
+        const url = new URL(candidate.url);
+        return url.origin === self.location.origin && url.pathname.startsWith(appPath);
+      });
       if (page) {
         await page.focus();
         page.postMessage({ type: "openarkenbot:web-push-open", botId, threadId });
         return;
       }
       const query = threadId ? `?thread=${encodeURIComponent(threadId)}${botId ? `&bot=${encodeURIComponent(botId)}` : ""}` : "";
-      await self.clients.openWindow(`/${query}`);
+      await self.clients.openWindow(`${appPath}${query}`);
     })(),
   );
 });

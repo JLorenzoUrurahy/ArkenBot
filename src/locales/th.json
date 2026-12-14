@@ -12491,5 +12491,7 @@
   "server.github.card.connectInApps": "เชื่อมต่อ GitHub จากการ์ดนี้ในแอปบนคอมพิวเตอร์ หรือในแอป",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "บอร์ดงาน"
+  "sidebar.nav.taskBoard": "บอร์ดงาน",
+  "sidebar.nav.flows": "โฟลว์",
+  "sidebar.nav.mission": "Mission Control"
 }
