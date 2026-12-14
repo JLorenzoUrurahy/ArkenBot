@@ -9,13 +9,13 @@ import { createFlowRoutes } from "./flows.ts";
 
 const auth: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 
-function routes() {
+function routes(reply: (prompt: string) => string = (prompt) => `reply to ${prompt}`) {
   const manager = new FlowManager({
     file: join(mkdtempSync(join(tmpdir(), "flow-routes-")), "flows.json"),
     botExists: (id) => id === "pepper",
-    runBot: async (_bot, prompt) => ({ ok: true, text: `reply to ${prompt}` }),
+    runBot: async (_bot, prompt) => ({ ok: true, text: reply(prompt) }),
   });
-  return createFlowRoutes(() => manager);
+  return createFlowRoutes(() => manager, () => [{ id: "pepper", name: "Pepper" }]);
 }
 
 const flow = {
@@ -51,5 +51,26 @@ describe("flow routes", () => {
       .toMatchObject({ status: 400, body: { problems: ["a step or an edge is not in a known shape"] } });
     expect(await callRoute(handler, { auth, method: "POST", path: "/api/flow-runs/none/answer", body: { approved: "yes" } })).toMatchObject({ status: 400 });
     expect(await callRoute(handler, { auth, method: "GET", path: "/api/flow-runs/none" })).toMatchObject({ status: 404 });
+  });
+
+  it("drafts a flow from a description through a bot and checks it", async () => {
+    let asked = "";
+    const handler = routes((prompt) => {
+      asked = prompt;
+      return "```json\n" + JSON.stringify({ ...flow, name: "Rascunho", nodes: [...flow.nodes, { id: "x", kind: "shell" }] }) + "\n```";
+    });
+    const drafted = await callRoute(handler, { auth, method: "POST", path: "/api/flows/draft", body: { botId: "pepper", description: "Pergunte ao Pepper" } });
+    expect(asked).toContain("- pepper: Pepper");
+    expect(drafted.status).toBe(200);
+    expect(drafted.body).toMatchObject({ draft: { name: "Rascunho" }, problems: ["some steps or edges were not in a known shape and were left out"] });
+    expect((drafted.body as { draft: { nodes: unknown[] } }).draft.nodes).toHaveLength(3);
+  });
+
+  it("answers a draft the bot could not give with what went wrong", async () => {
+    expect(await callRoute(routes(() => "no idea"), { auth, method: "POST", path: "/api/flows/draft", body: { botId: "pepper", description: "x" } }))
+      .toMatchObject({ status: 422, body: { problems: ["the bot's reply had no flow in it"] } });
+    expect(await callRoute(routes(), { auth, method: "POST", path: "/api/flows/draft", body: { botId: "ghost", description: "x" } }))
+      .toMatchObject({ status: 422, body: { problems: ["that bot is not here"] } });
+    expect(await callRoute(routes(), { auth, method: "POST", path: "/api/flows/draft", body: { botId: "pepper", description: "" } })).toMatchObject({ status: 400 });
   });
 });

@@ -1,19 +1,21 @@
 //   GET    /api/flows                       →  {flows}
 //   POST   /api/flows        {id?, name, nodes, edges}  →  {flow} | 400 {problems}
 //   DELETE /api/flows/:id                   →  {deleted}
+//   POST   /api/flows/draft  {botId, description}  →  {draft, problems} | 422 {problems}
 //   POST   /api/flows/:id/run   {input}     →  {run} | 400 {problems}
 //   GET    /api/flow-runs?flowId=           →  {runs}
 //   GET    /api/flow-runs/:id               →  {run}
 //   POST   /api/flow-runs/:id/answer  {approved}  →  {run}
 //   POST   /api/flow-runs/:id/cancel        →  {run}
-import type { FlowEdge, FlowNode } from "../../shared/flows.ts";
+import { COPILOT_DESCRIPTION_MAX, copilotPrompt, copilotReply } from "../../shared/flow-copilot.ts";
+import { FLOW_LIMITS, flowProblems, type FlowEdge, type FlowNode } from "../../shared/flows.ts";
 import type { FlowManager } from "../flows/flow-manager.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 const BODY_MAX = 512_000;
 
 /** Not in CLIENT_ALLOW (server/request-auth.ts): only the owner and admins build or run flows. */
-export function createFlowRoutes(flows: () => FlowManager | null): RouteHandler {
+export function createFlowRoutes(flows: () => FlowManager | null, bots: () => { id: string; name: string }[] = () => []): RouteHandler {
   return async ({ req, res, path, method, url, json, readBody }) => {
     if (!path.startsWith("/api/flow")) return PASS;
     const manager = flows();
@@ -38,6 +40,17 @@ export function createFlowRoutes(flows: () => FlowManager | null): RouteHandler 
       if (nodes.length !== draft.nodes.length || edges.length !== draft.edges.length) return json(res, 400, { problems: ["a step or an edge is not in a known shape"] });
       const saved = manager.saveFlow({ id: draft.id as string | undefined, name: draft.name, nodes, edges });
       return "flow" in saved ? json(res, 200, saved) : json(res, 400, saved);
+    }
+    if (path === "/api/flows/draft" && method === "POST") {
+      const ask = await body();
+      const botId = ask?.botId, description = ask?.description;
+      if (typeof botId !== "string" || typeof description !== "string" || !description.trim() || description.length > COPILOT_DESCRIPTION_MAX) {
+        return json(res, 400, { problems: [`expected {botId, description} with a description of 1 to ${COPILOT_DESCRIPTION_MAX} characters`] });
+      }
+      const answer = await manager.ask(botId, copilotPrompt(description.trim(), bots()), "Flow draft");
+      if (!answer.ok) return json(res, 422, { problems: [answer.error ?? "the bot did not answer"] });
+      const [status, reply] = readDraft(copilotReply(answer.text));
+      return json(res, status, reply);
     }
     const flowMatch = path.match(/^\/api\/flows\/([\w-]+)(\/run)?$/);
     if (flowMatch && !flowMatch[2] && method === "DELETE") return json(res, 200, { deleted: manager.deleteFlow(flowMatch[1]) });
@@ -65,6 +78,17 @@ export function createFlowRoutes(flows: () => FlowManager | null): RouteHandler 
     }
     return PASS;
   };
+}
+
+function readDraft(value: unknown): [200, { draft: { name: string; nodes: FlowNode[]; edges: FlowEdge[] }; problems: string[] }] | [422, { problems: string[] }] {
+  const shape = value && typeof value === "object" ? (value as Record<string, unknown>) : null;
+  if (!shape || !Array.isArray(shape.nodes) || !Array.isArray(shape.edges)) return [422, { problems: ["the bot's reply had no flow in it"] }];
+  const nodes = shape.nodes.slice(0, FLOW_LIMITS.nodes).map(toNode).filter((node) => node !== null);
+  const edges = shape.edges.map(toEdge).filter((edge) => edge !== null);
+  const name = typeof shape.name === "string" && shape.name.trim() ? shape.name.trim().slice(0, FLOW_LIMITS.name) : "Flow draft";
+  const draft = { name, nodes, edges };
+  const dropped = nodes.length !== shape.nodes.length || edges.length !== shape.edges.length ? ["some steps or edges were not in a known shape and were left out"] : [];
+  return [200, { draft, problems: [...dropped, ...flowProblems(draft)] }];
 }
 
 function toNode(value: unknown): FlowNode | null {

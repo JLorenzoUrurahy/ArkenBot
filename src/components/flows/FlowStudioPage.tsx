@@ -12,6 +12,7 @@ import { Select } from "../Select";
 import { FIELD } from "../task-board/TaskBoardDialogs";
 import { TOOL_PAGE_TITLE, ToolPage, ToolPageActions, ToolPageHeader } from "../ToolPageShell";
 import { arrange, blankFlow, fromCanvas, joinSteps, newStep, toCanvas, type FlowDraft, type StepNode } from "./flow-graph";
+import { FlowCopilot, type CopilotDraft } from "./FlowCopilot";
 import { FlowRunCard } from "./FlowRuns";
 import { BotNames, branchLabel, StepCard, stepKindLabel } from "./StepCard";
 import { StepInspector } from "./StepInspector";
@@ -93,6 +94,11 @@ function FlowStudio() {
     const made = newStep(kind, nodes.map((node) => node.id), { x: 0, y: lowest + 150 });
     setNodes((now) => [...now.map((node) => ({ ...node, selected: false })), ...toCanvas({ nodes: [made], edges: [] }).nodes.map((node) => ({ ...node, selected: true }))]);
     setSelected(made.id);
+  };
+  const takeDraft = (made: CopilotDraft, found: string[]) => {
+    const placed = arrange(made.nodes, made.edges);
+    open({ name: made.name, nodes: made.nodes.map((node) => ({ ...node, at: placed.get(node.id) })), edges: made.edges });
+    setProblems(found);
   };
   const tidy = () => {
     const current = fromCanvas(draft, nodes, edges);
@@ -185,6 +191,7 @@ function FlowStudio() {
           <label className="flex flex-col gap-1 text-[12px] font-medium text-ink-secondary">{t("flows.name")}
             <input dir="auto" className={FIELD} data-flow-name="" value={draft.name} maxLength={120} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
           </label>
+          <FlowCopilot bots={bots} onDraft={takeDraft} />
           {problems.length > 0 && (
             <ul role="alert" data-flow-problems="" className="flex list-disc flex-col gap-0.5 ps-4 text-[12px] text-danger">
               {problems.map((one) => <li key={one}>{one}</li>)}

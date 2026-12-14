@@ -13034,5 +13034,12 @@
   "mission.capabilities.all": "Todas",
   "mission.capabilities.limited": "Limitadas ({count} grupos desligados)",
   "mission.capabilities.confidential": "Sigiloso",
-  "mission.capabilities.legend": "Somente leitura: só parte das ferramentas do servidor ou só leitura no app. Bloqueado: desligado para este bot ou para todos."
+  "mission.capabilities.legend": "Somente leitura: só parte das ferramentas do servidor ou só leitura no app. Bloqueado: desligado para este bot ou para todos.",
+  "flows.copilot.title": "Copilot",
+  "flows.copilot.describe": "Descreva o fluxo",
+  "flows.copilot.example": "Quando eu mandar um tema, o Scout pesquisa, o Pepper escreve um resumo e eu aprovo antes de salvar.",
+  "flows.copilot.bot": "Bot que monta o rascunho",
+  "flows.copilot.go": "Montar rascunho",
+  "flows.copilot.working": "Montando…",
+  "flows.copilot.note": "O rascunho abre aqui sem salvar. Confira cada etapa antes de salvar ou executar."
 }

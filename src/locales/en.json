@@ -13034,5 +13034,12 @@
   "mission.capabilities.all": "All",
   "mission.capabilities.limited": "Limited ({count} groups off)",
   "mission.capabilities.confidential": "Confidential",
-  "mission.capabilities.legend": "Read only: some of the server's tools or only reading in the app. Blocked: off for this bot or for everyone."
+  "mission.capabilities.legend": "Read only: some of the server's tools or only reading in the app. Blocked: off for this bot or for everyone.",
+  "flows.copilot.title": "Copilot",
+  "flows.copilot.describe": "Describe the flow",
+  "flows.copilot.example": "When I send a topic, Scout researches it, Pepper writes a summary, and I approve before it is saved.",
+  "flows.copilot.bot": "Bot that drafts it",
+  "flows.copilot.go": "Draft the flow",
+  "flows.copilot.working": "Drafting…",
+  "flows.copilot.note": "The draft opens here unsaved. Check each step before you save or run it."
 }

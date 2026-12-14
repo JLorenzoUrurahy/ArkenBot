@@ -62,6 +62,12 @@ export class FlowManager {
     return found && structuredClone(found.run);
   }
 
+  /** One bot turn outside any run, on a conversation of its own titled `title`. */
+  ask(botId: string, prompt: string, title: string): Promise<BotStepResult> {
+    if (!this.options.botExists(botId)) return Promise.resolve({ ok: false, text: "", error: "that bot is not here" });
+    return this.options.runBot(botId, prompt, title, () => {});
+  }
+
   /** Saves a new flow, or replaces the one with `draft.id`; the problems that stop it otherwise. */
   saveFlow(draft: FlowDraft): { flow: Flow } | { problems: string[] } {
     if (this.unreadable) return { problems: ["flows.json cannot be read, so nothing can be saved"] };
