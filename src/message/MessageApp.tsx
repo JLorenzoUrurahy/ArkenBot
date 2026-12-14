@@ -22,6 +22,7 @@ import { useTeamChats } from "@/state/team-chats";
 import type { Conversation } from "./conversations";
 import { MessageChat, shownInMessenger } from "./MessageChat";
 import { MessageFiles } from "./MessageFiles";
+import { FlowsButton, MessageFlowLauncher, useFlowRuns, WaitingFlows } from "./MessageFlows";
 import { MessageList } from "./MessageList";
 import "./messenger.css";
 import { messengerTitle } from "./messenger-page";
@@ -64,6 +65,8 @@ function MessageShell() {
   const shownKey = `${selectedId ?? ""}:${(group ?? bot)?.threadId ?? ""}`;
   const [chatOpen, setChatOpen] = useState(false);
   const [filesOpen, setFilesOpen] = useState(false);
+  const [flowsOpen, setFlowsOpen] = useState(false);
+  const flowRuns = useFlowRuns(hydrated);
   // Whatever opens a conversation from elsewhere (the inbox, a notification, a link) brings it on screen.
   const lastShown = useRef<string | null>(null);
   useEffect(() => {
@@ -72,7 +75,8 @@ function MessageShell() {
     lastShown.current = shownKey;
   }, [hydrated, shownKey]);
 
-  usePhoneBack(true, (inboxShown || chatOpen ? 1 : 0) + (filesOpen ? 1 : 0), () => (inboxShown ? closeInbox() : filesOpen ? setFilesOpen(false) : setChatOpen(false)));
+  usePhoneBack(true, (inboxShown || chatOpen || flowsOpen ? 1 : 0) + (filesOpen ? 1 : 0),
+    () => (inboxShown ? closeInbox() : filesOpen ? setFilesOpen(false) : flowsOpen ? setFlowsOpen(false) : setChatOpen(false)));
 
   const open = (row: Conversation) => {
     if (row.bot) openBot(dispatch, row.bot, showThreads);
@@ -92,12 +96,15 @@ function MessageShell() {
     {chat && target && filesOpen ? <MessageFiles title={(group ?? chatBot)?.name ?? ""} threadId={(group ?? (chatBot && currentTaskBot(chatBot)))?.threadId ?? ""}
       messages={(group ? group.messages : chatBot ? visibleMessages(currentTaskBot(chatBot)) : []).filter(shownInMessenger)} onBack={() => setFilesOpen(false)} />
       : chat && target ? <MessageChat key={(group ?? chatBot)?.id} target={target} onBack={back} onFiles={() => setFilesOpen(true)} />
+      : flowsOpen ? <MessageFlowLauncher runs={flowRuns.runs} onBack={() => setFlowsOpen(false)} onChanged={() => void flowRuns.reload()} />
       : <>
         <header className="flex shrink-0 items-center gap-1 bg-[var(--messenger-brand)] pb-3 pe-2 ps-4 pt-[max(env(safe-area-inset-top),12px)] text-[var(--messenger-brand-ink)]">
           <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold">{messengerTitle()}</h1>
           {push.offered && <button type="button" data-messenger-push onClick={push.enable} className={ROUND_BUTTON} aria-label={t("message.enableNotifications")} title={t("message.enableNotifications")}><Bell size={20} aria-hidden="true" /></button>}
+          {flowRuns.allowed && <FlowsButton onClick={() => setFlowsOpen(true)} />}
           <button type="button" data-messenger-inbox onClick={() => openInbox()} className={ROUND_BUTTON} aria-label={t("inbox.panel.title")} title={t("inbox.panel.title")}><Inbox size={20} aria-hidden="true" /></button>
         </header>
+        {flowRuns.allowed && <WaitingFlows runs={flowRuns.runs} onChanged={() => void flowRuns.reload()} />}
         {hydrated ? <MessageList bots={bots} groups={groups} onOpen={open} /> : <p role="status" className="px-6 py-10 text-center text-[14px] text-[var(--messenger-muted)]">{t("message.loading")}</p>}
       </>}
     {inboxShown && <InboxPanel />}

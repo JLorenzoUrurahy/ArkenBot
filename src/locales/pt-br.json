@@ -13041,5 +13041,10 @@
   "flows.copilot.bot": "Bot que monta o rascunho",
   "flows.copilot.go": "Montar rascunho",
   "flows.copilot.working": "Montando…",
-  "flows.copilot.note": "O rascunho abre aqui sem salvar. Confira cada etapa antes de salvar ou executar."
+  "flows.copilot.note": "O rascunho abre aqui sem salvar. Confira cada etapa antes de salvar ou executar.",
+  "message.flows.waiting": "Fluxos aguardando você",
+  "message.flows.answerFailed": "Não deu para enviar sua resposta. Confira a conexão e tente de novo.",
+  "message.flows.none": "Nenhum fluxo ainda. Monte um em Fluxos, no computador.",
+  "message.flows.run": "Executar",
+  "message.flows.runFailed": "Não deu para iniciar o fluxo. Confira a conexão e tente de novo."
 }

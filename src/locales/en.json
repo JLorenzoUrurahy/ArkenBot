@@ -13041,5 +13041,10 @@
   "flows.copilot.bot": "Bot that drafts it",
   "flows.copilot.go": "Draft the flow",
   "flows.copilot.working": "Drafting…",
-  "flows.copilot.note": "The draft opens here unsaved. Check each step before you save or run it."
+  "flows.copilot.note": "The draft opens here unsaved. Check each step before you save or run it.",
+  "message.flows.waiting": "Flows waiting for you",
+  "message.flows.answerFailed": "Couldn't send your answer. Check your connection and try again.",
+  "message.flows.none": "No flows yet. Build one in Flows on the computer.",
+  "message.flows.run": "Run",
+  "message.flows.runFailed": "Couldn't start the flow. Check your connection and try again."
 }

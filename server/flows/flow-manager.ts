@@ -14,7 +14,8 @@ export interface FlowManagerOptions {
   /** Runs one bot turn on a conversation of its own and settles with its reply. */
   runBot(botId: string, prompt: string, title: string, onThread: (threadId: string) => void): Promise<BotStepResult>;
   botExists(botId: string): boolean;
-  onRun?(run: FlowRun): void;
+  /** Called with a copy of the run and the flow it runs, on every change to the run. */
+  onRun?(run: FlowRun, flow: Flow): void;
   now?: () => number;
 }
 
@@ -223,7 +224,7 @@ export class FlowManager {
 
   private changed(stored: StoredRun): void {
     this.save();
-    this.options.onRun?.(structuredClone(stored.run));
+    this.options.onRun?.(structuredClone(stored.run), stored.flow);
   }
 
   private evict(): void {
