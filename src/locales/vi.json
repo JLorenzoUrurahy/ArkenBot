@@ -6610,5 +6610,7 @@
   "publishedApps.access.owner": "Chỉ bạn",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "Bảng công việc"
+  "sidebar.nav.taskBoard": "Bảng công việc",
+  "sidebar.nav.flows": "Luồng",
+  "sidebar.nav.mission": "Mission Control"
 }

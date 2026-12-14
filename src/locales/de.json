@@ -4780,5 +4780,7 @@
   "server.taskBoard.blocked": "[Aufgabenboard] \"{card}\" auf {board} ist BLOCKIERT ({by}): {blockers}. Karte {id}: sieh nach, was sie freigibt, mit kanban get, kanban comment oder kanban assign.",
   "server.taskBoard.ended": "[Aufgabenboard] {by} hat \"{card}\" auf {board} nach {status} verschoben. Karte {id}.",
   "server.taskBoard.assigned": "[Aufgabenboard] {by} hat dir \"{card}\" auf {board} gegeben ({status}). Karte {id}: lies sie mit kanban get und bring sie mit kanban move weiter.",
-  "server.taskBoard.overdue": "[Aufgabenboard] \"{card}\" auf {board} hat die Frist in {status} überschritten (fällig {due}). Karte {id}: bring sie weiter oder sag mit kanban comment, warum nicht."
+  "server.taskBoard.overdue": "[Aufgabenboard] \"{card}\" auf {board} hat die Frist in {status} überschritten (fällig {due}). Karte {id}: bring sie weiter oder sag mit kanban comment, warum nicht.",
+  "sidebar.nav.flows": "Abläufe",
+  "sidebar.nav.mission": "Mission Control"
 }

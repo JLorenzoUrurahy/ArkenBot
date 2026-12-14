@@ -20,7 +20,7 @@ function routes() {
 
 const flow = {
   name: "Ask Pepper",
-  nodes: [{ id: "start", kind: "start" }, { id: "ask", kind: "bot", botId: "pepper", prompt: "{{input}}", extra: "dropped" }, { id: "end", kind: "end" }],
+  nodes: [{ id: "start", kind: "start" }, { id: "ask", kind: "bot", botId: "pepper", prompt: "{{input}}", extra: "dropped" }, { id: "end", kind: "end", at: { x: 40, y: 200 } }],
   edges: [{ from: "start", to: "ask" }, { from: "ask", to: "end" }],
 };
 
@@ -31,10 +31,17 @@ describe("flow routes", () => {
     expect(saved.status).toBe(200);
     const id = (saved.body as { flow: { id: string; nodes: object[] } }).flow.id;
     expect((saved.body as { flow: { nodes: object[] } }).flow.nodes[1]).toEqual({ id: "ask", kind: "bot", botId: "pepper", prompt: "{{input}}" });
+    expect((saved.body as { flow: { nodes: object[] } }).flow.nodes[2]).toEqual({ id: "end", kind: "end", at: { x: 40, y: 200 } });
     const started = await callRoute(handler, { auth, method: "POST", path: `/api/flows/${id}/run`, body: { input: "hi" } });
     const runId = (started.body as { run: { id: string } }).run.id;
     await vi.waitFor(async () => expect(((await callRoute(handler, { auth, method: "GET", path: `/api/flow-runs/${runId}` })).body as { run: { output?: string } }).run.output).toBe("reply to hi"));
     expect(((await callRoute(handler, { auth, method: "GET", path: `/api/flow-runs?flowId=${id}` })).body as { runs: unknown[] }).runs).toHaveLength(1);
+  });
+
+  it("drops a position that is not two finite numbers", async () => {
+    const handler = routes();
+    const saved = await callRoute(handler, { auth, method: "POST", path: "/api/flows", body: { ...flow, nodes: [{ id: "start", kind: "start", at: { x: "1", y: 2 } }, ...flow.nodes.slice(1)] } });
+    expect((saved.body as { flow: { nodes: object[] } }).flow.nodes[0]).toEqual({ id: "start", kind: "start" });
   });
 
   it("answers a malformed flow, an unknown step kind and a bad answer with what is wrong", async () => {

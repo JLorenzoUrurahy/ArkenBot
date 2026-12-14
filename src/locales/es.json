@@ -7077,5 +7077,7 @@
   "digestor.source.notices": "Avisos de los bots",
   "digestor.connectHint": "Gmail y Google Calendar entran por Conectar apps; sin ellos el resumen usa el resto.",
   "digestor.saved": "Guardado.",
-  "digestor.status": "Último resumen: {last} · {sent} de {limit} mensajes hoy"
+  "digestor.status": "Último resumen: {last} · {sent} de {limit} mensajes hoy",
+  "sidebar.nav.flows": "Flujos",
+  "sidebar.nav.mission": "Mission Control"
 }

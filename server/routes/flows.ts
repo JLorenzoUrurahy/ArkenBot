@@ -68,6 +68,17 @@ export function createFlowRoutes(flows: () => FlowManager | null): RouteHandler 
 }
 
 function toNode(value: unknown): FlowNode | null {
+  const node = toStep(value);
+  if (!node) return null;
+  const at = (value as { at?: unknown }).at;
+  if (at && typeof at === "object") {
+    const { x, y } = at as Record<string, unknown>;
+    if (typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y)) return { ...node, at: { x, y } };
+  }
+  return node;
+}
+
+function toStep(value: unknown): FlowNode | null {
   if (!value || typeof value !== "object") return null;
   const node = value as Record<string, unknown>;
   const id = node.id;

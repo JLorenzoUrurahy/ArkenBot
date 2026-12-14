@@ -8,13 +8,20 @@ export interface Flow {
   updatedAt: number;
 }
 
+/** Where the Flow Studio draws a step; a run ignores it. */
+export interface FlowPoint {
+  x: number;
+  y: number;
+}
+
 /** `{{input}}` is the run's input and `{{<node id>}}` a finished step's output, in every text a step takes. */
-export type FlowNode =
+export type FlowNode = (
   | { id: string; kind: "start" }
   | { id: string; kind: "bot"; botId: string; prompt: string }
   | { id: string; kind: "condition"; text: string; contains: string }
   | { id: string; kind: "approval"; question: string }
-  | { id: string; kind: "end"; output?: string };
+  | { id: string; kind: "end"; output?: string }
+) & { at?: FlowPoint };
 
 export type FlowNodeKind = FlowNode["kind"];
 

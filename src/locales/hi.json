@@ -4198,5 +4198,7 @@
   "publishedApps.access.owner": "केवल आप",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "टास्क बोर्ड"
+  "sidebar.nav.taskBoard": "टास्क बोर्ड",
+  "sidebar.nav.flows": "फ़्लो",
+  "sidebar.nav.mission": "Mission Control"
 }

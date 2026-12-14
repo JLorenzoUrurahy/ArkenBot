@@ -8464,5 +8464,7 @@
   "publishedApps.access.owner": "自分のみ",
   "sidebar.nav.cofres": "Cofres",
   "sidebar.nav.painel": "Painel",
-  "sidebar.nav.taskBoard": "タスクボード"
+  "sidebar.nav.taskBoard": "タスクボード",
+  "sidebar.nav.flows": "フロー",
+  "sidebar.nav.mission": "Mission Control"
 }
