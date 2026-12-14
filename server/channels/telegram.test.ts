@@ -151,6 +151,20 @@ describe("the main bot's inbox for chat channels", () => {
   }
   const ana = { id: "c1", name: "Ana", email: null, telegram: "55", whatsapp: null, canCommand: false, sendFreely: false };
 
+  it("gives a spoken message to the main bot on a thread of its own and hands each turn's answer back in order", async () => {
+    const f = inboxFixture();
+    const answers: (string[] | null)[] = [];
+    expect(await f.inbox.listen({ key: "voice:siri", source: "Siri", text: "lembra de mim", answered: (said) => void answers.push(said) })).toBe(true);
+    await f.inbox.listen({ key: "voice:siri", source: "Siri", text: "e amanhã?", answered: (said) => void answers.push(said && ["2nd", ...said]) });
+    expect(f.turns.map((turn) => turn.threadId)).toEqual(["th_1", "th_1"]);
+    expect(f.turns[0]).toMatchObject({ owner: true, text: expect.stringMatching(/^\[Siri · spoken by the person\..*20 words\.\]\nlembra de mim$/) });
+    f.lines.set("th_1", [{ role: "bot", kind: "text", text: "Anotado.", turnId: "u1" }]);
+    await f.inbox.turnEnded({ threadId: "th_1", turnId: "u1", ok: true });
+    await f.inbox.turnEnded({ threadId: "th_1", turnId: "u2", ok: false });
+    expect(answers).toEqual([["Anotado."], null]);
+    expect(f.replies).toEqual([]);
+  });
+
   it("gives each chat one thread with the main bot and sends the turn's answer back", async () => {
     const f = inboxFixture();
     await f.inbox.deliver({ key: "telegram:42", channel: "telegram", name: "Joao", contact: null, text: "hi" });

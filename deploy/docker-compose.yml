@@ -60,6 +60,8 @@ services:
       # The licence, when .env sets it. A license.key in the data folder (/data/.openarkenbot)
       # is read first, and both are read again while the server runs.
       OMB_LICENSE_KEY:
+      # POST /inbox (a Siri shortcut, a ring) is on only when .env sets this token.
+      ARK_INBOX_TOKEN:
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8799/api/health | grep -q openarkenbot"]
       interval: 30s
