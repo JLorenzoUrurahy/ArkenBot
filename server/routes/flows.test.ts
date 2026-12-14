@@ -1,0 +1,48 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { FlowManager } from "../flows/flow-manager.ts";
+import type { RequestAuth } from "../request-auth.ts";
+import { callRoute } from "./call-route.ts";
+import { createFlowRoutes } from "./flows.ts";
+
+const auth: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
+
+function routes() {
+  const manager = new FlowManager({
+    file: join(mkdtempSync(join(tmpdir(), "flow-routes-")), "flows.json"),
+    botExists: (id) => id === "pepper",
+    runBot: async (_bot, prompt) => ({ ok: true, text: `reply to ${prompt}` }),
+  });
+  return createFlowRoutes(() => manager);
+}
+
+const flow = {
+  name: "Ask Pepper",
+  nodes: [{ id: "start", kind: "start" }, { id: "ask", kind: "bot", botId: "pepper", prompt: "{{input}}", extra: "dropped" }, { id: "end", kind: "end" }],
+  edges: [{ from: "start", to: "ask" }, { from: "ask", to: "end" }],
+};
+
+describe("flow routes", () => {
+  it("saves a flow without fields it does not know, runs it and lists the run", async () => {
+    const handler = routes();
+    const saved = await callRoute(handler, { auth, method: "POST", path: "/api/flows", body: flow });
+    expect(saved.status).toBe(200);
+    const id = (saved.body as { flow: { id: string; nodes: object[] } }).flow.id;
+    expect((saved.body as { flow: { nodes: object[] } }).flow.nodes[1]).toEqual({ id: "ask", kind: "bot", botId: "pepper", prompt: "{{input}}" });
+    const started = await callRoute(handler, { auth, method: "POST", path: `/api/flows/${id}/run`, body: { input: "hi" } });
+    const runId = (started.body as { run: { id: string } }).run.id;
+    await vi.waitFor(async () => expect(((await callRoute(handler, { auth, method: "GET", path: `/api/flow-runs/${runId}` })).body as { run: { output?: string } }).run.output).toBe("reply to hi"));
+    expect(((await callRoute(handler, { auth, method: "GET", path: `/api/flow-runs?flowId=${id}` })).body as { runs: unknown[] }).runs).toHaveLength(1);
+  });
+
+  it("answers a malformed flow, an unknown step kind and a bad answer with what is wrong", async () => {
+    const handler = routes();
+    expect(await callRoute(handler, { auth, method: "POST", path: "/api/flows", body: { name: "x" } })).toMatchObject({ status: 400 });
+    expect(await callRoute(handler, { auth, method: "POST", path: "/api/flows", body: { ...flow, nodes: [...flow.nodes, { id: "s", kind: "shell" }] } }))
+      .toMatchObject({ status: 400, body: { problems: ["a step or an edge is not in a known shape"] } });
+    expect(await callRoute(handler, { auth, method: "POST", path: "/api/flow-runs/none/answer", body: { approved: "yes" } })).toMatchObject({ status: 400 });
+    expect(await callRoute(handler, { auth, method: "GET", path: "/api/flow-runs/none" })).toMatchObject({ status: 404 });
+  });
+});
