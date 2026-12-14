@@ -12938,5 +12938,22 @@
   "message.status.needsYou": "Precisa de você",
   "message.status.working": "Trabalhando…",
   "message.status.unread": "Mensagem nova",
-  "message.enableNotifications": "Ativar notificações"
+  "message.enableNotifications": "Ativar notificações",
+  "message.queued": "Na fila",
+  "message.attachFailed": "Não foi possível anexar esse arquivo.",
+  "message.sendFailed": "A mensagem não foi enviada. Tente de novo.",
+  "message.attachment": "Anexo",
+  "message.removeAttachment": "Remover anexo",
+  "message.attach": "Anexar foto ou arquivo",
+  "message.placeholder": "Mensagem",
+  "message.send": "Enviar",
+  "message.dictate": "Ditar",
+  "message.stopDictation": "Parar de ditar",
+  "message.files": "Arquivos",
+  "message.roomMembers": "Sala · {count} membros",
+  "message.startHere": "Escreva algo para começar a conversa.",
+  "message.voiceNote": "Mensagem de voz",
+  "message.noFiles": "Fotos, mensagens de voz e documentos compartilhados nesta conversa aparecem aqui.",
+  "message.downloading": "Baixando…",
+  "message.downloaded": "Baixado"
 }

@@ -12938,5 +12938,22 @@
   "message.status.needsYou": "Needs you",
   "message.status.working": "Working…",
   "message.status.unread": "New message",
-  "message.enableNotifications": "Turn on notifications"
+  "message.enableNotifications": "Turn on notifications",
+  "message.queued": "Queued",
+  "message.attachFailed": "That file could not be attached.",
+  "message.sendFailed": "The message was not sent. Try again.",
+  "message.attachment": "Attachment",
+  "message.removeAttachment": "Remove attachment",
+  "message.attach": "Attach a photo or file",
+  "message.placeholder": "Message",
+  "message.send": "Send",
+  "message.dictate": "Dictate",
+  "message.stopDictation": "Stop dictating",
+  "message.files": "Files",
+  "message.roomMembers": "Room · {count} members",
+  "message.startHere": "Say something to start the conversation.",
+  "message.voiceNote": "Voice note",
+  "message.noFiles": "Photos, voice notes and documents shared in this conversation show up here.",
+  "message.downloading": "Downloading…",
+  "message.downloaded": "Downloaded"
 }

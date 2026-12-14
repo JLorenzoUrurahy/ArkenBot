@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Bot, Group } from "@/state/store";
-import { conversations } from "./conversations";
+import { conversations, lastSaid } from "./conversations";
 
 const bot = (id: string, fields: Partial<Bot> = {}) => ({ id, name: id, threadId: `t-${id}`, unread: false, tasks: [], ...fields }) as unknown as Bot;
 const room = (id: string, fields: Partial<Group> = {}) => ({ id, name: id, threadId: `r-${id}`, unread: false, createdAt: 1, memberIds: [], ...fields }) as unknown as Group;
@@ -32,5 +32,16 @@ describe("the messenger's conversation list", () => {
   it("marks a room unread or working from the room itself", () => {
     const rows = conversations([], [room("quiet"), room("busy", { working: true }), room("news", { unread: true })]);
     expect(rows.map((row) => [row.id, row.status])).toEqual([["busy", "working"], ["news", "unread"], ["quiet", "idle"]]);
+  });
+});
+
+describe("a conversation's preview", () => {
+  const said = (fields: Record<string, unknown>) => ({ id: String(Math.random()), role: "bot", kind: "text", at: 1, ...fields }) as never;
+
+  it("is the newest thing said, without attachment tags, else the open thread's title", () => {
+    expect(lastSaid([said({ text: "first" }), said({ kind: "activity", text: "ran a tool" }), said({ role: "user", text: "see this\n<attached-file path=\"/a/b.pdf\" name=\"b.pdf\" />" })])).toBe("see this");
+    expect(lastSaid([said({ role: "user", text: "<attached-image path=\"/a/x.png\" name=\"x.png\" />" })])).toBe("x.png");
+    const [row] = conversations([bot("p", { messages: [], tasks: [{ threadId: "t-p", title: "Weekly report" }] as Bot["tasks"] })], []);
+    expect(row.preview).toBe("Weekly report");
   });
 });

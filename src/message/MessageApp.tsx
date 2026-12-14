@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, ChevronLeft, Inbox } from "lucide-react";
-import { ChatView } from "@/components/ChatView";
+import { Bell, Inbox } from "lucide-react";
 import { DesktopCapabilitiesProvider } from "@/components/DesktopCapabilities";
-import { GroupView } from "@/components/GroupView";
-import { HandoffExchangeHost } from "@/components/HandoffExchange";
 import { InboxPanel } from "@/components/inbox/InboxPanel";
 import { LiveCallHost } from "@/components/LiveCallHost";
 import { LiveConnectionStrip } from "@/components/LiveConnectionStrip";
@@ -18,14 +15,18 @@ import { enableWebPush, webPushOn, webPushSupport } from "@/lib/web-push";
 import { PairPage } from "@/pair/PairPage";
 import { closeInbox, inboxVersion, openInbox, useInboxLoader, useInboxPanel, useInboxReady } from "@/state/inbox";
 import { newChatBot } from "@/state/new-chat";
-import { openBot, StoreProvider } from "@/state/store";
+import { visibleMessages } from "@/state/snapshot-navigation";
+import { currentTaskBot, openBot, StoreProvider } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useTeamChats } from "@/state/team-chats";
 import type { Conversation } from "./conversations";
+import { MessageChat, shownInMessenger } from "./MessageChat";
+import { MessageFiles } from "./MessageFiles";
 import { MessageList } from "./MessageList";
+import "./messenger.css";
 import { messengerTitle } from "./messenger-page";
 
-const ROUND_BUTTON = "flex size-10 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
+const ROUND_BUTTON = "flex size-10 items-center justify-center rounded-full text-[var(--messenger-brand-ink)] active:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
 function usePushOffer(): { offered: boolean; enable: () => void } {
   const [on, setOn] = useState(true);
@@ -62,6 +63,7 @@ function MessageShell() {
   const bot = group ? undefined : bots.find((candidate) => candidate.id === selectedId);
   const shownKey = `${selectedId ?? ""}:${(group ?? bot)?.threadId ?? ""}`;
   const [chatOpen, setChatOpen] = useState(false);
+  const [filesOpen, setFilesOpen] = useState(false);
   // Whatever opens a conversation from elsewhere (the inbox, a notification, a link) brings it on screen.
   const lastShown = useRef<string | null>(null);
   useEffect(() => {
@@ -70,33 +72,34 @@ function MessageShell() {
     lastShown.current = shownKey;
   }, [hydrated, shownKey]);
 
-  usePhoneBack(true, inboxShown || chatOpen ? 1 : 0, () => (inboxShown ? closeInbox() : setChatOpen(false)));
+  usePhoneBack(true, (inboxShown || chatOpen ? 1 : 0) + (filesOpen ? 1 : 0), () => (inboxShown ? closeInbox() : filesOpen ? setFilesOpen(false) : setChatOpen(false)));
 
   const open = (row: Conversation) => {
     if (row.bot) openBot(dispatch, row.bot, showThreads);
     else dispatch({ type: "select", id: row.id });
     setChatOpen(true);
+    setFilesOpen(false);
   };
   const chatBot = bot && newChatBot(bot, newChat);
   const chat = chatOpen && (group || chatBot);
 
-  return <div data-look="app" data-messenger className="mx-auto flex h-full w-full max-w-[480px] flex-col bg-app text-ink">
+  const target = group ? { group } : chatBot ? { bot: chatBot } : null;
+  const back = () => { setChatOpen(false); setFilesOpen(false); };
+
+  return <div data-look="app" data-skin="daylight" data-messenger className="mx-auto flex h-full w-full max-w-[480px] flex-col bg-[var(--messenger-surface)] text-[var(--messenger-ink)]">
     <ExternalChatLinks />
     <LiveConnectionStrip connected={connected} hydrated={hydrated} />
-    {chat ? <div className="relative flex min-h-0 flex-1">
-      <button type="button" data-messenger-back aria-label={t("message.back")} onClick={() => setChatOpen(false)}
-        className="absolute start-3 top-3 z-30 flex size-9 items-center justify-center rounded-full border border-hairline bg-card text-ink">
-        <ChevronLeft size={20} aria-hidden="true" className="rtl:-scale-x-100" />
-      </button>
-      {group ? <GroupView key={group.id} group={group} /> : chatBot && <HandoffExchangeHost bot={chatBot}><ChatView bot={chatBot} /></HandoffExchangeHost>}
-    </div> : <>
-      <header className="flex shrink-0 items-center gap-1 px-4 pb-2 pt-3">
-        <h1 className="min-w-0 flex-1 truncate text-[22px] font-semibold">{messengerTitle()}</h1>
-        {push.offered && <button type="button" data-messenger-push onClick={push.enable} className={ROUND_BUTTON} aria-label={t("message.enableNotifications")} title={t("message.enableNotifications")}><Bell size={20} aria-hidden="true" /></button>}
-        <button type="button" data-messenger-inbox onClick={() => openInbox()} className={ROUND_BUTTON} aria-label={t("inbox.panel.title")} title={t("inbox.panel.title")}><Inbox size={20} aria-hidden="true" /></button>
-      </header>
-      {hydrated ? <MessageList bots={bots} groups={groups} onOpen={open} /> : <p role="status" className="px-6 py-10 text-center text-[14px] text-ink-secondary">{t("message.loading")}</p>}
-    </>}
+    {chat && target && filesOpen ? <MessageFiles title={(group ?? chatBot)?.name ?? ""} threadId={(group ?? (chatBot && currentTaskBot(chatBot)))?.threadId ?? ""}
+      messages={(group ? group.messages : chatBot ? visibleMessages(currentTaskBot(chatBot)) : []).filter(shownInMessenger)} onBack={() => setFilesOpen(false)} />
+      : chat && target ? <MessageChat key={(group ?? chatBot)?.id} target={target} onBack={back} onFiles={() => setFilesOpen(true)} />
+      : <>
+        <header className="flex shrink-0 items-center gap-1 bg-[var(--messenger-brand)] pb-3 pe-2 ps-4 pt-[max(env(safe-area-inset-top),12px)] text-[var(--messenger-brand-ink)]">
+          <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold">{messengerTitle()}</h1>
+          {push.offered && <button type="button" data-messenger-push onClick={push.enable} className={ROUND_BUTTON} aria-label={t("message.enableNotifications")} title={t("message.enableNotifications")}><Bell size={20} aria-hidden="true" /></button>}
+          <button type="button" data-messenger-inbox onClick={() => openInbox()} className={ROUND_BUTTON} aria-label={t("inbox.panel.title")} title={t("inbox.panel.title")}><Inbox size={20} aria-hidden="true" /></button>
+        </header>
+        {hydrated ? <MessageList bots={bots} groups={groups} onOpen={open} /> : <p role="status" className="px-6 py-10 text-center text-[14px] text-[var(--messenger-muted)]">{t("message.loading")}</p>}
+      </>}
     {inboxShown && <InboxPanel />}
   </div>;
 }
