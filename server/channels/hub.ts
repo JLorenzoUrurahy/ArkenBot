@@ -640,10 +640,16 @@ export class ChannelsHub {
     return Object.entries(this.data.threads).find(([, id]) => id === threadId)?.[0];
   }
 
-  /** Writes to a chat a message came in on: the main bot's answer, or the server's own line. */
-  async reply(key: string, text: string, botName: string | null = null): Promise<void> {
+  /** Sends text to the person's own WhatsApp number; false when WhatsApp or the number is not set up, or the send failed. */
+  async tellOwnerOnWhatsApp(text: string, botName: string | null): Promise<boolean> {
+    const owner = this.data.whatsapp.ownerNumber;
+    return Boolean(owner) && this.reply(`whatsapp:${owner}`, text, botName);
+  }
+
+  /** Writes to a chat a message came in on: the main bot's answer, or the server's own line. True once it was sent. */
+  async reply(key: string, text: string, botName: string | null = null): Promise<boolean> {
     const [channel, address] = [key.slice(0, key.indexOf(":")), key.slice(key.indexOf(":") + 1)];
-    if (!address || !text.trim()) return;
+    if (!address || !text.trim()) return false;
     let send: ((text: string) => Promise<void>) | null = null;
     let who = address;
     if (channel === "telegram") {
@@ -656,13 +662,15 @@ export class ChannelsHub {
       const owner = this.data.whatsapp.ownerNumber;
       who = owner && sameNumber(owner, address) ? "you" : this.data.contacts.find((one) => one.whatsapp && sameNumber(one.whatsapp, address))?.name ?? address;
     }
-    if (!send) return;
+    if (!send) return false;
     const logged = { direction: "out" as const, channel: channel as ChatChannel, recipient: who, botName, subject: null, preview: oneLine(text, PREVIEW) };
     try {
       await send(text);
       this.record({ ...logged, status: "sent", detail: null });
+      return true;
     } catch (error) {
       this.record({ ...logged, status: "failed", detail: error instanceof Error ? error.message : String(error) });
+      return false;
     }
   }
 
