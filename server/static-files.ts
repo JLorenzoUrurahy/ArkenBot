@@ -122,9 +122,16 @@ export function serveStatic(
   res: ServerResponse,
   path: string,
   staticDir: string | null,
-  req?: Pick<IncomingMessage, "headers">,
+  req?: Pick<IncomingMessage, "headers"> & { url?: string },
 ): boolean {
   if (!staticDir) return false;
+  const page = path.replace(/\/+$/, "");
+  if (page !== path && PAGES[page]) {
+    const query = req?.url?.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+    res.writeHead(308, { location: page + query, "cache-control": "no-cache" });
+    res.end();
+    return true;
+  }
   const safe = PAGES[path] ?? path.replace(/\.\./g, "");
   const file = resolveInside(staticDir, safe);
   if (file) {

@@ -14,13 +14,13 @@ mkdirSync(join(dir, "assets"));
 writeFileSync(join(dir, "assets", "rail-1a2b.js"), "js");
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-function get(path: string, staticDir: string = dir, headers: Record<string, string> = {}) {
+function get(path: string, staticDir: string = dir, headers: Record<string, string> = {}, url?: string) {
   const answer: { status?: number; headers: Record<string, string | number>; body?: string } = { headers: {} };
   const res = {
     writeHead(status: number, h: Record<string, string | number>) { answer.status = status; answer.headers = h; return res; },
     end(data?: Buffer) { answer.body = data === undefined ? undefined : String(data); },
   } as unknown as ServerResponse;
-  return { served: serveStatic(res, path, staticDir, { headers }), ...answer };
+  return { served: serveStatic(res, path, staticDir, { headers, url }), ...answer };
 }
 
 describe("serveStatic", () => {
@@ -37,6 +37,13 @@ describe("serveStatic", () => {
     expect(messenger.body).toBe("messenger");
     expect(messenger.headers).toMatchObject({ "content-type": "text/html", "cache-control": "no-cache", "x-frame-options": "DENY" });
     expect(get("/message/more").body).toBe("app");
+  });
+
+  it("sends a page's address typed with a trailing slash to the page, keeping its query", () => {
+    expect(get("/message/", dir, {}, "/message/?next=1")).toMatchObject({ served: true, status: 308, headers: { location: "/message?next=1" } });
+    expect(get("/rail//").headers.location).toBe("/rail");
+    expect(get("/").body).toBe("app");
+    expect(get("/settings/").body).toBe("app");
   });
 
   it("answers the app's paths with the app, and keeps hashed assets for good", () => {
