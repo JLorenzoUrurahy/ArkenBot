@@ -8,7 +8,8 @@ import { t } from "@/lib/i18n";
 import { isLiveCallRunning, useLiveMedia } from "@/lib/live-call-media";
 import { masterBotOf, takeMasterVoiceAsk } from "@/lib/master-voice-link";
 import { useShowThreads } from "@/lib/thread-preferences";
-import { openBot, useStore } from "@/state/store";
+import { openBot } from "@/state/store";
+import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 type Stage = "opening" | "pressing" | "waiting" | "tap" | "done";
 
@@ -19,7 +20,9 @@ export const TAP_AFTER_MS = 1500;
 /** `/master/voz`: opens the main bot and presses its call button. A phone that holds the microphone until the page is
  * touched gets one large button to start the call with. */
 export function MasterVoiceLink() {
-  const { state, dispatch } = useStore();
+  const hydrated = useStoreSelector((state) => state.hydrated === true);
+  const bots = useStoreSelector((state) => state.bots);
+  const dispatch = useStoreDispatch();
   const showThreads = useShowThreads();
   const [stage, setStage] = useState<Stage>(() => (takeMasterVoiceAsk() ? "opening" : "done"));
   const [botId, setBotId] = useState<string | null>(null);
@@ -30,13 +33,13 @@ export function MasterVoiceLink() {
   const calling = botId !== null && (live ? !starting : onCall === botId);
 
   useEffect(() => {
-    if (stage !== "opening" || !state.hydrated) return;
-    const bot = masterBotOf(state.bots);
+    if (stage !== "opening" || !hydrated) return;
+    const bot = masterBotOf(bots);
     if (!bot) return setStage("done");
     openBot(dispatch, bot, showThreads);
     setBotId(bot.id);
     setStage("pressing");
-  }, [stage, state.hydrated, state.bots, dispatch, showThreads]);
+  }, [stage, hydrated, bots, dispatch, showThreads]);
 
   useEffect(() => {
     if (stage !== "pressing" || !botId) return;
@@ -60,7 +63,7 @@ export function MasterVoiceLink() {
   }, [stage, calling, starting]);
 
   if (stage !== "tap" || !botId) return null;
-  const name = state.bots.find((bot) => bot.id === botId)?.name ?? "";
+  const name = bots.find((bot) => bot.id === botId)?.name ?? "";
   return createPortal(
     <StartCallSheet
       name={name}
