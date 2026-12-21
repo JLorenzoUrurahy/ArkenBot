@@ -22,6 +22,8 @@ import { signInGateShown } from "./lib/sign-in-gate";
 import { startDesktopLaunchMarks } from "./lib/launch-marks";
 import { serverFetch } from "./lib/relay-server";
 import { MESSENGER_PAGE, keepMessengerAfterPairing, messengerTitle } from "./message/messenger-page";
+import { returnHereAfterPairing } from "./lib/after-pairing";
+import { MASTER_VOICE_PAGE, takeMasterVoiceFromLocation } from "./lib/master-voice-link";
 import "./styles.css";
 
 // Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
@@ -60,6 +62,7 @@ async function chooseRoot(): Promise<React.ReactNode> {
   if (session.kind === "unauthenticated") {
     await pageLanguage;
     if (location.pathname === MESSENGER_PAGE) keepMessengerAfterPairing();
+    if (location.pathname === MASTER_VOICE_PAGE) returnHereAfterPairing(MASTER_VOICE_PAGE);
     if (session.error === TEAM_LEFT_REFUSAL) {
       signInGateShown("team_left");
       return <TeamLeftPage team={await teamName()} />;
@@ -89,6 +92,7 @@ async function chooseRoot(): Promise<React.ReactNode> {
     void loadTheme();
     return <MessageApp />;
   }
+  takeMasterVoiceFromLocation();
   const { default: App } = await (appPage ?? loadApp());
   void loadTheme();
   return <App />;
