@@ -13046,5 +13046,7 @@
   "message.flows.answerFailed": "Couldn't send your answer. Check your connection and try again.",
   "message.flows.none": "No flows yet. Build one in Flows on the computer.",
   "message.flows.run": "Run",
-  "message.flows.runFailed": "Couldn't start the flow. Check your connection and try again."
+  "message.flows.runFailed": "Couldn't start the flow. Check your connection and try again.",
+  "masterVoice.start": "Start call",
+  "masterVoice.why": "Your phone needs one tap to turn on the microphone."
 }

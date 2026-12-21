@@ -39,9 +39,14 @@ describe("serveStatic", () => {
     expect(get("/message/more").body).toBe("app");
   });
 
+  it("answers the main bot's call link with the app", () => {
+    expect(get("/master/voz")).toMatchObject({ served: true, status: 200, body: "app" });
+  });
+
   it("sends a page's address typed with a trailing slash to the page, keeping its query", () => {
     expect(get("/message/", dir, {}, "/message/?next=1")).toMatchObject({ served: true, status: 308, headers: { location: "/message?next=1" } });
     expect(get("/rail//").headers.location).toBe("/rail");
+    expect(get("/master/voz/").headers.location).toBe("/master/voz");
     expect(get("/").body).toBe("app");
     expect(get("/settings/").body).toBe("app");
   });

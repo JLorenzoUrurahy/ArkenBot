@@ -13046,5 +13046,7 @@
   "message.flows.answerFailed": "Não deu para enviar sua resposta. Confira a conexão e tente de novo.",
   "message.flows.none": "Nenhum fluxo ainda. Monte um em Fluxos, no computador.",
   "message.flows.run": "Executar",
-  "message.flows.runFailed": "Não deu para iniciar o fluxo. Confira a conexão e tente de novo."
+  "message.flows.runFailed": "Não deu para iniciar o fluxo. Confira a conexão e tente de novo.",
+  "masterVoice.start": "Iniciar chamada",
+  "masterVoice.why": "O celular precisa de um toque para ligar o microfone."
 }

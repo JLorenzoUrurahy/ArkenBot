@@ -230,13 +230,14 @@ export function CallTargetButton({
   };
 
   // The Simple composer's + menu: the same choice as this button's own call-mode menu, which it replaces there.
-  const requestedStart = useRef<(next: CallMode) => void>(() => {});
+  const requestedStart = useRef<(next?: CallMode) => void>(() => {});
   requestedStart.current = (next) => {
+    const chosen = next ?? (liveMode ? "live" : "turns");
     // Hidden below while Live's line is held on another device: the + menu must not start a second call either.
-    if (active || liveElsewhere || (next === "live" && !canLive) || lineHeldElsewhere) return;
+    if (active || liveElsewhere || (chosen === "live" && !canLive) || lineHeldElsewhere) return;
     closePopovers();
-    setCallMode(next);
-    start(next);
+    if (next) setCallMode(next);
+    start(chosen);
   };
   const answersPlusMenu = placement !== "panel";
   useEffect(() => answersPlusMenu ? onCallStartRequest(targetId, (next) => requestedStart.current(next)) : undefined, [targetId, answersPlusMenu]);

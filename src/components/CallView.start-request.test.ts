@@ -173,6 +173,22 @@ describe("a call started from the composer's + menu", () => {
     expect(liveMedia().phase).toBe("idle");
   });
 
+  it("starts as a press of the button would when no mode is named, and keeps the mode", async () => {
+    setCallMode("live");
+    render();
+    let heard = false;
+    flushSync(() => { heard = requestCallStart("atlas"); });
+    await Promise.resolve();
+    expect(heard).toBe(true);
+    expect(liveMedia()).toMatchObject({ phase: "starting", botId: "atlas", threadId: "thread-atlas" });
+    expect(callMode()).toBe("live");
+  });
+
+  it("says when no call button for the bot is on screen", () => {
+    expect(requestCallStart("juniper")).toBe(false);
+    expect(requestCallStart("atlas")).toBe(true);
+  });
+
   it("is ignored for another bot, and while this one is already on a call", () => {
     flushSync(() => requestCallStart("juniper", "turns"));
     expect(currentCall()).toBeNull();
