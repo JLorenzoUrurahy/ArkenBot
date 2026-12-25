@@ -452,6 +452,10 @@ services:
       OMB_SIGNIN_MAIL_FROM:
       # "1": phones pair by QR through ArkenBot Relay. Sign in once: docker compose exec omb openarkenbot login --relay
       OMB_PHONE_RELAY:
+      # The attachments folder's ceiling in bytes (512 MB without it), and the age in days after
+      # which the daily upkeep clears a stored file (never without it). docs/self-hosting.md, "Attachment storage".
+      OMB_ATTACHMENTS_MAX_BYTES:
+      OMB_ATTACHMENTS_MAX_AGE_DAYS:
       # The licence, when .env sets it. A license.key in the data folder is read first, and again while the server runs.
       OMB_LICENSE_KEY:
     healthcheck:
