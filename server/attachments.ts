@@ -34,8 +34,19 @@ export function attachmentsMaxBytes(env: NodeJS.ProcessEnv = process.env): numbe
   return env.OMB_CLOUD_ROLE === "home" || env.OMB_CLOUD_ROLE === "team" ? CLOUD_HOME_ATTACHMENTS_MAX_BYTES : DEFAULT_ATTACHMENTS_MAX_BYTES;
 }
 
-/** Never evict: prompts refer to attachment paths, so at this ceiling a new upload gets an explicit 507. */
+/** Never evict to make room: prompts refer to attachment paths, so at this ceiling a new upload gets an explicit 507. */
 export const ATTACHMENTS_MAX_BYTES = attachmentsMaxBytes();
+
+export const ATTACHMENTS_MAX_AGE_ENV = "OMB_ATTACHMENTS_MAX_AGE_DAYS";
+
+/** OMB_ATTACHMENTS_MAX_AGE_DAYS: a whole number of days after which the daily upkeep clears a stored file, as Settings'
+ * Clear does; unset or anything else, null, and nothing is cleared on its own. */
+export function attachmentsMaxAgeDays(env: NodeJS.ProcessEnv = process.env): number | null {
+  const raw = env[ATTACHMENTS_MAX_AGE_ENV]?.trim() ?? "";
+  if (!/^\d+$/.test(raw)) return null;
+  const days = Number(raw);
+  return Number.isSafeInteger(days) && days > 0 ? days : null;
+}
 
 function formatStoreLimit(bytes: number): string {
   const mb = Math.round(bytes / (1024 * 1024));
@@ -264,7 +275,11 @@ export const ATTACHMENT_CLEAR_MIN_AGE_MS = 10 * 60 * 1000;
 
 /** The person's Clear in Settings: every stored file older than a few minutes goes, except the ones `kept` holds
  * (pictures, routine files). A message that showed a removed file shows it missing. */
-export function clearAttachments(kept: ReadonlySet<string>, now = Date.now()): { removed: number; freedBytes: number; failed: number } {
+export function clearAttachments(
+  kept: ReadonlySet<string>,
+  now = Date.now(),
+  minAgeMs = ATTACHMENT_CLEAR_MIN_AGE_MS,
+): { removed: number; freedBytes: number; failed: number } {
   ensureAttachmentsDir();
   let removed = 0;
   let freedBytes = 0;
@@ -275,7 +290,7 @@ export function clearAttachments(kept: ReadonlySet<string>, now = Date.now()): {
     const path = join(ATTACHMENTS_DIR, entry.name);
     try {
       const { mtimeMs, size } = statSync(path);
-      if (now - mtimeMs < ATTACHMENT_CLEAR_MIN_AGE_MS) continue;
+      if (now - mtimeMs < Math.max(minAgeMs, ATTACHMENT_CLEAR_MIN_AGE_MS)) continue;
       unlinkSync(path);
       gone.push(entry.name);
       removed += 1;

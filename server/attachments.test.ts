@@ -51,6 +51,7 @@ const {
   PREVIEW_MAX_BYTES,
   __resetAttachmentAccountingForTests,
   attachmentStorageUsage,
+  attachmentsMaxAgeDays,
   attachmentsMaxBytes,
   clearAttachments,
   keptAttachmentNames,
@@ -755,6 +756,27 @@ describe("clearing attachments from Settings", () => {
     expect(existsSync(fresh.path)).toBe(true);
     expect(attachmentStorageUsage()).toEqual({ usedBytes: "avatar".length + "fresh".length, maxBytes: ATTACHMENTS_MAX_BYTES });
     expect(() => saveImage(Buffer.from("x".repeat(100)), "image/png")).not.toThrow();
+  });
+
+  it("clears by age only the files older than the age it is given, still leaving the kept ones", () => {
+    const day = 24 * 60 * 60 * 1000;
+    const stale = saveImage(Buffer.from("stale"), "image/png");
+    const recent = saveImage(Buffer.from("recent"), "image/png");
+    const picture = saveImage(Buffer.from("avatar"), "image/png");
+    age(stale.path, 31 * day);
+    age(recent.path, 29 * day);
+    age(picture.path, 31 * day);
+
+    expect(clearAttachments(new Set([nameOf(picture.path)]), Date.now(), 30 * day)).toEqual({ removed: 1, freedBytes: "stale".length, failed: 0 });
+    expect(existsSync(stale.path)).toBe(false);
+    expect(existsSync(recent.path)).toBe(true);
+    expect(existsSync(picture.path)).toBe(true);
+  });
+
+  it("reads OMB_ATTACHMENTS_MAX_AGE_DAYS as a whole number of days, and anything else as off", () => {
+    expect(attachmentsMaxAgeDays({})).toBeNull();
+    for (const raw of ["", "0", "-3", "1.5", "30d", "abc"]) expect(attachmentsMaxAgeDays({ OMB_ATTACHMENTS_MAX_AGE_DAYS: raw })).toBeNull();
+    expect(attachmentsMaxAgeDays({ OMB_ATTACHMENTS_MAX_AGE_DAYS: " 30 " })).toBe(30);
   });
 
   it("removes a deleted or cleared upload from every conversation's box uploads folder too, so no box can still read it", () => {

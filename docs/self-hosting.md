@@ -1481,11 +1481,19 @@ download it and never show those cards.
 ## Attachment storage
 
 Files people attach, and pictures a bot shows inline, live in the
-`attachments` folder of the data directory. Nothing there is deleted, since
-old messages still point at it, so the server stops taking new files once the
-folder holds 512 MB. A team fills that sooner: set
+`attachments` folder of the data directory. Nothing there is deleted on its
+own, since old messages still point at it, so the server stops taking new files
+once the folder holds 512 MB. A team fills that sooner: set
 `OMB_ATTACHMENTS_MAX_BYTES` in the server's environment and restart, for
 example `OMB_ATTACHMENTS_MAX_BYTES=4294967296` for 4 GB.
+
+To clear old files on a schedule instead, set `OMB_ATTACHMENTS_MAX_AGE_DAYS`
+to a number of days, for example `OMB_ATTACHMENTS_MAX_AGE_DAYS=30`. Once a day,
+and once after each start, the server then removes every stored file older
+than that, as Clear in Settings → General does: bot and profile pictures, the
+workspace banner and the files routines use stay. A message that showed a
+removed file shows it missing. The Docker setup passes both settings from
+`deploy/.env`.
 
 One file can be up to 100 MB, whether a person sends it or a bot attaches it;
 that setting does not change it. It matches Cloudflare's upload ceiling, so a
