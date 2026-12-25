@@ -5,7 +5,9 @@
 // any venv outright, without checking that a package manager made them, so a venv holding the person's own script or
 // a hand-written node_modules would go, and on a desktop a task workspace can be a project the person also works in.
 // The cache cap's sweeper (cache-sweep/) starts here too; it deletes nothing while a turn or an engine process is alive.
-import { cleanupStaleAttachmentPartials } from "../attachments.ts";
+// Old attachments are cleared only when OMB_ATTACHMENTS_MAX_AGE_DAYS is set: a message that showed a cleared file then
+// shows it missing, so it is the server owner's choice, as Settings' Clear is.
+import { attachmentsMaxAgeDays, cleanupStaleAttachmentPartials, clearAttachments } from "../attachments.ts";
 import type { BotRecord } from "../store.ts";
 import { sweepTaskWorkspaceBuildFolders } from "../task-workspace-retention.ts";
 import { sweepThreadEventLogs } from "../thread-retention.ts";
@@ -30,7 +32,15 @@ export interface StartUpkeepDeps {
   sweepWorkspaces?: (candidates: Parameters<typeof sweepTaskWorkspaceBuildFolders>[0]) => string[] | Promise<string[]>;
   /** Whether the task workspaces' sweep runs; taskWorkspaceRetentionOn by default (off). */
   workspaceRetention?: () => boolean;
+  /** The files Settings' Clear leaves (pictures, routine files), or null while they are not known yet. Without it no
+   * attachment is cleared by age. */
+  keptAttachments?: () => ReadonlySet<string> | null;
+  /** attachmentsMaxAgeDays by default (off). */
+  attachmentMaxAgeDays?: () => number | null;
+  clearOldAttachments?: (kept: ReadonlySet<string>, now: number, minAgeMs: number) => { removed: number; freedBytes: number };
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const reason = (error: unknown) => error instanceof Error ? error.message : String(error);
 
@@ -75,11 +85,23 @@ export function startUpkeep(deps: StartUpkeepDeps): void {
       sweepingWorkspaces = false;
     }
   };
+  const clearOldAttachmentsNow = () => {
+    const days = (deps.attachmentMaxAgeDays ?? attachmentsMaxAgeDays)();
+    const kept = days === null ? null : deps.keptAttachments?.() ?? null;
+    if (days === null || !kept) return;
+    const { removed, freedBytes } = (deps.clearOldAttachments ?? clearAttachments)(kept, Date.now(), days * DAY_MS);
+    if (removed > 0) console.log(`[retention] cleared ${removed} attachment(s) older than ${days} day(s), ${Math.round(freedBytes / (1024 * 1024))} MB`);
+  };
   const sweepAll = () => {
     try {
       sweepLogsNow();
     } catch (error) {
       console.warn(`thread event log retention sweep failed: ${reason(error)}`);
+    }
+    try {
+      clearOldAttachmentsNow();
+    } catch (error) {
+      console.warn(`attachment retention sweep failed: ${reason(error)}`);
     }
     sweepWorkspacesNow().catch((error: unknown) => console.warn(`task workspace retention sweep failed: ${reason(error)}`));
   };

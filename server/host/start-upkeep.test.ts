@@ -121,4 +121,31 @@ describe("start-up upkeep", () => {
     warm = true;
     expect(busy!()).toBe(true);
   });
+
+  it("clears attachments older than the set age once the server answers, then once a day, and never while the kept files are unknown or no age is set", async () => {
+    vi.useFakeTimers();
+    const cleared: Array<{ kept: string[]; minAgeMs: number }> = [];
+    let kept: ReadonlySet<string> | null = null;
+    let days: number | null = 30;
+    startUpkeep({
+      bots: () => [],
+      retentionDays: () => null,
+      busy: () => false,
+      openDirectHandoff: () => false,
+      cleanupPartials: () => 0,
+      keptAttachments: () => kept,
+      attachmentMaxAgeDays: () => days,
+      clearOldAttachments: (names, _now, minAgeMs) => { cleared.push({ kept: [...names], minAgeMs }); return { removed: 0, freedBytes: 0 }; },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(cleared).toEqual([]);
+
+    kept = new Set(["avatar.png"]);
+    await vi.advanceTimersByTimeAsync(THREAD_LOG_RETENTION_SWEEP_MS);
+    expect(cleared).toEqual([{ kept: ["avatar.png"], minAgeMs: 30 * 24 * 60 * 60 * 1000 }]);
+
+    days = null;
+    await vi.advanceTimersByTimeAsync(THREAD_LOG_RETENTION_SWEEP_MS);
+    expect(cleared).toHaveLength(1);
+  });
 });
